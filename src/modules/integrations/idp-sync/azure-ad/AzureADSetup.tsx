@@ -264,7 +264,7 @@ export function SetupContent({ onSuccess }: ModalProps) {
               },
               {
                 label: t("azureAd.listRedirectUri"),
-                value: "https://app.netbird.io/silent-auth",
+                value: `${typeof window !== "undefined" ? window.location.origin : ""}/silent-auth`,
               },
             ]}
           />

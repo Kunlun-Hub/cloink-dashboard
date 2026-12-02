@@ -1,12 +1,11 @@
 import Button from "@components/Button";
 import { Callout } from "@components/Callout";
-import InlineLink, { InlineButtonLink } from "@components/InlineLink";
+import { InlineButtonLink } from "@components/InlineLink";
 import useFetchApi from "@utils/api";
 import {
   ChartColumnIcon,
   CheckIcon,
   DatabaseIcon,
-  ExternalLinkIcon,
   GaugeIcon,
   KeyRoundIcon,
   ListChecksIcon,
@@ -34,8 +33,6 @@ import {
   testRequestOutcome,
 } from "@/modules/onboarding/agent-network/testRequest";
 import { WaitingForDevice } from "@/modules/onboarding/OnboardingDevices";
-
-const QUICKSTART_DOCS = "https://docs.netbird.io/agent-network/quickstart";
 
 type Props = {
   // deviceName names the operator's device, where the test request has to
@@ -277,16 +274,7 @@ const TestRequestStatus = ({
           {t("onboarding.agentEnd.learnMorePrefix")}{" "}
           <InlineButtonLink variant={"dashed"} onClick={onOpenLogs}>
             {t("onboarding.agentEnd.accessLogs")}
-          </InlineButtonLink>{" "}
-          {t("onboarding.agentEnd.learnMoreOr")}{" "}
-          <InlineLink
-            variant={"dashed"}
-            href={QUICKSTART_DOCS}
-            target={"_blank"}
-          >
-            {t("onboarding.agentEnd.docs")}
-            <ExternalLinkIcon size={12} />
-          </InlineLink>
+          </InlineButtonLink>
           .
         </p>
       </Callout>

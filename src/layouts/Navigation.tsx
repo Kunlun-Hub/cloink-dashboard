@@ -25,6 +25,7 @@ import { MSPNavigationItem } from "@/cloud/msp/MSPNavigationItem";
 import SidebarItem from "@/components/SidebarItem";
 import SidebarItemGroup from "@/components/SidebarItemGroup";
 import { NavigationVersionInfo } from "@/components/VersionInfo";
+import { useAnnouncement } from "@/contexts/AnnouncementProvider";
 import { useApplicationContext } from "@/contexts/ApplicationProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
@@ -32,6 +33,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { headerHeight } from "@/layouts/Header";
 import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
 import { useMyAgentNetworkSetup } from "@/modules/agent-network/useMyAgentNetworkSetup";
+import { useAssistantSidebar } from "@/modules/assistant/AssistantSidebarProvider";
 import { NavigationUsageInfo } from "@/modules/billing/NavigationUsageInfo";
 import {
   accountPageAccess,
@@ -69,6 +71,8 @@ export default function Navigation({
   // custom delegated roles), so it is the one surface switch here.
   const { only: agentNetworkOnly, enabled: agentNetworkEnabled } =
     useAgentNetworkMode();
+  const { inset } = useAssistantSidebar();
+  const { bannerHeight } = useAnnouncement();
   // Caller-scoped: true whenever the caller's own policies grant access to
   // at least one provider, independent of any agent_network permission —
   // this is what lets plain users (limited view included) reach Connect Agent
@@ -101,35 +105,40 @@ export default function Navigation({
     <div
       data-navigation
       className={cn(
-        "whitespace-nowrap md:border-r dark:border-zinc-700/40 bg-gray-50 dark:bg-nb-gray relative group/navigation transition-all",
+        "whitespace-nowrap md:border-r dark:border-zinc-700/40 bg-nb-gray relative group/navigation transition-all",
         hideOnMobile ? "hidden md:block" : "",
         fullWidth
           ? "w-auto max-w-[22rem]"
-          : "w-[15rem] max-w-[15rem] min-w-[15rem] overflow-y-auto",
+          : "w-[14rem] max-w-[14rem] min-w-[14rem] overflow-hidden",
+        // Absolute, not fixed: a fixed rail escapes the card's `overflow-hidden`
+        // and paints over its rounded edge.
         isNavigationCollapsed &&
-          "md:w-[64px] md:min-w-[64px] md:fixed md:overflow-hidden md:hover:w-[15rem] md:hover:max-w-[15rem] md:hover:min-w-[15rem] md:z-50",
+          "md:w-[60px] md:min-w-[60px] md:absolute md:left-0 md:top-0 md:overflow-hidden md:hover:w-[14rem] md:hover:max-w-[14rem] md:hover:min-w-[14rem] md:z-50",
       )}
       style={{
-        height: `calc(100vh - ${headerHeight}px)`,
+        height: `calc(100vh - ${headerHeight + bannerHeight + inset * 2}px)`,
       }}
     >
-      <div className={cn(fullWidth ? "w-10/12" : "fixed z-0")}>
+      <div className={cn(fullWidth ? "w-10/12" : "relative z-0")}>
         <ScrollArea
+          scrollbars={"vertical"}
           style={{
             height: !fullWidth
-              ? `calc(100vh - ${headerHeight}px)`
+              ? `calc(100vh - ${headerHeight + bannerHeight + inset * 2}px)`
               : "100%",
           }}
         >
           <div
             className={cn(
-              "flex flex-col pt-3 w-[15rem] max-w-[15rem] min-w-[15rem] transition-all",
+              // Clipped even when expanded: a long nowrap label would otherwise
+              // widen the `ScrollArea`'s content box.
+              "flex flex-col pt-2 w-[14rem] max-w-[14rem] min-w-[14rem] overflow-x-clip transition-all",
               isNavigationCollapsed &&
-                "md:w-[64px] md:min-w-[64px] md:group-hover/navigation:w-[15rem] md:group-hover/navigation:max-w-[15rem] md:group-hover/navigation:min-w-[15rem] md:overflow-x-clip",
+                "md:w-[60px] md:min-w-[60px] md:group-hover/navigation:w-[14rem] md:group-hover/navigation:max-w-[14rem] md:group-hover/navigation:min-w-[14rem]",
             )}
             style={{
               minHeight: !fullWidth
-                ? `calc(100vh - ${headerHeight}px)`
+                ? `calc(100vh - ${headerHeight + bannerHeight + inset * 2}px)`
                 : "100%",
             }}
           >
@@ -221,7 +230,7 @@ export default function Navigation({
                 {...section("agent-network")}
               >
                 <SidebarItem
-                  icon={<AgentNetworkIcon size={16} />}
+                  icon={<AgentNetworkIcon />}
                   label={t("nav.agents")}
                   collapsible
                   visible={
@@ -341,7 +350,7 @@ const NetworkingItems = () => {
       <NetworkNavigation />
 
       <SidebarItem
-        icon={<ReverseProxyIcon size={16} />}
+        icon={<ReverseProxyIcon />}
         labelClassName={"pr-0"}
         label={
           <div className={"flex items-center gap-2"}>

@@ -53,8 +53,8 @@ export const MSPTrialExpiredModal = () => {
 
   const mailToEmail =
     mspInfo?.reseller_status === "active"
-      ? "support@netbird.io"
-      : mspInfo?.parent_owner_email || "support@netbird.io";
+      ? undefined
+      : mspInfo?.parent_owner_email;
 
   return (
     <Modal open={true} onOpenChange={undefined}>
@@ -108,15 +108,17 @@ export const MSPTrialExpiredModal = () => {
               <LogOutIcon size={15} className={"shrink-0"} />
               {t("auth.logout")}
             </Button>
-            <a
-              href={`mailto:${mailToEmail}?subject=Request%20for%20Assistance%3A%20Trial%20Expired`}
-              className={"w-full"}
-            >
-              <Button className={"w-full"} variant={"primary"}>
-                <MailIcon size={15} className={"shrink-0"} />
-                {t("common.getSupport")}
-              </Button>
-            </a>
+            {mailToEmail && (
+              <a
+                href={`mailto:${mailToEmail}?subject=Request%20for%20Assistance%3A%20Trial%20Expired`}
+                className={"w-full"}
+              >
+                <Button className={"w-full"} variant={"primary"}>
+                  <MailIcon size={15} className={"shrink-0"} />
+                  {t("common.getSupport")}
+                </Button>
+              </a>
+            )}
           </ModalFooter>
         )}
       </ModalContent>

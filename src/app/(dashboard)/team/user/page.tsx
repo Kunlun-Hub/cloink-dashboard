@@ -15,7 +15,8 @@ import { RestrictedAccess } from "@components/ui/RestrictedAccess";
 import useRedirect from "@hooks/useRedirect";
 import { IconCirclePlus, IconSettings2 } from "@tabler/icons-react";
 import useFetchApi, { useApiCall } from "@utils/api";
-import { generateColorFromString } from "@utils/helpers";
+import { getAvatarStyle } from "@utils/avatar";
+import { cn, generateColorFromString } from "@utils/helpers";
 import dayjs from "dayjs";
 import {
   Ban,
@@ -167,6 +168,7 @@ function UserOverview({ user, initialGroups }: Readonly<Props>) {
             <Breadcrumbs.Item
               href={"/team/service-users"}
               label={t("nav.serviceUsers")}
+              disabled={!permission.users.read}
               icon={<IconSettings2 size={17} />}
             />
           ) : (
@@ -185,21 +187,18 @@ function UserOverview({ user, initialGroups }: Readonly<Props>) {
           <div>
             <div className={"flex items-center gap-3"}>
               <div
-                className={
-                  "w-10 h-10 rounded-full relative flex items-center justify-center text-nb-gray-100 uppercase text-md font-medium bg-nb-gray-900"
-                }
+                className={cn(
+                  "w-10 h-10 rounded-full relative flex items-center justify-center text-nb-gray-100 dark:text-white uppercase text-md font-medium bg-nb-gray-900",
+                  !isServiceUser && "initials-avatar",
+                )}
                 style={
                   isServiceUser
-                    ? {
-                        color: "white",
-                      }
-                    : {
-                        color: user?.name
+                    ? undefined
+                    : getAvatarStyle(user?.name
                           ? generateColorFromString(
                               user?.name || user?.id || t("users.systemUser"),
                             )
-                          : "#808080",
-                      }
+                          : "#808080")
                 }
               >
                 {isServiceUser ? (

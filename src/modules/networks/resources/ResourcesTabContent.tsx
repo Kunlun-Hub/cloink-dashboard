@@ -6,8 +6,6 @@ import { Suspense } from "react";
 import { NetworkResource } from "@/interfaces/Network";
 import ResourcesTable from "@/modules/networks/resources/ResourcesTable";
 import Paragraph from "@components/Paragraph";
-import InlineLink from "@components/InlineLink";
-import { ExternalLinkIcon } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 
 type ResourcesSectionProps = {
@@ -26,14 +24,7 @@ export const ResourcesTabContent = ({
       <div className={"flex justify-between items-center mb-5"}>
         <div>
           <Paragraph>
-            {t("networkResources.tabContentDescription")}{" "}
-            <InlineLink
-              href={"https://docs.netbird.io/how-to/networks#resources"}
-              target={"_blank"}
-            >
-              {t("common.learnMore")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
+            {t("networkResources.tabContentDescription")}
           </Paragraph>
         </div>
       </div>

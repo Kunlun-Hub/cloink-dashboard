@@ -1,5 +1,4 @@
 import {
-  REVERSE_PROXY_TROUBLESHOOTING_DOCS_LINK,
   ReverseProxy,
   ReverseProxyMeta,
   ReverseProxyStatus,
@@ -7,7 +6,6 @@ import {
 import useFetchApi from "@utils/api";
 import Badge from "@components/Badge";
 import FullTooltip from "@components/FullTooltip";
-import InlineLink from "@components/InlineLink";
 import { CircleAlert, Loader2 } from "lucide-react";
 import * as React from "react";
 import { useRef } from "react";
@@ -77,15 +75,7 @@ export default function ReverseProxyStatusCell({
           <FullTooltip
             content={
               <div className={"text-xs max-w-xs"}>
-                {t("reverseProxy.statusGenericError")}{" "}
-                {t("reverseProxy.statusSeeDocsPrefix")}{" "}
-                <InlineLink
-                  href={REVERSE_PROXY_TROUBLESHOOTING_DOCS_LINK}
-                  target={"_blank"}
-                >
-                  {t("reverseProxy.statusTroubleshootingDocs")}
-                </InlineLink>{" "}
-                {t("reverseProxy.statusSeeDocsSuffix")}
+                {t("reverseProxy.statusGenericError")}
               </div>
             }
             align={"center"}
@@ -113,15 +103,7 @@ export default function ReverseProxyStatusCell({
           <FullTooltip
             content={
               <div className={"text-xs max-w-xs"}>
-                {t("reverseProxy.statusTunnelError")}{" "}
-                {t("reverseProxy.statusSeeDocsPrefix")}{" "}
-                <InlineLink
-                  href={REVERSE_PROXY_TROUBLESHOOTING_DOCS_LINK}
-                  target={"_blank"}
-                >
-                  {t("reverseProxy.statusTroubleshootingDocs")}
-                </InlineLink>{" "}
-                {t("reverseProxy.statusSeeDocsSuffix")}
+                {t("reverseProxy.statusTunnelError")}
               </div>
             }
             align={"center"}

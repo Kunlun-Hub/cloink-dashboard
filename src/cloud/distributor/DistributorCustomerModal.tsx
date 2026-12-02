@@ -1,6 +1,5 @@
 import Button from "@components/Button";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import {
@@ -11,14 +10,12 @@ import {
 } from "@components/modal/Modal";
 import ModalHeader from "@components/modal/ModalHeader";
 import { notify } from "@components/Notification";
-import Paragraph from "@components/Paragraph";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/Tabs";
 import Separator from "@components/Separator";
 import { useApiCall } from "@utils/api";
 import { cn, validator } from "@utils/helpers";
 import {
   CreditCardIcon,
-  ExternalLinkIcon,
   GlobeIcon,
   PlusCircle,
   Text,
@@ -27,7 +24,6 @@ import {
 import * as React from "react";
 import { useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
-import { DistributorDocsLink } from "@/cloud/distributor/DistributorDocsLink";
 import { useCustomerPlan } from "@/cloud/distributor/hooks/useCustomerPlan";
 import {
   DistributorCustomer,
@@ -287,24 +283,6 @@ const CustomerModalContent = ({
         </>
       )}
       <ModalFooter className={"items-center"}>
-        <div className={"w-full"}>
-          <Paragraph className={"text-sm mt-auto"}>
-            {tab === "plan" ? (
-              <>
-                {t("common.learnMoreAbout")}
-                <InlineLink
-                  href={"https://netbird.io/pricing"}
-                  target={"_blank"}
-                >
-                  {t("distributorCustomers.pricingAndPlans")}
-                  <ExternalLinkIcon size={12} />
-                </InlineLink>
-              </>
-            ) : (
-              <DistributorDocsLink />
-            )}
-          </Paragraph>
-        </div>
         <div className={"flex gap-3 w-full justify-end"}>
           {!customer && (
             <>

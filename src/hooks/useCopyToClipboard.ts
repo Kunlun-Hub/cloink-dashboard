@@ -2,7 +2,10 @@ import { notify } from "@components/Notification";
 import { useRef, useState } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 
-export default function useCopyToClipboard(textToCopy?: string) {
+export default function useCopyToClipboard(
+  textToCopy?: string,
+  options?: { silent?: boolean },
+) {
   const wrapper = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
   const { t } = useI18n();
@@ -15,10 +18,12 @@ export default function useCopyToClipboard(textToCopy?: string) {
       await navigator.clipboard.writeText(copy);
       setCopied(true);
 
-      notify({
-        title: t("common.copiedToClipboard"),
-        description: description,
-      });
+      if (!options?.silent) {
+        notify({
+          title: t("common.copiedToClipboard"),
+          description: description,
+        });
+      }
 
       const timeout = setTimeout(() => {
         setCopied(false);

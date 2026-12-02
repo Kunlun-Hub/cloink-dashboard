@@ -322,7 +322,7 @@ export function PortSelector({
       {portRanges?.length > 0 && (
         <Callout variant={"info"} className={"mt-4"}>
           {t("portSelector.portRangesRequire")}{" "}
-          <span className={"text-nb-gray-100 font-normal"}>v0.48</span>{" "}
+          <span className={"text-nb-gray-100 dark:text-white font-normal"}>v0.48</span>{" "}
           {t("portSelector.orHigher")}
         </Callout>
       )}

@@ -1,12 +1,6 @@
-import Breadcrumbs from "@components/Breadcrumbs";
-import InlineLink from "@components/InlineLink";
-import Paragraph from "@components/Paragraph";
 import { SkeletonIntegration } from "@components/skeletons/SkeletonIntegration";
 import * as Tabs from "@radix-ui/react-tabs";
-import { isNetBirdCloud } from "@utils/netbird";
-import { ExternalLinkIcon, FingerprintIcon } from "lucide-react";
 import React from "react";
-import IntegrationIcon from "@/assets/icons/IntegrationIcon";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAccount } from "@/modules/account/useAccount";
 import { LockedFeatureInfoCard } from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
@@ -18,7 +12,6 @@ import { GoogleWorkspace } from "@/modules/integrations/idp-sync/google-workspac
 import { Jumpcloud } from "@/modules/integrations/idp-sync/jumpcloud/Jumpcloud";
 import { Okta } from "@/modules/integrations/idp-sync/okta-scim/Okta";
 import { useIntegrations } from "@/modules/integrations/idp-sync/useIntegrations";
-import { Callout } from "@components/Callout";
 
 export default function IdentityProviderTab() {
   const account = useAccount();
@@ -29,32 +22,7 @@ export default function IdentityProviderTab() {
   return (
     <Tabs.Content value={"identity-provider"}>
       <div className={"p-default py-6"}>
-        <Breadcrumbs>
-          <Breadcrumbs.Item
-            href={"/integrations"}
-            label={t("nav.integrations")}
-            icon={<IntegrationIcon size={13} />}
-          />
-          <Breadcrumbs.Item
-            href={"/settings?tab=identity-provider"}
-            label={t("idpSync.title")}
-            icon={<FingerprintIcon size={14} />}
-            active
-          />
-        </Breadcrumbs>
         <h1>{t("idpSync.title")}</h1>
-        <Paragraph>
-          {t("idpSync.description")}
-        </Paragraph>
-        <Paragraph>
-          <InlineLink
-            href={"https://docs.netbird.io/how-to/idp-sync"}
-            target={"_blank"}
-          >
-            {t("common.learnMore")}
-            <ExternalLinkIcon size={12} />
-          </InlineLink>
-        </Paragraph>
 
         <LockedFeatureInfoCard
           featureText={t("idpSync.featureText")}
@@ -85,17 +53,6 @@ export default function IdentityProviderTab() {
               </>
             )}
           </div>
-            { isNetBirdCloud() && <Callout variant={"warning"} className={"max-w-lg mt-6"}>
-            {t("idpSync.calloutPrefix")} <br />
-            {t("idpSync.calloutContact")}{" "}
-            <InlineLink
-              href={"mailto:support@netbird.io"}
-              className={"inline !text-netbird-500 font-medium"}
-            >
-              {" "}
-              support@netbird.io
-            </InlineLink>{" "}
-          </Callout>}
         </LockedFeatureOverlay>
       </div>
     </Tabs.Content>

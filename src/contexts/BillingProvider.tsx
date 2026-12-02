@@ -42,10 +42,8 @@ export const usageLimitInfo: Announcement = {
 
 export const trialExpiresInfo: Announcement = {
   tag: "Trial",
-  text: "Your trial is ending soon. Need more time? Contact us to extend your trial.",
+  text: "Your trial is ending soon. Need more time? Contact your administrator to extend your trial.",
   variant: "default",
-  link: "mailto:support@netbird.io",
-  linkText: "support@netbird.io",
   isExternal: false,
   closeable: false,
   isCloudOnly: true,

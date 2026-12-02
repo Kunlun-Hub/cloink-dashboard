@@ -1,15 +1,11 @@
-import Breadcrumbs from "@components/Breadcrumbs";
 import Card from "@components/Card";
-import InlineLink from "@components/InlineLink";
 import Paragraph from "@components/Paragraph";
 import { SkeletonNotificationSettings } from "@components/skeletons/SkeletonNotificationSettings";
 import { SmallBadge } from "@components/ui/SmallBadge";
 import { VerticalTabs } from "@components/VerticalTabs";
 import * as Tabs from "@radix-ui/react-tabs";
-import { ExternalLinkIcon, MessageSquareDot } from "lucide-react";
+import { MessageSquareDot } from "lucide-react";
 import React from "react";
-import SettingsIcon from "@/assets/icons/SettingsIcon";
-import { usePermissions } from "@/contexts/PermissionsProvider";
 import { NotificationEmailChannel } from "@/cloud/notifications/channels/NotificationEmailChannel";
 import { NotificationSlackChannel } from "@/cloud/notifications/channels/NotificationSlackChannel";
 import { NotificationWebhookChannel } from "@/cloud/notifications/channels/NotificationWebhookChannel";
@@ -17,13 +13,10 @@ import { NotificationChannelListItem } from "@/cloud/notifications/NotificationC
 import NotificationProvider, {
   useNotifications,
 } from "@/cloud/notifications/NotificationProvider";
-import { useIsLicensed } from "@/hooks/useIsLicensed";
+import { usePermissions } from "@/contexts/PermissionsProvider";
 import useUrlTab from "@/hooks/useUrlTab";
-import {
-  NOTIFICATION_CHANNELS_DOCS_LINK,
-  NotificationChannelType,
-} from "@/interfaces/NotificationChannel";
 import { useI18n } from "@/i18n/I18nProvider";
+import { NotificationChannelType } from "@/interfaces/NotificationChannel";
 
 const NotificationsOverview = ({
   onSelectChannel,
@@ -41,39 +34,15 @@ const NotificationsOverview = ({
 
   return (
     <div className={"p-default py-6 max-w-2xl"}>
-      <Breadcrumbs>
-        <Breadcrumbs.Item
-          href={"/settings"}
-          label={t("settings.title")}
-          icon={<SettingsIcon size={13} />}
-        />
-        <Breadcrumbs.Item
-          href={"/settings?tab=notifications"}
-          label={t("notifications.title")}
-          icon={<MessageSquareDot size={14} />}
-          active
-        />
-      </Breadcrumbs>
       <div className={"flex items-start justify-between -mt-1"}>
         <div>
           <h1>{t("notifications.title")}</h1>
           <Paragraph>{t("notifications.description")}</Paragraph>
-          <Paragraph>
-            {t("common.learnMoreAbout")}{" "}
-            <InlineLink
-              href={NOTIFICATION_CHANNELS_DOCS_LINK}
-              target={"_blank"}
-            >
-              {t("notifications.channelsLink")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
-            {t("notifications.docsSuffix")}
-          </Paragraph>
         </div>
       </div>
       <Card
         className={
-          "w-full flex flex-col mt-6 border-nb-gray-920 bg-nb-gray-940 p-1.5"
+          "w-full flex flex-col mt-6 border-nb-gray-920 dark:border-nb-gray-920 bg-nb-gray-940 p-1.5"
         }
       >
         <NotificationChannelListItem

@@ -1,7 +1,6 @@
 import Button from "@components/Button";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import {
@@ -12,13 +11,12 @@ import {
   ModalTrigger,
 } from "@components/modal/Modal";
 import ModalHeader from "@components/modal/ModalHeader";
-import Paragraph from "@components/Paragraph";
 import { PeerGroupSelector } from "@components/PeerGroupSelector";
 import Separator from "@components/Separator";
 import { validator } from "@utils/helpers";
-import { ExternalLinkIcon, Power, ScanSearch } from "lucide-react";
+import { Power, ScanSearch } from "lucide-react";
 import React, { useMemo, useState } from "react";
-import { DNS_ZONE_DOCS_LINK, DNSZone } from "@/interfaces/DNS";
+import { DNSZone } from "@/interfaces/DNS";
 import { useDNSZones } from "@/modules/dns/zones/DNSZonesProvider";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { Group } from "@/interfaces/Group";
@@ -131,7 +129,7 @@ export function DNSZoneModalContent({
   return (
     <ModalContent flow="dns_zone" maxWidthClass={"max-w-2xl"}>
       <ModalHeader
-        icon={<DNSZoneIcon size={20} className={"fill-netbird"} />}
+        icon={<DNSZoneIcon size={20} className={"fill-current"} />}
         title={zone ? t("zones.modalUpdateTitle") : t("zones.modalAddTitle")}
         description={t("zones.modalDescription")}
         color={"netbird"}
@@ -199,15 +197,6 @@ export function DNSZoneModalContent({
       </div>
 
       <ModalFooter className={"items-center"}>
-        <div className={"w-full"}>
-          <Paragraph className={"text-sm mt-auto"}>
-            {t("common.learnMore")}
-            <InlineLink href={DNS_ZONE_DOCS_LINK} target={"_blank"}>
-              {t("zones.pageTitle")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
-          </Paragraph>
-        </div>
         <div className={"flex gap-3 w-full justify-end"}>
           <ModalClose asChild={true}>
             <Button variant={"secondary"}>{t("common.cancel")}</Button>

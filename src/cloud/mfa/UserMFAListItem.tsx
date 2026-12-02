@@ -9,7 +9,6 @@ import { cn } from "@utils/helpers";
 import { isNetBirdCloud } from "@utils/netbird";
 import {
   ArrowUpRightIcon,
-  ExternalLinkIcon,
   HelpCircle,
   Loader2Icon,
   RotateCcw,
@@ -75,16 +74,7 @@ const ListItem = ({ userId }: Props) => {
             variant={"lighter"}
             content={
               <div className={"text-xs max-w-xs"}>
-                {t("mfa.tooltipDescription")}{" "}
-                <InlineLink
-                  href={
-                    "https://docs.netbird.io/how-to/multi-factor-authentication"
-                  }
-                  target={"_blank"}
-                >
-                  {t("common.learnMore")}
-                  <ExternalLinkIcon size={10} />
-                </InlineLink>
+                {t("mfa.tooltipDescription")}
               </div>
             }
           >

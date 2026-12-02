@@ -38,8 +38,8 @@ export const GenericSCIM = ({
   name = "Generic SCIM",
   description,
   url = {
-    title: "docs.netbird.io",
-    href: "https://docs.netbird.io/how-to/idp-sync#supported-identity-providers",
+    title: "scim.cloud",
+    href: "https://scim.cloud/",
   },
   image = integrationImage,
   provider = IdentityProvider.GENERIC,

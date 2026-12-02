@@ -3,7 +3,6 @@
 import Button from "@components/Button";
 import Code from "@components/Code";
 import { HelpTooltip } from "@components/HelpTooltip";
-import InlineLink from "@components/InlineLink";
 import { ModalContent } from "@components/modal/Modal";
 import { notify } from "@components/Notification";
 import Paragraph from "@components/Paragraph";
@@ -15,7 +14,6 @@ import { cn } from "@utils/helpers";
 import { getNetBirdUpCommand, GRPC_API_ORIGIN } from "@utils/netbird";
 import {
   CopyIcon,
-  ExternalLinkIcon,
   KeyRoundIcon,
   Loader2,
 } from "lucide-react";
@@ -162,13 +160,6 @@ export function SetupModalContent({
             </>
           }
         />
-        <InlineLink
-          href={
-            "https://docs.netbird.io/how-to/register-machines-using-setup-keys"
-          }
-          target={"_blank"}
-        >{t("common.learnMore")}<ExternalLinkIcon size={12} />
-        </InlineLink>
       </div>
       <SetupKeyGenerator
         generatedKey={generatedKey}

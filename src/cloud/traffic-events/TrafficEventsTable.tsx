@@ -1,7 +1,6 @@
 import Badge from "@components/Badge";
 import Button from "@components/Button";
 import { DatePickerWithRange } from "@components/DatePickerWithRange";
-import InlineLink from "@components/InlineLink";
 import SquareIcon from "@components/SquareIcon";
 import { DataTable } from "@components/table/DataTable";
 import DataTableHeader from "@components/table/DataTableHeader";
@@ -27,7 +26,6 @@ import {
   ArrowLeftRightIcon,
   ArrowUpIcon,
   ChevronRightIcon,
-  ExternalLinkIcon,
   LayersIcon,
   ShieldCheckIcon,
 } from "lucide-react";
@@ -51,7 +49,6 @@ import { TrafficEventsPortCell } from "@/cloud/traffic-events/table/TrafficEvent
 import { TrafficEventsReporterCell } from "@/cloud/traffic-events/table/TrafficEventsReporterCell";
 import { TrafficEventsTextCell } from "@/cloud/traffic-events/table/TrafficEventsTextCell";
 import { TrafficEventsTimeCell } from "@/cloud/traffic-events/table/TrafficEventsTimeCell";
-import { TRAFFIC_EVENTS_DOC_LINK } from "@/cloud/traffic-events/TrafficEventSetting";
 import { isNoisyTrafficGroup } from "@/cloud/traffic-events/utils/noise";
 import { parseAddressPort } from "@/cloud/traffic-events/utils/parseAddress";
 import { usePeers } from "@/contexts/PeersProvider";
@@ -625,15 +622,6 @@ export default function TrafficEventsTable({
           {t("trafficEvents.enableButton")}
         </Button>
       }
-      learnMore={
-        <>
-          {t("common.learnMoreAbout")}{" "}
-          <InlineLink href={TRAFFIC_EVENTS_DOC_LINK} target={"_blank"}>
-            {t("trafficEvents.title")}
-            <ExternalLinkIcon size={12} />
-          </InlineLink>
-        </>
-      }
     />
   ) : (
     <GetStartedTest
@@ -649,15 +637,6 @@ export default function TrafficEventsTable({
         resourceOnly
           ? t("trafficEvents.resourceOnlyEmpty")
           : t("trafficEvents.emptyDescription")
-      }
-      learnMore={
-        <>
-          {t("common.learnMoreAbout")}{" "}
-          <InlineLink href={TRAFFIC_EVENTS_DOC_LINK} target={"_blank"}>
-            {t("trafficEvents.title")}
-            <ExternalLinkIcon size={12} />
-          </InlineLink>
-        </>
       }
     />
   );

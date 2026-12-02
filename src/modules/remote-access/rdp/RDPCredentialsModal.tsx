@@ -1,30 +1,30 @@
-import * as React from "react";
-import { useCallback, useMemo, useState } from "react";
-import { Modal, ModalContent, ModalFooter } from "@components/modal/Modal";
-import ModalHeader from "@components/modal/ModalHeader";
-import { Peer } from "@/interfaces/Peer";
-import { getOperatingSystem } from "@hooks/useOperatingSystem";
-import { OperatingSystem } from "@/interfaces/OperatingSystem";
-import {
-  ChevronsLeftRightEllipsis,
-  ExternalLinkIcon,
-  KeyRoundIcon,
-  MonitorIcon,
-  User2,
-} from "lucide-react";
-import Separator from "@components/Separator";
-import Paragraph from "@components/Paragraph";
-import InlineLink from "@components/InlineLink";
 import Button from "@components/Button";
-import { Label } from "@components/Label";
+import { Callout } from "@components/Callout";
 import HelpText from "@components/HelpText";
 import { Input } from "@components/Input";
-import {
-  RDP_DOCS_LINK,
-  RDPCredentials,
-} from "@/modules/remote-access/rdp/useRemoteDesktop";
+import { Label } from "@components/Label";
+import { Modal, ModalContent, ModalFooter } from "@components/modal/Modal";
+import ModalHeader from "@components/modal/ModalHeader";
+import Separator from "@components/Separator";
+import { getOperatingSystem } from "@hooks/useOperatingSystem";
 import { IconLoader2 } from "@tabler/icons-react";
+import {
+  ChevronsLeftRightEllipsis,
+  KeyRoundIcon,
+  MonitorIcon,
+  TriangleAlertIcon,
+  User2,
+} from "lucide-react";
+import * as React from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
+import { OperatingSystem } from "@/interfaces/OperatingSystem";
+import { Peer } from "@/interfaces/Peer";
+import {
+  type IPVersion,
+  IPVersionSelect,
+} from "@/modules/remote-access/IPVersionSelect";
+import { RDPCredentials } from "@/modules/remote-access/rdp/useRemoteDesktop";
 
 type Props = {
   open: boolean;
@@ -32,6 +32,7 @@ type Props = {
   onConnect?: (credentials: RDPCredentials) => void;
   error?: string;
   loading?: boolean;
+  initialIpVersion?: string | null;
 };
 
 export const RDPCredentialsModal = ({
@@ -40,6 +41,7 @@ export const RDPCredentialsModal = ({
   onConnect,
   error,
   loading,
+  initialIpVersion,
 }: Props) => {
   const { t } = useI18n();
   const defaultUsername =
@@ -50,6 +52,11 @@ export const RDPCredentialsModal = ({
   const [password, setPassword] = useState("");
 
   const [port, setPort] = useState("3389");
+  // Anything the URL carried other than a usable "6" falls back to "4", so the
+  // state is always one of the two the select and the credentials accept.
+  const [ipVersion, setIpVersion] = useState<IPVersion>(
+    initialIpVersion === "6" && peer.ipv6 ? "6" : "4",
+  );
 
   const userNameError = useMemo(() => {
     if (username?.length === 0) return t("rdp.usernameEmptyError");
@@ -95,8 +102,9 @@ export const RDPCredentialsModal = ({
       password,
       domain: parsedDomain,
       port: Number(port),
+      ipVersion,
     });
-  }, [hasAnyError, onConnect, username, password, port]);
+  }, [hasAnyError, onConnect, username, password, port, ipVersion]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -111,7 +119,7 @@ export const RDPCredentialsModal = ({
     <Modal open={open} onOpenChange={undefined}>
       <ModalContent maxWidthClass={"max-w-xl"} showClose={false}>
         <ModalHeader
-          icon={<MonitorIcon className={"text-netbird"} size={18} />}
+          icon={<MonitorIcon size={18} />}
           title={peer.name}
           description={t("rdp.description").replace("{ip}", peer.ip)}
           color={"netbird"}
@@ -126,16 +134,9 @@ export const RDPCredentialsModal = ({
           }}
         >
           {error && (
-            <div className={"bg-red-50 border border-red-200 rounded-md p-4"}>
-              <div
-                className={
-                  "flex items-center gap-2 text-red-800 font-medium mb-1"
-                }
-              >
-                {t("rdp.error")}
-              </div>
-              <p className={"text-sm text-red-700"}>{error}</p>
-            </div>
+            <Callout variant={"error"} icon={<TriangleAlertIcon size={14} />}>
+              {error}
+            </Callout>
           )}
           <div>
             <Label>{t("rdp.usernameAndPassword")}</Label>
@@ -199,18 +200,18 @@ export const RDPCredentialsModal = ({
               }
             />
           </div>
+          <div>
+            <Label>{t("rdp.ipVersion")}</Label>
+            <HelpText>{t("rdp.ipVersionHelp")}</HelpText>
+            <IPVersionSelect
+              value={ipVersion}
+              onChange={setIpVersion}
+              hasIPv6={!!peer.ipv6}
+            />
+          </div>
         </form>
 
         <ModalFooter className={"items-center"}>
-          <div className={"w-full"}>
-            <Paragraph className={"text-sm mt-auto"}>
-              {t("common.learnMoreAbout")}
-              <InlineLink href={RDP_DOCS_LINK} target={"_blank"}>
-                RDP
-                <ExternalLinkIcon size={12} />
-              </InlineLink>
-            </Paragraph>
-          </div>
           <div className={"flex gap-3 w-full justify-end"}>
             <Button
               type="submit"

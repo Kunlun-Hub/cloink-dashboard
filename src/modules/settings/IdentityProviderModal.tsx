@@ -1,7 +1,6 @@
 import Button from "@components/Button";
 import Code from "@components/Code";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import {
@@ -369,15 +368,7 @@ export default function IdentityProviderModal({
                   <Code.Line>{logoutUrl}</Code.Line>
                 </Code>
                 <HelpText margin={false} className={"mt-1.5"}>
-                  {t("identityProviderModal.logoutHelp")}{" "}
-                  <InlineLink
-                    href={
-                      "https://docs.netbird.io/selfhosted/identity-providers"
-                    }
-                    target={"_blank"}
-                  >
-                    {t("common.learnMore")}
-                  </InlineLink>
+                  {t("identityProviderModal.logoutHelp")}
                 </HelpText>
               </div>
             </div>

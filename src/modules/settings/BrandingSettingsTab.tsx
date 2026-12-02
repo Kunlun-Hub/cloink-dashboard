@@ -1,6 +1,5 @@
 "use client";
 
-import Breadcrumbs from "@components/Breadcrumbs";
 import Button from "@components/Button";
 import HelpText from "@components/HelpText";
 import { Input } from "@components/Input";
@@ -14,7 +13,6 @@ import { cn } from "@utils/helpers";
 import {
   ImageIcon,
   PaintbrushIcon,
-  PaletteIcon,
   RotateCcwIcon,
   TypeIcon,
   UploadIcon,
@@ -23,7 +21,6 @@ import {
 import Image from "next/image";
 import React, { useMemo, useRef, useState } from "react";
 import { useSWRConfig } from "swr";
-import SettingsIcon from "@/assets/icons/SettingsIcon";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import { Account } from "@/interfaces/Account";
@@ -194,19 +191,6 @@ export default function BrandingSettingsTab({ account }: Readonly<Props>) {
   return (
     <Tabs.Content value={"branding"} className={"w-full"}>
       <div className={"p-default py-6 max-w-2xl"}>
-        <Breadcrumbs>
-          <Breadcrumbs.Item
-            href={"/settings"}
-            label={t("settings.title")}
-            icon={<SettingsIcon size={13} />}
-          />
-          <Breadcrumbs.Item
-            href={"/settings?tab=branding"}
-            label={t("settings.branding")}
-            icon={<PaletteIcon size={14} />}
-            active
-          />
-        </Breadcrumbs>
         <div className={"flex items-start justify-between gap-4"}>
           <h1>{t("settings.branding")}</h1>
           <div className={"flex items-center gap-2"}>
@@ -241,7 +225,12 @@ export default function BrandingSettingsTab({ account }: Readonly<Props>) {
             title={t("brandingSettings.logo")}
             helpText={t("brandingSettings.logoHelp")}
             value={logoDataURL}
-            fallback={<NetBirdLogo mobile={false} />}
+            fallback={
+              <NetBirdLogo
+                mobile={false}
+                logoClassName={"!text-neutral-900"}
+              />
+            }
             inputRef={fileInputRef}
             disabled={!permission.settings.update}
             onUpload={(event) => handleLogoUpload(event, setLogoDataURL)}
@@ -253,6 +242,7 @@ export default function BrandingSettingsTab({ account }: Readonly<Props>) {
             removeText={t("brandingSettings.removeLogo")}
             previewAlt={t("brandingSettings.logoPreview")}
             icon={<ImageIcon size={15} />}
+            previewClassName={"!bg-white !border-neutral-200"}
             testId={"branding-logo"}
           />
 
@@ -263,7 +253,7 @@ export default function BrandingSettingsTab({ account }: Readonly<Props>) {
             fallback={
               <NetBirdLogo
                 mobile={false}
-                logoClassName={"!text-nb-gray-100"}
+                logoClassName={"!text-white"}
               />
             }
             inputRef={darkLogoInputRef}
@@ -277,7 +267,7 @@ export default function BrandingSettingsTab({ account }: Readonly<Props>) {
             removeText={t("brandingSettings.removeLogo")}
             previewAlt={t("brandingSettings.logoPreview")}
             icon={<ImageIcon size={15} />}
-            previewClassName={"!bg-nb-gray-950"}
+            previewClassName={"!bg-[#181a1d] !border-zinc-800"}
             testId={"branding-dark-logo"}
           />
 

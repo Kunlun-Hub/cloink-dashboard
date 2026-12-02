@@ -1,14 +1,11 @@
 import Button from "@components/Button";
 import { Callout } from "@components/Callout";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Label } from "@components/Label";
 import { ModalClose, ModalFooter } from "@components/modal/Modal";
-import Paragraph from "@components/Paragraph";
 import { Textarea } from "@components/Textarea";
 import { uniqueId } from "lodash";
 import {
-  ExternalLinkIcon,
   FileKey2Icon,
   MinusCircleIcon,
   PlusCircle,
@@ -124,7 +121,7 @@ const CheckContent = ({ value, onChange, disabled }: Props) => {
         </div>
         <Callout variant={"warning"} className={"mb-2"}>
           This check is not supported on mobile devices. Peers running the
-          NetBird iOS or Android app will always fail this check and be denied
+          Cloink iOS or Android app will always fail this check and be denied
           access.
         </Callout>
         {certificates.length > 0 && (
@@ -182,20 +179,6 @@ const CheckContent = ({ value, onChange, disabled }: Props) => {
         </Button>
       </div>
       <ModalFooter className={"items-center"}>
-        <div className={"w-full"}>
-          <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
-            <InlineLink
-              href={
-                "https://docs.netbird.io/how-to/manage-posture-checks#certificate-check"
-              }
-              target={"_blank"}
-            >
-              Certificate Check
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
-          </Paragraph>
-        </div>
         <div className={"flex gap-3 w-full justify-end"}>
           <ModalClose asChild={true}>
             <Button variant={"secondary"}>Cancel</Button>

@@ -1,6 +1,5 @@
 "use client";
 
-import InlineLink from "@components/InlineLink";
 import SquareIcon from "@components/SquareIcon";
 import { DataTable } from "@components/table/DataTable";
 import DataTableHeader from "@components/table/DataTableHeader";
@@ -26,7 +25,6 @@ import {
 } from "@components/table/TableFilters";
 import GetStartedTest from "@components/ui/GetStartedTest";
 import type { ColumnDef, SortingState } from "@tanstack/react-table";
-import { ExternalLinkIcon } from "lucide-react";
 import ReverseProxyIcon from "@/assets/icons/ReverseProxyIcon";
 import dayjs from "dayjs";
 import React, { useCallback, useMemo, useState } from "react";
@@ -35,7 +33,6 @@ import { DatePickerWithRange } from "@components/DatePickerWithRange";
 import { useServerPagination } from "@/contexts/ServerPaginationProvider";
 import { useUsers } from "@/contexts/UsersProvider";
 import {
-  REVERSE_PROXY_EVENTS_DOCS_LINK,
   ReverseProxy,
   ReverseProxyEvent,
 } from "@/interfaces/ReverseProxy";
@@ -423,18 +420,6 @@ export default function ReverseProxyEventsTable({
           }
           title={t("reverseProxy.eventsEmptyTitle")}
           description={t("reverseProxy.eventsEmptyDescription")}
-          learnMore={
-            <>
-              {t("reverseProxy.learnMoreAbout")}{" "}
-              <InlineLink
-                href={REVERSE_PROXY_EVENTS_DOCS_LINK}
-                target={"_blank"}
-              >
-                {t("reverseProxy.eventsLearnMore")}
-                <ExternalLinkIcon size={12} />
-              </InlineLink>
-            </>
-          }
         />
       }
     >

@@ -1,6 +1,5 @@
 import Button from "@components/Button";
 import Card from "@components/Card";
-import InlineLink from "@components/InlineLink";
 import { Modal, ModalContent, ModalFooter } from "@components/modal/Modal";
 import ModalHeader from "@components/modal/ModalHeader";
 import Paragraph from "@components/Paragraph";
@@ -8,7 +7,7 @@ import Steps from "@components/Steps";
 import { GradientFadedBackground } from "@components/ui/GradientFadedBackground";
 import { Mark } from "@components/ui/Mark";
 import { cn } from "@utils/helpers";
-import { ExternalLinkIcon, GlobeIcon } from "lucide-react";
+import { GlobeIcon } from "lucide-react";
 import * as React from "react";
 import { useState } from "react";
 import { useTenants } from "@/cloud/msp/contexts/TenantsProvider";
@@ -104,27 +103,12 @@ export const MSPDomainVerificationModal = ({
               "bg-nb-gray-900/70 px-4 py-3 rounded-md border border-nb-gray-800/70 my-6 !text-nb-gray-300 text-sm"
             }
           >
-            {t("msp.noDnsAccessPrefix")}
-            <InlineLink
-              href={"mailto:support@netbird.io"}
-              className={"inline font-medium"}
-            >
-              {" "}
-              support@netbird.io
-            </InlineLink>
+            {t("msp.noDnsAccessPrefix")}{" "}
+            <span className={"font-medium"}>your administrator</span>
             {t("msp.noDnsAccessSuffix")}
           </div>
         </div>
         <ModalFooter className={"items-center"}>
-          <div className={"w-full"}>
-            <Paragraph className={"text-sm mt-auto"}>
-              {t("common.learnMoreAbout")}
-              <InlineLink href={"#"} target={"_blank"}>
-                {t("reverseProxy.domainVerification")}
-                <ExternalLinkIcon size={12} />
-              </InlineLink>
-            </Paragraph>
-          </div>
           <div className={"flex gap-3 w-full justify-end"}>
             <Button variant={"secondary"} onClick={onCancel}>
               {t("reverseProxy.verifyLater")}

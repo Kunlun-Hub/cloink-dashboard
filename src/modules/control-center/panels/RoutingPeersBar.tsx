@@ -14,6 +14,7 @@ import CircleIcon from "@/assets/icons/CircleIcon";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useDraftMode } from "@/modules/control-center/draft/DraftModeContext";
+import { getIpPlaceholderFromRange } from "@/modules/control-center/utils/helpers";
 import { PeerOperatingSystemIcon } from "@/modules/peers/PeerOperatingSystemIcon";
 
 export const RoutingPeersIndicator = ({
@@ -63,6 +64,7 @@ export type RoutingPeerRow = {
   isGroup: boolean;
   peersCount?: number;
   enabled: boolean;
+  pendingInstall?: boolean;
   // Rows without one are read-only.
   onEdit?: () => void;
 };
@@ -175,8 +177,8 @@ export const RoutingPeersBar = ({
               }
             }}
             className={cn(
-              "flex items-center gap-2 pl-3.5 pr-3 text-xs text-nb-gray-400 whitespace-nowrap outline-none",
-              "hover:text-nb-gray-100 hover:bg-nb-gray-910 transition-colors",
+              "flex items-center gap-2 pl-3.5 pr-3 text-xs text-gray-400 whitespace-nowrap outline-none",
+              "hover:text-nb-gray-50 dark:hover:text-white hover:bg-nb-gray-910 transition-colors",
             )}
           >
             <RoutingPeersIndicator
@@ -260,6 +262,15 @@ export const RoutingPeersBar = ({
                     {row.peersCount !== undefined &&
                       ` (${countLabel(t, row.peersCount, "counts.peer", "counts.peers")})`}
                   </span>
+                  {row.pendingInstall && (
+                    <span
+                      className={
+                        "shrink-0 font-mono text-[10px] font-normal text-nb-gray-400"
+                      }
+                    >
+                      {getIpPlaceholderFromRange()}
+                    </span>
+                  )}
                   {row.onEdit && (
                     <SquarePenIcon
                       size={13}
@@ -285,8 +296,8 @@ export const RoutingPeersBar = ({
           }}
           className={cn(
             "flex items-center gap-1.5 px-3 text-xs whitespace-nowrap outline-none",
-            "border-l border-gray-700/40 text-nb-gray-400",
-            "hover:text-nb-gray-100 hover:bg-nb-gray-910 transition-colors",
+            "border-l border-gray-700/40 text-gray-400",
+            "hover:text-nb-gray-50 dark:hover:text-white hover:bg-nb-gray-910 transition-colors",
           )}
         >
           <CirclePlusIcon size={12} className={"shrink-0"} />

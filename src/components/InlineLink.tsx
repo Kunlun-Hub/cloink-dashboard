@@ -27,9 +27,9 @@ export const linkVariants = cva(
         default:
           "text-netbird-700 dark:text-netbird-400 hover:underline font-normal",
         faded: "text-nb-gray-400 hover:text-nb-gray-300 hover:underline",
-        white: "text-nb-gray-100 hover:text-nb-gray-100 hover:underline",
+        white: "text-nb-gray-100 hover:text-nb-gray-100 dark:hover:text-white hover:underline",
         dashed:
-          "text-nb-gray-100/90 underline font-normal decoration-dashed hover:text-nb-gray-100",
+          "text-nb-gray-100/90 underline font-normal decoration-dashed hover:text-nb-gray-100 dark:hover:text-white",
       },
     },
   },

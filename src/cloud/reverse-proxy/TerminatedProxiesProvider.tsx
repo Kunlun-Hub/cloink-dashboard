@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import Badge from "@components/Badge";
 import FullTooltip from "@components/FullTooltip";
 import { AlertTriangle } from "lucide-react";
-import InlineLink from "@components/InlineLink";
 import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -54,10 +53,7 @@ const TerminatedBadge = () => {
   <FullTooltip
     content={
       <div className={"text-xs max-w-xs"}>
-        {t("reverseProxy.terminatedTooltip")}{" "}
-        <InlineLink href="mailto:support@netbird.io?subject=Request%20for%20Assistance%3A%20Terminated%20Service">
-          support@netbird.io
-        </InlineLink>
+        {t("reverseProxy.terminatedTooltip")} your administrator.
       </div>
     }
     interactive={true}

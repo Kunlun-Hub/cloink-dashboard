@@ -86,7 +86,7 @@ const StepperContent = ({
   return (
     <ModalContent maxWidthClass={"max-w-xl"}>
       <ModalHeader
-        icon={<MonitorSmartphoneIcon size={18} className={"text-netbird"} />}
+        icon={<MonitorSmartphoneIcon size={18} />}
         title={`Set up “${name}”`}
         description={t("controlCenter.draft.userDeviceDescription")}
         color={"netbird"}

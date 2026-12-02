@@ -5,6 +5,7 @@ import { RestrictedAccess } from "@components/ui/RestrictedAccess";
 import { usePortalElement } from "@hooks/usePortalElement";
 import dayjs from "dayjs";
 import { ArrowLeftRightIcon } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import React, { useMemo } from "react";
 import ActivityIcon from "@/assets/icons/ActivityIcon";
 import TrafficEventsTable from "@/cloud/traffic-events/TrafficEventsTable";
@@ -17,6 +18,7 @@ import { useAccount } from "@/modules/account/useAccount";
 import { EventStreamingCard } from "@/modules/integrations/event-streaming/EventStreamingCard";
 
 export default function NetworkTrafficPage() {
+  const linkedSearch = useSearchParams().get("search") ?? "";
   const account = useAccount();
   const { permission } = usePermissions();
   const { t } = useI18n();
@@ -62,9 +64,11 @@ export default function NetworkTrafficPage() {
         <EventStreamingCard />
         <PeersProvider>
           <ServerPaginationProvider
+            key={linkedSearch}
             url={"/events/network-traffic"}
             defaultPageSize={20}
             defaultFilters={defaultFilters}
+            initialSearch={linkedSearch}
             enabled={true}
           >
             <TrafficEventsTable

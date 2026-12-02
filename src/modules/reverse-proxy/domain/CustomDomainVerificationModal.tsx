@@ -9,18 +9,14 @@ import {
 import ModalHeader from "@components/modal/ModalHeader";
 import Steps from "@components/Steps";
 import { GradientFadedBackground } from "@components/ui/GradientFadedBackground";
-import { ExternalLinkIcon, GlobeIcon } from "lucide-react";
+import { GlobeIcon } from "lucide-react";
 import * as React from "react";
 import { Callout } from "@components/Callout";
 import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
 import {
-  REVERSE_PROXY_CLUSTERS_DOCS_LINK,
-  REVERSE_PROXY_DOMAIN_VERIFICATION_LINK,
   ReverseProxyDomain,
   ReverseProxyDomainType,
 } from "@/interfaces/ReverseProxy";
-import Paragraph from "@components/Paragraph";
-import InlineLink from "@components/InlineLink";
 import { isNetBirdCloud } from "@/utils/netbird";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -81,30 +77,13 @@ export const CustomDomainVerificationModal = ({
             {!cnameTarget ? (
               isNetBirdCloud() ? (
                 <Callout variant={"warning"}>
-                  {t("reverseProxy.customDomainNoClusterHosted")}{" "}
-                  <InlineLink
-                    href={"https://status.netbird.io/"}
-                    target={"_blank"}
-                  >
-                    {t("reverseProxy.netbirdStatus")}
-                  </InlineLink>{" "}
-                  {t("reverseProxy.customDomainNoClusterHostedSuffix")}{" "}
-                  <InlineLink href={"mailto:support@netbird.io"}>
-                    support@netbird.io
-                  </InlineLink>
+                  No proxy clusters are currently connected. Please try again in
+                  a few minutes. If the issue persists, check your reverse proxy
+                  cluster status or contact your administrator.
                 </Callout>
               ) : (
                 <Callout variant={"warning"}>
-                  {t("reverseProxy.customDomainNoClusterSelfHostedVerify")}{" "}
-                  <br />
-                  {t("common.learnMoreAbout")}{" "}
-                  <InlineLink
-                    href={REVERSE_PROXY_CLUSTERS_DOCS_LINK}
-                    target={"_blank"}
-                  >
-                    {t("reverseProxy.proxyClusters")}
-                    <ExternalLinkIcon size={12} />
-                  </InlineLink>
+                  {t("reverseProxy.customDomainNoClusterSelfHostedVerify")}
                 </Callout>
               )
             ) : (
@@ -143,18 +122,6 @@ export const CustomDomainVerificationModal = ({
           </div>
         </div>
         <ModalFooter className={"items-center"}>
-          <div className={"w-full"}>
-            <Paragraph className={"text-sm mt-auto"}>
-              {t("common.learnMoreAbout")}{" "}
-              <InlineLink
-                href={REVERSE_PROXY_DOMAIN_VERIFICATION_LINK}
-                target={"_blank"}
-              >
-                {t("reverseProxy.domainVerification")}
-                <ExternalLinkIcon size={12} />
-              </InlineLink>
-            </Paragraph>
-          </div>
           <div className={"flex gap-3 w-full justify-end"}>
             <ModalClose asChild={true}>
               <Button variant={"secondary"} data-testid={"verify-domain-later"}>

@@ -4,7 +4,6 @@ import { GradientFadedBackground } from "@components/ui/GradientFadedBackground"
 import { useLocalStorage } from "@hooks/useLocalStorage";
 import { useGuardedRouter } from "@utils/navigation-guard";
 import dayjs from "dayjs";
-import { MailIcon } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import * as React from "react";
 import { useEffect, useMemo, useState } from "react";
@@ -121,17 +120,6 @@ const LimitReachedContent = () => {
           </div>
         </div>
         <ModalFooter separator={false} className={"gap-x-2 mt-1"}>
-          <a
-            href={
-              "mailto:support@netbird.io?subject=Request%20for%20Assistance%3A%20Account%20Limit%20Reached"
-            }
-            className={"w-full"}
-          >
-            <Button className={"w-full"} variant={"secondary"}>
-              <MailIcon size={15} className={"shrink-0"} />
-              {t("billing.getSupport")}
-            </Button>
-          </a>
           <Button
             autoFocus={true}
             className={"w-full"}

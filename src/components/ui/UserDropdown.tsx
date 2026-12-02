@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@components/DropdownMenu";
 import { Modal } from "@components/modal/Modal";
+import DarkModeToggle from "@components/ui/DarkModeToggle";
 import TextWithTooltip from "@components/ui/TextWithTooltip";
 import { UserAvatar } from "@components/ui/UserAvatar";
 import { isMac } from "@hooks/useOperatingSystem";
@@ -54,7 +55,10 @@ export default function UserDropdown() {
         open={dropdownOpen}
         onOpenChange={setDropdownOpen}
       >
-        <DropdownMenuTrigger data-testid="user-dropdown">
+        <DropdownMenuTrigger
+          data-testid="user-dropdown"
+          className={"flex cursor-pointer items-center gap-2"}
+        >
           <UserAvatar size={"medium"} />
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56" align="end" forceMount>
@@ -133,6 +137,10 @@ export default function UserDropdown() {
               )}
             </DropdownMenuShortcut>
           </DropdownMenuItem>
+
+          <DropdownMenuSeparator />
+
+          <DarkModeToggle />
         </DropdownMenuContent>
       </DropdownMenu>
     </>

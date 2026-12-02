@@ -1,6 +1,5 @@
 import Button from "@components/Button";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import {
@@ -10,13 +9,11 @@ import {
   ModalFooter,
 } from "@components/modal/Modal";
 import ModalHeader from "@components/modal/ModalHeader";
-import Paragraph from "@components/Paragraph";
 import Separator from "@components/Separator";
 import { getOperatingSystem } from "@hooks/useOperatingSystem";
-import { isNativeSSHSupported } from "@utils/version";
+import { usesStandardSSHPort } from "@utils/version";
 import {
   ChevronsLeftRightEllipsis,
-  ExternalLinkIcon,
   TerminalIcon,
   User2,
 } from "lucide-react";
@@ -25,7 +22,10 @@ import { useMemo, useState } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { Peer } from "@/interfaces/Peer";
-import { SSH_DOCS_LINK } from "@/modules/remote-access/ssh/useSSH";
+import {
+  IPVersionSelect,
+  type IPVersion,
+} from "@/modules/remote-access/IPVersionSelect";
 
 type Props = {
   open: boolean;
@@ -41,8 +41,9 @@ export const SSHCredentialsModal = ({ open, onOpenChange, peer }: Props) => {
       : "root",
   );
 
-  const initialPort = isNativeSSHSupported(peer.version) ? "22" : "44338";
+  const initialPort = usesStandardSSHPort(peer.version) ? "22" : "44338";
   const [port, setPort] = useState(initialPort);
+  const [ipVersion, setIpVersion] = useState<IPVersion>("4");
 
   const userNameError = useMemo(() => {
     if (username?.length === 0) return t("remoteAccess.usernameEmpty");
@@ -63,9 +64,10 @@ export const SSHCredentialsModal = ({ open, onOpenChange, peer }: Props) => {
   const openSSHWindow = () => {
     const encodedUsername = encodeURIComponent(username.trim());
     const encodedPort = encodeURIComponent(port.trim());
+    const ipVersionParam = ipVersion === "6" ? "&ip_version=6" : "";
 
     window.open(
-      `/peer/ssh?id=${peer.id}&user=${encodedUsername}&port=${encodedPort}`,
+      `/peer/ssh?id=${peer.id}&user=${encodedUsername}&port=${encodedPort}${ipVersionParam}`,
       "_blank",
       "noopener,noreferrer,width=800,height=450,left=100,top=100,location=no,toolbar=no,menubar=no,status=no",
     );
@@ -76,7 +78,7 @@ export const SSHCredentialsModal = ({ open, onOpenChange, peer }: Props) => {
     <Modal open={open} onOpenChange={onOpenChange}>
       <ModalContent maxWidthClass={"max-w-lg"}>
         <ModalHeader
-          icon={<TerminalIcon className={"text-netbird"} size={18} />}
+          icon={<TerminalIcon size={18} />}
           title={peer.name}
           description={t("remoteAccess.connectViaSsh", { ip: peer.ip })}
           color={"netbird"}
@@ -92,7 +94,9 @@ export const SSHCredentialsModal = ({ open, onOpenChange, peer }: Props) => {
                 placeholder={"root"}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                customSuffix={`@${peer.ip}`}
+                customSuffix={`@${
+                  ipVersion === "6" && peer.ipv6 ? peer.ipv6 : peer.ip
+                }`}
                 data-1p-ignore
                 autoComplete={"off"}
                 error={userNameError}
@@ -122,18 +126,20 @@ export const SSHCredentialsModal = ({ open, onOpenChange, peer }: Props) => {
               />
             </div>
           </div>
+          <div>
+            <Label>IP Version</Label>
+            <HelpText>
+              The IP version used to connect to the remote host.
+            </HelpText>
+            <IPVersionSelect
+              value={ipVersion}
+              onChange={setIpVersion}
+              hasIPv6={!!peer.ipv6}
+            />
+          </div>
         </div>
 
         <ModalFooter className={"items-center"}>
-          <div className={"w-full"}>
-            <Paragraph className={"text-sm mt-auto"}>
-              {t("common.learnMoreAbout")}
-              <InlineLink href={SSH_DOCS_LINK} target={"_blank"}>
-                {t("remoteAccess.ssh")}
-                <ExternalLinkIcon size={12} />
-              </InlineLink>
-            </Paragraph>
-          </div>
           <div className={"flex gap-3 w-full justify-end"}>
             <ModalClose asChild={true}>
               <Button variant={"secondary"}>{t("common.cancel")}</Button>

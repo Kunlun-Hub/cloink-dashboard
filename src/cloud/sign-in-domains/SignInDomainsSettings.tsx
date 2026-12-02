@@ -1,10 +1,9 @@
 import Button from "@components/Button";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Label } from "@components/Label";
 import { cn } from "@utils/helpers";
 import { isNetBirdCloud } from "@utils/netbird";
-import { ExternalLinkIcon, PlusCircle } from "lucide-react";
+import { PlusCircle } from "lucide-react";
 import * as React from "react";
 import { useState } from "react";
 import { useDomainCategory } from "@/cloud/cloud-hooks/useDomainCategory";
@@ -14,9 +13,6 @@ import { useSignInDomains } from "@/cloud/sign-in-domains/useSignInDomains";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 
 const POLL_INTERVAL_MS = 15_000;
-
-const SIGN_IN_DOMAINS_DOCS_LINK =
-  "https://docs.netbird.io/manage/team/sign-in-domains";
 
 export const useCanViewSignInDomains = () => {
   const { permission } = usePermissions();
@@ -44,11 +40,7 @@ export const SignInDomainsSettings = () => {
         <div className={"min-w-0"}>
           <Label>Sign-in Domains</Label>
           <HelpText className={"!mb-0"}>
-            Users from these domains can join your account.{" "}
-            <InlineLink href={SIGN_IN_DOMAINS_DOCS_LINK} target={"_blank"}>
-              Learn more
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
+            Users from these domains can join your account.
           </HelpText>
         </div>
         <Button

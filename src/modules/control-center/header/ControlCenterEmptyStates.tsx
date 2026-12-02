@@ -1,5 +1,4 @@
 import Button from "@components/Button";
-import InlineLink from "@components/InlineLink";
 import { NoPeersGettingStarted } from "@components/NoPeersGettingStarted";
 import SquareIcon from "@components/SquareIcon";
 import GetStartedTest from "@components/ui/GetStartedTest";
@@ -7,7 +6,7 @@ import NetworkRoutesIcon from "@/assets/icons/NetworkRoutesIcon";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import { FlowView } from "@/modules/control-center/header/FlowSelector";
-import { ExternalLinkIcon, PlusCircle } from "lucide-react";
+import { PlusCircle } from "lucide-react";
 import { useCanvasState } from "@/modules/control-center/contexts/ControlCenterContext";
 import { useDraftMode } from "@/modules/control-center/draft/DraftModeContext";
 import { useControlCenterData } from "@/modules/control-center/hooks/useControlCenterData";
@@ -93,18 +92,6 @@ export function ControlCenterEmptyStates() {
                   </Button>
                 </div>
               }
-              learnMore={
-                <>
-                  {t("common.learnMoreAbout")}
-                  <InlineLink
-                    href={"https://docs.netbird.io/how-to/networks#resources"}
-                    target={"_blank"}
-                  >
-                    {t("controlCenter.resourcesLabel")}
-                    <ExternalLinkIcon size={12} />
-                  </InlineLink>
-                </>
-              }
             />
           </div>
         )}
@@ -143,18 +130,6 @@ export function ControlCenterEmptyStates() {
                     {t("controlCenter.addNetwork")}
                   </Button>
                 </div>
-              }
-              learnMore={
-                <>
-                  {t("common.learnMoreAbout")}
-                  <InlineLink
-                    href={"https://docs.netbird.io/how-to/networks"}
-                    target={"_blank"}
-                  >
-                    {t("controlCenter.networksLabel")}
-                    <ExternalLinkIcon size={12} />
-                  </InlineLink>
-                </>
               }
             />
           </div>

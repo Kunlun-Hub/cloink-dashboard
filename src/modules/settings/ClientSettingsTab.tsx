@@ -1,9 +1,6 @@
-import Breadcrumbs from "@components/Breadcrumbs";
 import Button from "@components/Button";
-import { Callout } from "@components/Callout";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import { notify } from "@components/Notification";
@@ -20,8 +17,6 @@ import { useApiCall } from "@utils/api";
 import { cn, validator } from "@utils/helpers";
 import {
   ClockFadingIcon,
-  ExternalLinkIcon,
-  MonitorSmartphoneIcon,
   RefreshCcw,
   TagIcon,
 } from "lucide-react";
@@ -29,7 +24,6 @@ import React, { useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import AgentNetworkIcon from "@/assets/icons/AgentNetworkIcon";
 import ReverseProxyIcon from "@/assets/icons/ReverseProxyIcon";
-import SettingsIcon from "@/assets/icons/SettingsIcon";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -214,10 +208,10 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
 
   const toggleHostnameCollisionRejected = async (toggle: boolean) => {
     notify({
-      title: "Unique Peer Hostnames",
-      description: `Unique peer hostnames successfully ${
-        toggle ? "enabled" : "disabled"
-      }.`,
+      title: t("clientSettings.uniquePeerHostnamesTitle"),
+      description: toggle
+        ? t("clientSettings.uniquePeerHostnamesEnabled")
+        : t("clientSettings.uniquePeerHostnamesDisabled"),
       promise: saveRequest
         .put({
           id: account.id,
@@ -230,7 +224,7 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
           setHostnameCollisionRejected(toggle);
           mutate("/accounts");
         }),
-      loadingMessage: "Updating unique peer hostnames setting...",
+      loadingMessage: t("clientSettings.uniquePeerHostnamesUpdating"),
     });
   };
 
@@ -259,19 +253,6 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
   return (
     <Tabs.Content value={"clients"}>
       <div className={"p-default py-6 max-w-2xl"}>
-        <Breadcrumbs>
-          <Breadcrumbs.Item
-            href={"/settings"}
-            label={t("settings.title")}
-            icon={<SettingsIcon size={13} />}
-          />
-          <Breadcrumbs.Item
-            href={"/settings?tab=clients"}
-            label={t("settings.clients")}
-            icon={<MonitorSmartphoneIcon size={14} />}
-            active
-          />
-        </Breadcrumbs>
         <div className={"flex items-start justify-between -mt-1"}>
           <h1>{t("settings.clients")}</h1>
           <Button
@@ -300,14 +281,10 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
               {t("clientSettings.automaticUpdatesHelpPrefix")}{" "}
               {t("clientSettings.automaticUpdatesHelpMiddle")}{" "}
               {t("clientSettings.requiresAtLeast")}{" "}
-              <span className={"text-nb-gray-100 font-medium"}>v0.61.0</span>.{" "}
-              <InlineLink
-                href={"https://docs.netbird.io/manage/peers/auto-update"}
-                target={"_blank"}
-              >
-                {t("common.learnMore")}
-                <ExternalLinkIcon size={12} />
-              </InlineLink>
+              <span className={"text-nb-gray-100 dark:text-white font-medium"}>
+                v0.61.0
+              </span>
+              .
             </HelpText>
             <div className={"gap-4 items-center grid grid-cols-2"}>
               <SelectDropdown
@@ -340,16 +317,10 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
               <HelpText>
                 {t("clientSettings.exposeServicesHelpLine1")} <br />{" "}
                 {t("clientSettings.requiresAtLeast")}{" "}
-                <span className={"text-nb-gray-100 font-medium"}>v0.66.0</span>.{" "}
-                <InlineLink
-                  href={
-                    "https://docs.netbird.io/manage/reverse-proxy/expose-from-cli"
-                  }
-                  target={"_blank"}
-                >
-                  {t("common.learnMore")}
-                  <ExternalLinkIcon size={12} />
-                </InlineLink>
+                <span className={"text-nb-gray-100 dark:text-white font-medium"}>
+                  v0.66.0
+                </span>
+                .
               </HelpText>
             </div>
 
@@ -393,14 +364,7 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
             </Label>
 
             <HelpText>
-              {t("clientSettings.lazyConnectionsHelpPrefix")}{" "}
-              <InlineLink
-                href={"https://docs.netbird.io/how-to/lazy-connection"}
-                target={"_blank"}
-              >
-                {t("common.learnMore")}
-                <ExternalLinkIcon size={12} />
-              </InlineLink>
+              {t("clientSettings.lazyConnectionsHelpPrefix")}
             </HelpText>
             <FancyToggleSwitch
               className={"mt-2"}
@@ -420,22 +384,18 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
           <div>
             <Label>
               <TagIcon size={15} />
-              Unique Peer Hostnames
+              {t("clientSettings.uniquePeerHostnamesTitle")}
             </Label>
             <HelpText>
-              By default, a peer registering or being renamed with a hostname
-              that is already in use receives an IP-based suffix on its DNS
-              label.
+              {t("clientSettings.uniquePeerHostnamesHelp")}
             </HelpText>
             <FancyToggleSwitch
               className={"mt-2"}
               value={hostnameCollisionRejected}
               onChange={toggleHostnameCollisionRejected}
               data-testid="peer-hostname-collision-rejected"
-              label={"Reject Hostname Collisions"}
-              helpText={
-                "When enabled, registering or renaming a peer to a hostname that is already in use fails instead of receiving a suffix. This applies to ephemeral peers as well."
-              }
+              label={t("clientSettings.rejectHostnameCollisions")}
+              helpText={t("clientSettings.rejectHostnameCollisionsHelp")}
               disabled={!permission.settings.update}
             />
           </div>

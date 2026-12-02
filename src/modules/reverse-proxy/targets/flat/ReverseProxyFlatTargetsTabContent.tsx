@@ -1,15 +1,10 @@
-import InlineLink from "@components/InlineLink";
 import Paragraph from "@components/Paragraph";
 import SkeletonTable, {
   SkeletonTableHeader,
 } from "@components/skeletons/SkeletonTable";
-import { ExternalLinkIcon } from "lucide-react";
 import * as React from "react";
 import { Suspense } from "react";
-import {
-  REVERSE_PROXY_DOCS_LINK,
-  ReverseProxyFlatTarget,
-} from "@/interfaces/ReverseProxy";
+import { ReverseProxyFlatTarget } from "@/interfaces/ReverseProxy";
 import { ReverseProxyFlatTargetsTable } from "@/modules/reverse-proxy/targets/flat/ReverseProxyFlatTargetsTable";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -38,11 +33,7 @@ export const ReverseProxyFlatTargetsTabContent = ({
       <div className={"flex justify-between items-center mb-5"}>
         <div>
           <Paragraph>
-            {t("reverseProxyTargets.description")}{" "}
-            <InlineLink href={REVERSE_PROXY_DOCS_LINK} target={"_blank"}>
-              {t("common.learnMore")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
+            {t("reverseProxyTargets.description")}
           </Paragraph>
         </div>
       </div>

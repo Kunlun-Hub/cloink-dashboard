@@ -1,7 +1,6 @@
 import Button from "@components/Button";
 import Card from "@components/Card";
 import FullTooltip from "@components/FullTooltip";
-import InlineLink from "@components/InlineLink";
 import SquareIcon from "@components/SquareIcon";
 import { DataTable } from "@components/table/DataTable";
 import DataTableHeader from "@components/table/DataTableHeader";
@@ -39,7 +38,7 @@ import {
 import GetStartedTest from "@components/ui/GetStartedTest";
 import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import { removeAllSpaces } from "@utils/helpers";
-import { ClockFadingIcon, ExternalLinkIcon, PlusCircle } from "lucide-react";
+import { ClockFadingIcon, PlusCircle } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
@@ -582,20 +581,6 @@ export default function AccessControlTable({
                     </Button>
                   </AccessControlModal>
                 </div>
-              }
-              learnMore={
-                <>
-                  {t("common.learnMore")}{" "}
-                  <InlineLink
-                    href={
-                      "https://docs.netbird.io/how-to/manage-network-access"
-                    }
-                    target={"_blank"}
-                  >
-                    {t("accessControl.accessControls")}
-                    <ExternalLinkIcon size={12} />
-                  </InlineLink>
-                </>
               }
             />
           )

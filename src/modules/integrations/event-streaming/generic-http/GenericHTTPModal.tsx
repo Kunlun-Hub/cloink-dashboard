@@ -1,7 +1,6 @@
 import Button from "@components/Button";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Label } from "@components/Label";
 import {
   Modal,
@@ -10,7 +9,6 @@ import {
   ModalFooter,
 } from "@components/modal/Modal";
 import { notify } from "@components/Notification";
-import Paragraph from "@components/Paragraph";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/Tabs";
 import { Textarea } from "@components/Textarea";
 import { GradientFadedBackground } from "@components/ui/GradientFadedBackground";
@@ -20,7 +18,6 @@ import {
   AlertOctagon,
   BracesIcon,
   CogIcon,
-  ExternalLinkIcon,
   FileCode2Icon,
   Repeat,
 } from "lucide-react";
@@ -310,18 +307,7 @@ export function GenericHTTPModalContent({
                 rows={8}
                 onChange={(e) => setBodyTemplate(e.target.value)}
               />
-              <HelpText>
-                {t("genericHttp.bodyTemplateHelp")}
-                <InlineLink
-                  href={
-                    "https://docs.netbird.io/how-to/stream-activity-to-generic-http#custom-body-template-optional"
-                  }
-                  className={"relative top-[0px] ml-1"}
-                >
-                  {t("genericHttp.bodyTemplateVarsLink")}
-                  <ExternalLinkIcon size={12} />
-                </InlineLink>
-              </HelpText>
+              <HelpText>{t("genericHttp.bodyTemplateHelp")}</HelpText>
             </>
           )}
         </TabsContent>
@@ -351,20 +337,6 @@ export function GenericHTTPModalContent({
 
       <div className={"h-6"}></div>
       <ModalFooter className={"items-center"}>
-        <div className={"w-full"}>
-          <Paragraph className={"text-sm mt-auto"}>
-            {t("common.learnMoreAbout")}
-            <InlineLink
-              href={
-                "https://docs.netbird.io/how-to/stream-activity-to-generic-http"
-              }
-              target={"_blank"}
-            >
-              {t("genericHttp.learnMoreLink")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
-          </Paragraph>
-        </div>
         <div className={"flex gap-3 w-full justify-end"}>
           {tab === "general" && !stream && (
             <ModalClose asChild={true}>

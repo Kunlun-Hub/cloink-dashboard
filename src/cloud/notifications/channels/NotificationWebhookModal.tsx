@@ -9,7 +9,6 @@ import {
 import ModalHeader from "@components/modal/ModalHeader";
 import { Tabs, TabsList, TabsTrigger } from "@components/Tabs";
 import {
-  ExternalLinkIcon,
   FileCode2Icon,
   GlobeIcon,
   Repeat,
@@ -17,12 +16,9 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import {
-  NOTIFICATION_CHANNELS_WEBHOOK_DOCS_LINK,
   NotificationChannel,
   NotificationWebhookChannel as WebhookTarget,
 } from "@/interfaces/NotificationChannel";
-import Paragraph from "@components/Paragraph";
-import InlineLink from "@components/InlineLink";
 import { useWebhookConfig } from "@/cloud/webhooks/useWebhookConfig";
 import { WebhookGeneralTabContent } from "@/cloud/webhooks/WebhookGeneralTabContent";
 import { WebhookHeadersTabContent } from "@/cloud/webhooks/WebhookHeadersTabContent";
@@ -133,18 +129,6 @@ function NotificationWebhookModalContent({
 
       <div className={"h-6"}></div>
       <ModalFooter className={"items-center"}>
-        <div className={"w-full"}>
-          <Paragraph className={"text-sm mt-auto"}>
-            {t("common.learnMoreAbout")}
-            <InlineLink
-              href={NOTIFICATION_CHANNELS_WEBHOOK_DOCS_LINK}
-              target={"_blank"}
-            >
-              {t("notifications.webhookNotifyTitle")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
-          </Paragraph>
-        </div>
         <div className={"flex gap-3 w-full justify-end"}>
           {config.isEditing ? (
             <>

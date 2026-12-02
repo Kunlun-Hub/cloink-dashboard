@@ -74,8 +74,8 @@ export default function GenericHTTP() {
         name="Generic HTTP"
         description={t("genericHttp.cardDescription")}
         url={{
-          title: "docs.netbird.io",
-          href: "https://docs.netbird.io/how-to/stream-activity-to-generic-http",
+          title: "developer.mozilla.org",
+          href: "https://developer.mozilla.org/en-US/docs/Web/HTTP",
         }}
         image={integrationImage}
         data={genericHTTPIntegration}

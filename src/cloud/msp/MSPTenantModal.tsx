@@ -1,7 +1,6 @@
 import Button from "@components/Button";
 import Card from "@components/Card";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import {
@@ -12,13 +11,11 @@ import {
 } from "@components/modal/Modal";
 import ModalHeader from "@components/modal/ModalHeader";
 import { notify } from "@components/Notification";
-import Paragraph from "@components/Paragraph";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/Tabs";
 import { useHasChanges } from "@hooks/useHasChanges";
 import { useApiCall } from "@utils/api";
 import { cn, validator } from "@utils/helpers";
 import {
-  ExternalLinkIcon,
   GlobeIcon,
   LockIcon,
   PlusCircle,
@@ -36,7 +33,6 @@ import {
   TenantGroup,
   TenantStatus,
 } from "@/cloud/msp/interfaces/Tenant";
-import { MSPTenantDocsLink } from "@/cloud/msp/MSPTenantDocsLink";
 import { MSPTenantPermissionsTab } from "@/cloud/msp/MSPTenantPermissionsTab";
 import {
   MSPTenantPlanTab,
@@ -299,24 +295,6 @@ const MspAccountModalContent = ({ setOpen, tenant, initialTab }: Props) => {
         {tenant && <MSPTenantPlanTab tenant={tenant} />}
       </Tabs>
       <ModalFooter className={"items-center"}>
-        <div className={"w-full"}>
-          <Paragraph className={"text-sm mt-auto"}>
-            {tab === "plan" ? (
-              <>
-                {t("common.learnMoreAbout")}
-                <InlineLink
-                  href={"https://netbird.io/pricing"}
-                  target={"_blank"}
-                >
-                  {t("mspTenants.pricingAndPlans")}
-                  <ExternalLinkIcon size={12} />
-                </InlineLink>
-              </>
-            ) : (
-              <MSPTenantDocsLink />
-            )}
-          </Paragraph>
-        </div>
         <div className={"flex gap-3 w-full justify-end"}>
           {tab === "general" && !tenant && (
             <>

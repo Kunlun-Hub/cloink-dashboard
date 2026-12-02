@@ -1,6 +1,7 @@
 import { BaseEdge, type EdgeProps, getSimpleBezierPath } from "@xyflow/react";
-import { useTheme } from "@/contexts/ThemeProvider";
 import React from "react";
+import { useTheme } from "@/contexts/ThemeProvider";
+import { canvasConnectionStroke } from "@/modules/control-center/utils/canvas-theme";
 import { useSourceGroupEnabled } from "@/modules/control-center/utils/helpers";
 
 type Props = {
@@ -41,7 +42,7 @@ export function SimpleConnection({
       path={edgePath}
       style={{
         strokeWidth: 1.5,
-        stroke: resolvedTheme === "light" ? "#b7c0c6" : "#595959",
+        stroke: canvasConnectionStroke(resolvedTheme),
         strokeDasharray: "0, 0",
         opacity: enabled ? 1 : 0.6,
       }}

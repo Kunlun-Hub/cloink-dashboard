@@ -1,6 +1,5 @@
 import Button from "@components/Button";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Label } from "@components/Label";
 import {
   Modal,
@@ -9,12 +8,11 @@ import {
   ModalFooter,
 } from "@components/modal/Modal";
 import ModalHeader from "@components/modal/ModalHeader";
-import Paragraph from "@components/Paragraph";
 import Separator from "@components/Separator";
 import { UserSelector } from "@components/UserSelector";
 import useFetchApi from "@utils/api";
 import { cn } from "@utils/helpers";
-import { ExternalLinkIcon, InfoIcon, UnlinkIcon } from "lucide-react";
+import { InfoIcon, UnlinkIcon } from "lucide-react";
 import * as React from "react";
 import { useState } from "react";
 import { useTenants } from "@/cloud/msp/contexts/TenantsProvider";
@@ -79,15 +77,6 @@ export const MSPUnlinkModal = ({ open, setOpen, tenant }: Props) => {
             </div>
           </div>
           <ModalFooter className={"items-center"}>
-            <div className={"w-full"}>
-              <Paragraph className={"text-sm mt-auto"}>
-                {t("common.learnMoreAbout")}
-                <InlineLink href={"https://docs.netbird.io/"} target={"_blank"}>
-                  {t("mspUnlink.learnMoreLink")}
-                  <ExternalLinkIcon size={12} />
-                </InlineLink>
-              </Paragraph>
-            </div>
             <div className={"flex gap-3 w-full justify-end"}>
               <ModalClose asChild={true}>
                 <Button variant={"secondary"}>{t("common.cancel")}</Button>

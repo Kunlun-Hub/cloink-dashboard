@@ -32,8 +32,10 @@ import {
 import GetStartedTest from "@components/ui/GetStartedTest";
 import MultipleGroups from "@components/ui/MultipleGroups";
 import ButtonGroup from "@components/ButtonGroup";
+import TextWithTooltip from "@components/ui/TextWithTooltip";
+import { getAvatarStyle } from "@utils/avatar";
 import { timeFormatFor } from "@utils/dateTime";
-import { cn, formatDuration } from "@utils/helpers";
+import { cn, formatDuration, generateColorFromUser } from "@utils/helpers";
 import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import dayjs from "dayjs";
 import {
@@ -70,6 +72,13 @@ import {
   APIAgentNetworkAccessLogSession,
 } from "@/modules/agent-network/agentAccessLogApi";
 import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
+import AIProviderLogo from "@/modules/agent-network/AIProviderLogo";
+import { useProviderCatalog } from "@/modules/agent-network/useProviderCatalog";
+import AgentAccessLogExpandedRow, {
+  BlockedByLink,
+} from "@/modules/agent-network/AgentAccessLogExpandedRow";
+import EmptyRow from "@/modules/common-table-rows/EmptyRow";
+import { useI18n } from "@/i18n/I18nProvider";
 
 // Self-scoped callers keep the non-identity filters: the server pins
 // user/group to the caller regardless, while the provider and model
@@ -80,15 +89,6 @@ const SELF_SCOPED_LOG_FILTER_IDS = new Set([
   "provider",
   "model",
 ]);
-import AIProviderLogo from "@/modules/agent-network/AIProviderLogo";
-import { useProviderCatalog } from "@/modules/agent-network/useProviderCatalog";
-import AgentAccessLogExpandedRow, {
-  BlockedByLink,
-} from "@/modules/agent-network/AgentAccessLogExpandedRow";
-import EmptyRow from "@/modules/common-table-rows/EmptyRow";
-import TextWithTooltip from "@components/ui/TextWithTooltip";
-import { generateColorFromUser } from "@utils/helpers";
-import { useI18n } from "@/i18n/I18nProvider";
 
 type Props = {
   headingTarget?: HTMLHeadingElement | null;
@@ -761,14 +761,13 @@ export default function AgentAccessLogTable({
           />
           <ButtonGroup disabled={isLoading}>
             <ButtonGroup.Button
-              className={"h-[42px]"}
               variant={grouped ? "secondary" : "tertiary"}
               onClick={() => onGroupedChange?.(false)}
             >{t("agentAccessLog.column.requests")}</ButtonGroup.Button>
             <ButtonGroup.Button
               // Drop the left border so it doesn't stack with the first
               // button's right border into a doubled divider.
-              className={"h-[42px] !border-l-0"}
+              className={"!border-l-0"}
               variant={grouped ? "tertiary" : "secondary"}
               onClick={() => onGroupedChange?.(true)}
             >{t("agentAccessLog.sessions")}</ButtonGroup.Button>
@@ -973,11 +972,9 @@ function UserCell({ entry }: { entry: AIAccessLogEntry }) {
     <div className={"flex items-center gap-2 py-2 px-3"}>
       <div
         className={
-          "w-8 h-8 rounded-full flex items-center justify-center text-white uppercase text-xs font-medium bg-nb-gray-900 shrink-0"
+          "initials-avatar w-8 h-8 rounded-full flex items-center justify-center text-white uppercase text-xs font-medium bg-nb-gray-900 shrink-0"
         }
-        style={{
-          color: generateColorFromUser(identityForColor),
-        }}
+        style={getAvatarStyle(generateColorFromUser(identityForColor))}
       >
         {displayName?.charAt(0) || "?"}
       </div>

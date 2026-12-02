@@ -5,7 +5,6 @@ import { Callout } from "@components/Callout";
 import React from "react";
 import { CustomDomainSelector } from "./CustomDomainSelector";
 import { isNetBirdCloud } from "@utils/netbird";
-import InlineLink from "@components/InlineLink";
 import { useI18n } from "@/i18n/I18nProvider";
 
 type Props = {
@@ -76,14 +75,9 @@ export default function ReverseProxyDomainInput({
       {clusterOffline &&
         (isNetBirdCloud() ? (
           <Callout variant={"warning"} className={"mt-3"}>
-            {t("reverseProxy.clusterOfflineHostedPrefix").replace("{clusterName}", clusterOffline.clusterName)}{" "}
-            <InlineLink href={"https://status.netbird.io/"} target={"_blank"}>
-              {t("reverseProxy.netbirdStatus")}
-            </InlineLink>{" "}
-            {t("reverseProxy.clusterOfflineHostedMiddle")}{"  "}
-            <InlineLink href={"mailto:support@netbird.io"}>
-              support@netbird.io
-            </InlineLink>
+            Cluster {clusterOffline.clusterName} is offline. Please try again in
+            a few minutes. If the issue persists, check your reverse proxy
+            cluster status or contact your administrator.
           </Callout>
         ) : (
           <Callout variant={"error"} className={"mt-3"}>

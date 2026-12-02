@@ -89,14 +89,8 @@ const buttons = () =>
   screen.getAllByRole("button").map((b) => b.textContent?.trim());
 
 // expectLearnMore checks that a failed request points at the Access Logs, which
-// ends the onboarding, and at the docs in a new tab.
+// ends the onboarding.
 const expectLearnMore = (callout: HTMLElement, onFinish: () => void) => {
-  const docs = within(callout).getByRole("link", { name: "docs" });
-  expect(docs.getAttribute("href")).toBe(
-    "https://docs.netbird.io/agent-network/quickstart",
-  );
-  expect(docs.getAttribute("target")).toBe("_blank");
-
   fireEvent.click(within(callout).getByRole("button", { name: "Access Logs" }));
   expect(onFinish).toHaveBeenCalledTimes(1);
 };

@@ -11,7 +11,6 @@ import {
 } from "@/interfaces/ReverseProxy";
 import FullTooltip from "@components/FullTooltip";
 import { isNetBirdCloud } from "@/utils/netbird";
-import InlineLink from "@components/InlineLink";
 import { useI18n } from "@/i18n/I18nProvider";
 
 type Props = {
@@ -96,14 +95,9 @@ export default function ReverseProxyClusterCell({
       content={
         isNetBirdCloud() ? (
           <div className={"text-xs max-w-xs"}>
-            {t("reverseProxy.clusterOfflineHostedPrefix", { clusterName: reverseProxy.proxy_cluster })}{" "}
-            <InlineLink href={"https://status.netbird.io/"} target={"_blank"}>
-              {t("reverseProxy.netbirdStatus")}
-            </InlineLink>{" "}
-            {t("reverseProxy.clusterOfflineHostedMiddle")}{" "}
-            <InlineLink href={"mailto:support@netbird.io"}>
-              support@netbird.io
-            </InlineLink>
+            Cluster {reverseProxy.proxy_cluster} is offline. Please try again in
+            a few minutes. If the issue persists, check your reverse proxy
+            cluster status or contact your administrator.
           </div>
         ) : (
           <div className={"flex flex-col gap-1 text-xs max-w-xs"}>

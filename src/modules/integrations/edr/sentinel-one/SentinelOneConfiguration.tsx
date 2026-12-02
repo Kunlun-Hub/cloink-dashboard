@@ -1,6 +1,5 @@
 import Button from "@components/Button";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import {
@@ -10,7 +9,6 @@ import {
   ModalFooter,
 } from "@components/modal/Modal";
 import { notify } from "@components/Notification";
-import Paragraph from "@components/Paragraph";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/Tabs";
 import { GradientFadedBackground } from "@components/ui/GradientFadedBackground";
 import { useHasChanges } from "@hooks/useHasChanges";
@@ -20,7 +18,6 @@ import { cn } from "@utils/helpers";
 import {
   AlertOctagon,
   Cog,
-  ExternalLinkIcon,
   FolderGit2,
   GlobeIcon,
   KeyRound,
@@ -37,6 +34,11 @@ import { useGroups } from "@/contexts/GroupsProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import { SentinelOneIntegration } from "@/interfaces/EDR";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
+import {
+  DEFAULT_STALE_GRACE,
+  EDRStaleGraceInput,
+  isValidStaleGrace,
+} from "@/modules/integrations/edr/EDRStaleGraceInput";
 import {
   DEFAULT_SYNC_INTERVAL,
   EDRSyncIntervalInput,
@@ -105,6 +107,15 @@ export function ConfigurationContent({
   const [syncInterval, setSyncInterval] = useState(
     (config.sync_interval ?? DEFAULT_SYNC_INTERVAL).toString(),
   );
+  const [staleGraceEnabled, setStaleGraceEnabled] = useState(
+    config.stale_grace_minutes > 0,
+  );
+  const [staleGrace, setStaleGrace] = useState(
+    (config.stale_grace_minutes || DEFAULT_STALE_GRACE).toString(),
+  );
+  const [staleGraceNewPeers, setStaleGraceNewPeers] = useState(
+    config.stale_grace_new_peers ?? false,
+  );
   const [matchAttributes, dispatchMatchAttributes] = useReducer(
     matchAttributesReducer,
     config.match_attributes,
@@ -152,6 +163,8 @@ export function ConfigurationContent({
           groups: savedGroups.map((group) => group.id) || [],
           last_synced_interval: Number(lastSyncedInterval || 24),
           sync_interval: Number(syncInterval),
+          stale_grace_minutes: staleGraceEnabled ? Number(staleGrace) : 0,
+          stale_grace_new_peers: staleGraceEnabled && staleGraceNewPeers,
           match_attributes: matchAttributes,
           enabled: config.enabled,
         })
@@ -170,9 +183,15 @@ export function ConfigurationContent({
     groups,
     lastSyncedInterval,
     syncInterval,
+    staleGraceEnabled,
+    staleGrace,
+    staleGraceNewPeers,
   ]);
   const canSave =
-    hasChanges && groups.length && isValidSyncInterval(syncInterval);
+    hasChanges &&
+    groups.length &&
+    isValidSyncInterval(syncInterval) &&
+    isValidStaleGrace(staleGraceEnabled, staleGrace);
 
   return (
     <ModalContent
@@ -353,6 +372,16 @@ export function ConfigurationContent({
             onChange={setSyncInterval}
             className={"mt-6"}
           />
+          <EDRStaleGraceInput
+            name={"SentinelOne"}
+            enabled={staleGraceEnabled}
+            onEnabledChange={setStaleGraceEnabled}
+            value={staleGrace}
+            onChange={setStaleGrace}
+            newPeers={staleGraceNewPeers}
+            onNewPeersChange={setStaleGraceNewPeers}
+            className={"mt-6"}
+          />
         </TabsContent>
 
         <TabsContent value={"danger"} className={"px-8"}>
@@ -380,19 +409,7 @@ export function ConfigurationContent({
       <div className={"h-6"}></div>
 
       <ModalFooter className={"items-center gap-4"}>
-        <div className={"w-full"}>
-          <Paragraph className={"text-sm mt-auto"}>
-            {t("common.learnMoreAbout")}
-            <InlineLink
-              href={"https://docs.netbird.io/how-to/sentinelone-edr"}
-              target={"_blank"}
-            >
-              {t("edr.sentinelOne.learnMoreLink")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
-          </Paragraph>
-        </div>
-        <div className={"flex gap-4"}>
+        <div className={"flex gap-4 w-full justify-end"}>
           <ModalClose asChild={true}>
             <Button variant={"secondary"} className={"w-full"}>
               {t("common.cancel")}

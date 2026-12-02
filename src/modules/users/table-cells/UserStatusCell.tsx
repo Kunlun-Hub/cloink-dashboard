@@ -2,7 +2,7 @@ import FullTooltip from "@components/FullTooltip";
 import InlineLink from "@components/InlineLink";
 import { cn } from "@utils/helpers";
 import { isNetBirdCloud } from "@utils/netbird";
-import { ExternalLinkIcon, HelpCircle } from "lucide-react";
+import { HelpCircle } from "lucide-react";
 import React from "react";
 import { User } from "@/interfaces/User";
 import { useAccount } from "@/modules/account/useAccount";
@@ -46,16 +46,6 @@ export default function UserStatusCell({ user }: Readonly<Props>) {
       <div>
         {t("userStatus.localAuthDisabledTooltip1")}
       </div>
-      <div>
-        <InlineLink
-          href={
-            "https://docs.netbird.io/selfhosted/identity-providers/disable-local-authentication"
-          }
-          target={"_blank"}
-        >
-          {t("common.learnMore")} <ExternalLinkIcon size={12} />
-        </InlineLink>
-      </div>
     </div>
   ) : isInvitedOnCloud ? (
     <div className={"max-w-xs text-xs flex flex-col gap-2"}>
@@ -67,19 +57,11 @@ export default function UserStatusCell({ user }: Readonly<Props>) {
     <div className={"max-w-xs text-xs flex flex-col gap-2"}>
       <div>
         {t("userStatus.pendingApprovalTooltip1")}{" "}
-        <span className={"font-medium text-nb-gray-100"}>
+        <span className={"font-medium text-nb-gray-100 dark:text-white"}>
           {t("userStatus.userApprovalRequired")}
         </span>{" "}
         {t("userStatus.pendingApprovalTooltip2")}{" "}
         <InlineLink href={"/settings?tab=authentication"}>{t("settings.title")}</InlineLink>.
-      </div>
-      <div>
-        <InlineLink
-          href={"https://docs.netbird.io/how-to/approve-users"}
-          target={"_blank"}
-        >
-          {t("common.learnMore")} <ExternalLinkIcon size={12} />
-        </InlineLink>
       </div>
     </div>
   );

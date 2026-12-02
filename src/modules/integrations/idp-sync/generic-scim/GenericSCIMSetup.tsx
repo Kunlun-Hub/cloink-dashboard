@@ -1,6 +1,5 @@
 import Button from "@components/Button";
 import { Callout } from "@components/Callout";
-import InlineLink from "@components/InlineLink";
 import { Modal, ModalContent, ModalFooter } from "@components/modal/Modal";
 import { notify } from "@components/Notification";
 import { GradientFadedBackground } from "@components/ui/GradientFadedBackground";
@@ -8,11 +7,10 @@ import { MinimalList } from "@components/ui/MinimalList";
 import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
 import { useApiCall } from "@utils/api";
 import { cn } from "@utils/helpers";
-import { isAuth0 } from "@utils/netbird";
+import { getScimBaseUrl, isAuth0 } from "@utils/netbird";
 import { isEmpty, trim } from "lodash";
 import {
   BoxIcon,
-  ExternalLinkIcon,
   FolderGit2,
   UserCircle,
 } from "lucide-react";
@@ -215,44 +213,11 @@ export function SetupContent({
           }
         >
           <p className={"mt-2 !text-nb-gray-300"}>
-            {t("genericScim.scimConfigHelpPrefix")}{" "}
-            <InlineLink
-              className={"inline"}
-              target={"_blank"}
-              href={
-                "https://docs.netbird.io/how-to/idp-sync#supported-identity-providers"
-              }
-            >
-              {t("genericScim.scimConfigHelpLink")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>{" "}
-            {t("genericScim.scimConfigHelpSuffix")}
-          </p>
-
-          <p className={"mt-2 !text-nb-gray-300"}>
-            {t("genericScim.contactSupportPrefix")}{" "}
-            <InlineLink
-              className={"inline"}
-              target={"_blank"}
-              href={
-                "mailto:support@netbird.io?subject=Request%20for%20Assistance%3A%20Custom%20Identity%20Provider"
-              }
-            >
-              support@netbird.io
-            </InlineLink>
+            {t("genericScim.scimConfigHelp")}
           </p>
           {!genericConnection && !isSSOLoading && isAuth0() && (
             <Callout className={"max-w-xl mt-5 text-left"} variant={"warning"}>
-              <span>
-                {t("genericScim.ssoRequiredPrefix")}{" "}
-                <InlineLink
-                  href={"https://docs.netbird.io/how-to/single-sign-on"}
-                  target={"_blank"}
-                >
-                  {t("genericScim.howToEnableSso")}
-                  <ExternalLinkIcon size={12} />
-                </InlineLink>
-              </span>
+              <span>{t("genericScim.ssoRequiredPrefix")}</span>
             </Callout>
           )}
         </div>
@@ -323,7 +288,7 @@ export function SetupContent({
               },
               {
                 label: t("genericScim.credBaseUrl"),
-                value: "https://api.netbird.io/api/scim/v2",
+                value: getScimBaseUrl(),
               },
               {
                 label: t("genericScim.credToken"),

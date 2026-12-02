@@ -1,8 +1,6 @@
 import Button from "@components/Button";
 import Code from "@components/Code";
-import InlineLink from "@components/InlineLink";
 import Steps from "@components/Steps";
-import { ExternalLinkIcon } from "lucide-react";
 import * as React from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { Peer } from "@/interfaces/Peer";
@@ -20,7 +18,6 @@ export const OnboardingTestP2P = ({
   firstDevice,
   secondDevice,
   onNext,
-  onTroubleshootingClick,
 }: Props) => {
   const { t } = useI18n();
 
@@ -43,9 +40,13 @@ export const OnboardingTestP2P = ({
         <Steps.Step step={1}>
           <p className={"!text-nb-gray-300"}>
             {t("onboarding.testP2PStep1Prefix")}{" "}
-            <span className={"text-nb-gray-100"}>{firstDevice?.name}</span>{" "}
+            <span className={"text-nb-gray-100 dark:text-white"}>
+              {firstDevice?.name}
+            </span>{" "}
             {t("onboarding.testP2PStep1Middle")}{" "}
-            <span className={"text-nb-gray-100"}>{secondDevice?.name}</span>
+            <span className={"text-nb-gray-100 dark:text-white"}>
+              {secondDevice?.name}
+            </span>
             {t("onboarding.testP2PStep1Suffix")}
           </p>
           <Code message={t("onboarding.commandCopied")}>
@@ -54,15 +55,7 @@ export const OnboardingTestP2P = ({
         </Steps.Step>
         <Steps.Step step={2} line={false} className={"pb-0"}>
           <p className={"!text-nb-gray-300"}>
-            {t("onboarding.testStep2Prefix")}{" "}
-            <InlineLink
-              onClick={onTroubleshootingClick}
-              href={"https://docs.netbird.io/how-to/troubleshooting-client"}
-              target={"_blank"}
-            >
-              {t("onboarding.troubleshootingGuide")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
+            {t("onboarding.testStep2Confirm")}
           </p>
           <div className={"mt-2"}>
             <Button

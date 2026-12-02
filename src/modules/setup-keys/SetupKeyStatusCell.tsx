@@ -25,7 +25,7 @@ export const AllowExtraDNSLabels = () => {
       content={
         <div className="max-w-xs text-xs">
           {t("setupKeys.allowExtraDnsLabels")} <br />
-          host.europe.netbird.io.
+          host.cloink.internal.
         </div>
       }
     >

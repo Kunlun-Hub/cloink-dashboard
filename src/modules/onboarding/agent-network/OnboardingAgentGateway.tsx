@@ -1,6 +1,6 @@
 import Button from "@components/Button";
 import { Callout } from "@components/Callout";
-import InlineLink, { InlineButtonLink } from "@components/InlineLink";
+import { InlineButtonLink } from "@components/InlineLink";
 import { notify } from "@components/Notification";
 import useFetchApi from "@utils/api";
 import { cn } from "@utils/helpers";
@@ -11,7 +11,6 @@ import {
   ChevronDownIcon,
   CircleIcon,
   CloudIcon,
-  ExternalLinkIcon,
   Loader2Icon,
   LockIcon,
   RefreshCwIcon,
@@ -20,10 +19,7 @@ import {
 import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useSWRConfig } from "swr";
-import {
-  REVERSE_PROXY_CLUSTERS_DOCS_LINK,
-  ReverseProxyCluster,
-} from "@/interfaces/ReverseProxy";
+import { ReverseProxyCluster } from "@/interfaces/ReverseProxy";
 import type { AgentNetworkManagedProxy } from "@/modules/agent-network/AIProvidersProvider";
 import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 import {
@@ -248,7 +244,7 @@ const GatewayChoice = ({
             <IntentCard
               title={"Managed proxy"}
               description={
-                "NetBird runs a dedicated, private proxy for your account."
+                "Cloink runs a dedicated, private proxy for your account."
               }
               icon={<CloudIcon size={18} className={"text-nb-gray-400"} />}
               onClick={onManaged}
@@ -585,7 +581,7 @@ const NewProxyGateway = ({
         <>
           Agent Network is served from your proxy at{" "}
           <span className={"font-mono text-nb-gray-100"}>{domain}</span> once it
-          connects to NetBird.
+          connects to Cloink.
         </>
       }
       onBack={onBack}
@@ -623,7 +619,7 @@ const SelfDeployStatus = ({
     <LiveStatus message={selfDeployAnnouncement(phase, bootstrap)} />
     {phase === "waiting" && (
       <StatusLine status={"active"}>
-        Waiting for your proxy to connect to NetBird…
+        Waiting for your proxy to connect to Cloink…
       </StatusLine>
     )}
     {phase === "found" && (
@@ -659,11 +655,7 @@ const SelfDeployStatus = ({
         <span className={"font-mono text-white"}>
           NB_PROXY_MANAGEMENT_ADDRESS
         </span>
-        .{" "}
-        <InlineLink href={REVERSE_PROXY_CLUSTERS_DOCS_LINK} target={"_blank"}>
-          Proxy cluster docs
-          <ExternalLinkIcon size={12} />
-        </InlineLink>
+        .
       </Callout>
     )}
   </div>

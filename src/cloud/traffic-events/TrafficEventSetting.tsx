@@ -1,7 +1,6 @@
 import Button from "@components/Button";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Label } from "@components/Label";
 import { notify } from "@components/Notification";
 import { PeerGroupSelector } from "@components/PeerGroupSelector";
@@ -17,7 +16,6 @@ import { useApiCall } from "@utils/api";
 import { cn } from "@utils/helpers";
 import {
   ArrowLeftRightIcon,
-  ExternalLinkIcon,
   FlaskConicalIcon,
 } from "lucide-react";
 import * as React from "react";
@@ -35,8 +33,6 @@ type Props = {
   account: Account;
 };
 
-export const TRAFFIC_EVENTS_DOC_LINK =
-  "https://docs.netbird.io/how-to/traffic-events-logging";
 
 export const TrafficEventSetting = ({ account }: Props) => {
   const { permission } = usePermissions();
@@ -172,11 +168,7 @@ export const TrafficEventSetting = ({ account }: Props) => {
           />
         </h2>
         <div className={"text-sm text-gray-400"}>
-          {t("trafficEventSetting.experimentalDescription")}{" "}
-          <InlineLink href={TRAFFIC_EVENTS_DOC_LINK} target={"_blank"}>
-            {t("common.learnMore")}
-            <ExternalLinkIcon size={12} />
-          </InlineLink>
+          {t("trafficEventSetting.experimentalDescription")}
         </div>
       </div>
       <div className={"relative"}>

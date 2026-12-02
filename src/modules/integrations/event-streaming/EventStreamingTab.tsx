@@ -1,11 +1,6 @@
-import Breadcrumbs from "@components/Breadcrumbs";
-import InlineLink from "@components/InlineLink";
-import Paragraph from "@components/Paragraph";
 import * as Tabs from "@radix-ui/react-tabs";
-import { ExternalLinkIcon, FileText } from "lucide-react";
 import React from "react";
 import { useI18n } from "@/i18n/I18nProvider";
-import IntegrationIcon from "@/assets/icons/IntegrationIcon";
 import Firehose from "@/modules/integrations/event-streaming/amazon/firehose/Firehose";
 import S3 from "@/modules/integrations/event-streaming/amazon/s3/S3";
 import Datadog from "@/modules/integrations/event-streaming/datadog/Datadog";
@@ -16,32 +11,7 @@ export default function EventStreamingTab() {
   return (
     <Tabs.Content value={"event-streaming"}>
       <div className={"p-default py-6"}>
-        <Breadcrumbs>
-          <Breadcrumbs.Item
-            href={"/integrations"}
-            label={t("nav.integrations")}
-            icon={<IntegrationIcon size={13} />}
-          />
-          <Breadcrumbs.Item
-            href={"/integrations"}
-            label={t("eventStreaming.title")}
-            icon={<FileText size={14} />}
-            active
-          />
-        </Breadcrumbs>
         <h1>{t("eventStreaming.title")}</h1>
-        <Paragraph>
-          {t("eventStreaming.description")}
-        </Paragraph>
-        <Paragraph>
-          <InlineLink
-            href={"https://docs.netbird.io/how-to/activity-event-streaming"}
-            target={"_blank"}
-          >
-            {t("common.learnMore")}
-            <ExternalLinkIcon size={12} />
-          </InlineLink>
-        </Paragraph>
 
         {/* NOTE (cloink fork): event-streaming is an open-source feature,
             not gated on a commercial license. */}

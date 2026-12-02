@@ -2,7 +2,6 @@ import Button from "@components/Button";
 import Code from "@components/Code";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import {
@@ -24,7 +23,6 @@ import { trim } from "lodash";
 import {
   AlarmClock,
   DownloadIcon,
-  ExternalLinkIcon,
   GlobeIcon,
   MonitorSmartphoneIcon,
   PlusCircle,
@@ -227,7 +225,7 @@ export function SetupKeyModalContent({
   return (
     <ModalContent flow="setup_key" maxWidthClass={"max-w-xl"}>
       <ModalHeader
-        icon={<SetupKeysIcon className={"fill-netbird"} />}
+        icon={<SetupKeysIcon className={"fill-current"} />}
         title={t("setupKey.modalTitle")}
         description={t("setupKey.modalDescription")}
         color={"netbird"}
@@ -358,20 +356,6 @@ export function SetupKeyModalContent({
 
       {/* Footer */}
       <ModalFooter className={"items-center"}>
-        <div className={"w-full"}>
-          <Paragraph className={"text-sm mt-auto"}>
-            {t("setupKey.learnMorePrefix")}{" "}
-            <InlineLink
-              href={
-                "https://docs.netbird.io/how-to/register-machines-using-setup-keys"
-              }
-              target={"_blank"}
-            >
-              {t("setupKey.learnMoreLink")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
-          </Paragraph>
-        </div>
         <div className={"flex gap-3 w-full justify-end"}>
           <ModalClose asChild={true}>
             <Button variant={"secondary"}>{t("setupKey.cancel")}</Button>

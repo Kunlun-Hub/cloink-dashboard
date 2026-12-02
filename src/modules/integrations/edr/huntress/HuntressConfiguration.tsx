@@ -37,9 +37,13 @@ import { HuntressIntegration } from "@/interfaces/EDR";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import {
   HUNTRESS_DOCUMENTATION_URL,
-  HUNTRESS_NETBIRD_DOCUMENTATION_URL,
   matchAttributesReducer,
 } from "@/modules/integrations/edr/huntress/Huntress";
+import {
+  DEFAULT_STALE_GRACE,
+  EDRStaleGraceInput,
+  isValidStaleGrace,
+} from "@/modules/integrations/edr/EDRStaleGraceInput";
 import {
   DEFAULT_SYNC_INTERVAL,
   EDRSyncIntervalInput,
@@ -108,6 +112,15 @@ export function ConfigurationContent({
   const [syncInterval, setSyncInterval] = useState(
     (config.sync_interval ?? DEFAULT_SYNC_INTERVAL).toString(),
   );
+  const [staleGraceEnabled, setStaleGraceEnabled] = useState(
+    config.stale_grace_minutes > 0,
+  );
+  const [staleGrace, setStaleGrace] = useState(
+    (config.stale_grace_minutes || DEFAULT_STALE_GRACE).toString(),
+  );
+  const [staleGraceNewPeers, setStaleGraceNewPeers] = useState(
+    config.stale_grace_new_peers ?? false,
+  );
   const [matchAttributes, dispatchMatchAttributes] = useReducer(
     matchAttributesReducer,
     config.match_attributes,
@@ -155,6 +168,8 @@ export function ConfigurationContent({
           groups: savedGroups.map((group) => group.id) || [],
           last_synced_interval: Number(lastSyncedInterval || 24),
           sync_interval: Number(syncInterval),
+          stale_grace_minutes: staleGraceEnabled ? Number(staleGrace) : 0,
+          stale_grace_new_peers: staleGraceEnabled && staleGraceNewPeers,
           match_attributes: matchAttributes,
           enabled: config.enabled,
         })
@@ -173,9 +188,15 @@ export function ConfigurationContent({
     groups,
     lastSyncedInterval,
     syncInterval,
+    staleGraceEnabled,
+    staleGrace,
+    staleGraceNewPeers,
   ]);
   const canSave =
-    hasChanges && groups.length && isValidSyncInterval(syncInterval);
+    hasChanges &&
+    groups.length &&
+    isValidSyncInterval(syncInterval) &&
+    isValidStaleGrace(staleGraceEnabled, staleGrace);
 
   return (
     <ModalContent
@@ -376,6 +397,16 @@ export function ConfigurationContent({
             onChange={setSyncInterval}
             className={"mt-6"}
           />
+          <EDRStaleGraceInput
+            name={"Huntress"}
+            enabled={staleGraceEnabled}
+            onEnabledChange={setStaleGraceEnabled}
+            value={staleGrace}
+            onChange={setStaleGrace}
+            newPeers={staleGraceNewPeers}
+            onNewPeersChange={setStaleGraceNewPeers}
+            className={"mt-6"}
+          />
         </TabsContent>
 
         <TabsContent value={"danger"} className={"px-8"}>
@@ -402,19 +433,7 @@ export function ConfigurationContent({
       </Tabs>
       <div className={"h-6"}></div>
 
-      <ModalFooter className={"items-center gap-4"}>
-        <div className={"w-full"}>
-          <Paragraph className={"text-sm mt-auto"}>
-            {t("common.learnMoreAbout")}
-            <InlineLink
-              href={HUNTRESS_NETBIRD_DOCUMENTATION_URL}
-              target={"_blank"}
-            >
-              {t("edr.huntress.notifyTitle")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
-          </Paragraph>
-        </div>
+      <ModalFooter className={"items-center justify-end gap-4"}>
         <div className={"flex gap-4"}>
           <ModalClose asChild={true}>
             <Button variant={"secondary"} className={"w-full"}>

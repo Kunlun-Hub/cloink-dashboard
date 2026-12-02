@@ -454,6 +454,10 @@ export function SetupSSOContent() {
   const { t } = useI18n();
   const [step, setStep] = useState(0);
   const maxSteps = 2;
+  const appOrigin =
+    typeof window !== "undefined" ? window.location.origin : "";
+  const appHost =
+    typeof window !== "undefined" ? window.location.host : "";
 
   return (
     <ModalContent
@@ -549,7 +553,7 @@ export function SetupSSOContent() {
                 <InlineLink
                   className={"inline"}
                   target={"_blank"}
-                  href={"https://www.okta.com/integrations/netbird"}
+                  href={"https://www.okta.com/integrations/"}
                 >
                   {t("okta.step1Link")}
                 </InlineLink>
@@ -603,10 +607,10 @@ export function SetupSSOContent() {
             <Steps.Step step={4} line={false}>
               <p className={"font-normal"}>
                 {t("oktaSetup.shareDetailsStep4Prefix")}{" "}
-                <InlineLink href={"https://app.netbird.io"}>
-                  app.netbird.io
+                <InlineLink href={appOrigin || "/"}>
+                  {appHost || appOrigin}
                 </InlineLink>{" "}
-                and authenticate using your Okta’s credentials
+                {t("oktaSetup.shareDetailsStep4Middle")}
               </p>
             </Steps.Step>
           </Steps>
@@ -619,21 +623,9 @@ export function SetupSSOContent() {
             >
               <p className={"!text-netbird-200"}>
                 {t("oktaSetup.shareDetailsTipPrefix")}{" "}
-                <InlineLink
-                  href={"mailto:support@netbird.io"}
-                  className={"inline !text-netbird-500 font-medium"}
-                >
-                  {" "}
-                  1Password
-                </InlineLink>{" "}
+                <span className={"font-medium"}>1Password</span>{" "}
                 {t("oktaSetup.shareDetailsTipMiddle")}{" "}
-                <InlineLink
-                  href={"mailto:support@netbird.io"}
-                  className={"inline !text-netbird-500 font-medium"}
-                >
-                  {" "}
-                  support@netbird.io
-                </InlineLink>{" "}
+                <span className={"font-medium"}>your administrator</span>.
               </p>
             </div>
           </div>

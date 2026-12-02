@@ -6,18 +6,16 @@ import Code from "@components/Code";
 import HelpText from "@components/HelpText";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
-import InlineLink from "@components/InlineLink";
 import {
   Modal,
   ModalClose,
   ModalContent,
   ModalFooter,
 } from "@components/modal/Modal";
-import Paragraph from "@components/Paragraph";
 import ModalHeader from "@components/modal/ModalHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/Tabs";
+import loadConfig from "@utils/config";
 import {
-  ExternalLinkIcon,
   GlobeIcon,
   ListIcon,
   Loader2,
@@ -30,12 +28,7 @@ import { useApiCall } from "@/utils/api";
 import { cn, validator } from "@utils/helpers";
 import { GRPC_API_ORIGIN, isNetBirdCloud } from "@/utils/netbird";
 import { SelectDropdown } from "@components/select/SelectDropdown";
-import {
-  REVERSE_PROXY_CLUSTERS_DOCS_LINK,
-  REVERSE_PROXY_ENV_REFERENCE_DOCS_LINK,
-  REVERSE_PROXY_SELFHOSTED_ROUTING_DOCS_LINK,
-  ReverseProxyClusterToken,
-} from "@/interfaces/ReverseProxy";
+import { ReverseProxyClusterToken } from "@/interfaces/ReverseProxy";
 import {
   ClusterCloudDeploy,
   CloudProvider,
@@ -127,7 +120,10 @@ export const ClustersModal = ({ open, onOpenChange, onFinish }: Props) => {
   // Same convention as the add-peer modals: prefer the configured gRPC
   // endpoint so self-hosted and stage deployments point at their own
   // management service; fall back to the cloud default.
-  const managementUrl = GRPC_API_ORIGIN || "https://api.netbird.io:443";
+  const managementUrl =
+    GRPC_API_ORIGIN ||
+    loadConfig().apiOrigin ||
+    (typeof window !== "undefined" ? window.location.origin : "");
 
   const tokenValue = token || "<TOKEN>";
 
@@ -436,7 +432,9 @@ spec:
                       </span>
                     </li>
                     <li>
-                      <span className={"text-sky-900 dark:text-white font-medium"}>{t("reverseProxy.docker")}</span>{" "}
+                      <span className={"text-sky-900 dark:text-white font-medium"}>
+                        {t("reverseProxy.docker")}
+                      </span>{" "}
                       {t("reverseProxy.dockerInstalled")}
                     </li>
                     <li>
@@ -498,15 +496,7 @@ spec:
 
               {!isNetBirdCloud() && (
                 <Callout variant={"warning"}>
-                  {t("reverseProxy.selfHostedRoutingWarning")}&nbsp;
-                  <InlineLink
-                    href={REVERSE_PROXY_SELFHOSTED_ROUTING_DOCS_LINK}
-                    target={"_blank"}
-                    className={"block mt-1"}
-                  >
-                    {t("reverseProxy.requiredRoutingEndpoints")}
-                    <ExternalLinkIcon size={12} />
-                  </InlineLink>
+                  {t("reverseProxy.selfHostedRoutingWarning")}
                 </Callout>
               )}
 
@@ -520,59 +510,34 @@ spec:
                   onRegistered={() => setProxyRegistered(true)}
                 />
               ) : (
-                <>
-                  <Code
-                    key={deployMethod}
-                    codeToCopy={deployment.command}
-                    className={cn(
-                      "overflow-hidden",
-                      isGeneratingToken && "!border-nb-gray-930",
-                    )}
-                    showCopyIcon={!isGeneratingToken}
-                  >
-                    {isGeneratingToken && (
-                      <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 text-nb-gray-100 bg-nb-gray-950/90">
-                        <Loader2 size={16} className="animate-spin" />
-                        {t("reverseProxy.proxyTokenGenerating")}
-                      </div>
-                    )}
+                <Code
+                  key={deployMethod}
+                  codeToCopy={deployment.command}
+                  className={cn(
+                    "overflow-hidden",
+                    isGeneratingToken && "!border-nb-gray-930",
+                  )}
+                  showCopyIcon={!isGeneratingToken}
+                >
+                  {isGeneratingToken && (
+                    <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 text-nb-gray-100 bg-nb-gray-950/90">
+                      <Loader2 size={16} className="animate-spin" />
+                      {t("reverseProxy.proxyTokenGenerating")}
+                    </div>
+                  )}
 
-                    {renderHighlightedCommand(deployment.command, [
-                      managementUrl,
-                      domain,
-                      tokenValue,
-                    ])}
-                  </Code>
-
-                  <HelpText className={"mb-0"}>
-                    {t("reverseProxy.envReferenceHelp")}&nbsp;
-                    <InlineLink
-                      href={REVERSE_PROXY_ENV_REFERENCE_DOCS_LINK}
-                      target={"_blank"}
-                    >
-                      {t("reverseProxy.environmentVariables")}
-                      <ExternalLinkIcon size={12} />
-                    </InlineLink>
-                  </HelpText>
-                </>
+                  {renderHighlightedCommand(deployment.command, [
+                    managementUrl,
+                    domain,
+                    tokenValue,
+                  ])}
+                </Code>
               )}
             </div>
           </TabsContent>
         </Tabs>
 
         <ModalFooter className={"items-center"}>
-          <div className={"w-full"}>
-            <Paragraph className={"text-sm mt-auto"}>
-              {t("reverseProxy.learnMoreAbout")}{" "}
-              <InlineLink
-                href={REVERSE_PROXY_CLUSTERS_DOCS_LINK}
-                target={"_blank"}
-              >
-                {t("reverseProxy.proxyClusterLearnMore")}
-                <ExternalLinkIcon size={12} />
-              </InlineLink>
-            </Paragraph>
-          </div>
           <div className={"flex gap-3 w-full justify-end"}>
             {tab === "domain" && (
               <>

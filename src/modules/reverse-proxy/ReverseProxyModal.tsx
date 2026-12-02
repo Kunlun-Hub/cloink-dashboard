@@ -5,7 +5,6 @@ import { Callout } from "@components/Callout";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import FullTooltip from "@components/FullTooltip";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import {
@@ -23,7 +22,6 @@ import {
   Binary,
   CircleUser,
   ClockFadingIcon,
-  ExternalLinkIcon,
   FileCode2Icon,
   GlobeIcon,
   LockKeyhole,
@@ -49,10 +47,6 @@ import {
   AccessRestrictions,
   HeaderAuthConfig,
   isL4Mode as isL4ServiceMode,
-  REVERSE_PROXY_ACCESS_CONTROL_DOCS_LINK,
-  REVERSE_PROXY_AUTHENTICATION_DOCS_LINK,
-  REVERSE_PROXY_SERVICES_DOCS_LINK,
-  REVERSE_PROXY_SETTINGS_DOCS_LINK,
   ReverseProxy,
   ReverseProxyAuth,
   ReverseProxyDomain,
@@ -582,7 +576,7 @@ export default function ReverseProxyModal({
         maxWidthClass={tab === "service" ? "max-w-xl" : "max-w-2xl"}
       >
         <ModalHeader
-          icon={<ReverseProxyIcon className={"fill-netbird"} size={18} />}
+          icon={<ReverseProxyIcon className={"fill-current"} size={18} />}
           title={modalTitle}
           description={modalDescription}
           color={"netbird"}
@@ -713,7 +707,7 @@ export default function ReverseProxyModal({
                       className={"w-full"}
                       content={
                         <div className={"text-xs max-w-xs"}>
-                          {t("reverseProxy.netBirdOnlyRequiresCluster", { code: "netbird proxy" })}
+                          {t("reverseProxy.netBirdOnlyRequiresCluster", { code: "cloink proxy" })}
                         </div>
                       }
                     >
@@ -894,7 +888,7 @@ export default function ReverseProxyModal({
                       disabled={selectedDomain?.supports_private === true}
                       content={
                         <div className={"text-xs max-w-xs"}>
-                          {t("reverseProxy.directUpstreamClusterRequired", { code: "netbird proxy" })}
+                          {t("reverseProxy.directUpstreamClusterRequired", { code: "cloink proxy" })}
                         </div>
                       }
                     >
@@ -926,37 +920,6 @@ export default function ReverseProxyModal({
         </Tabs>
 
         <ModalFooter className={"items-center"}>
-          <div className={"w-full"}>
-            {(() => {
-              const docsLink = {
-                targets: {
-                  href: REVERSE_PROXY_SERVICES_DOCS_LINK,
-                  label: t("reverseProxy.servicesTitle"),
-                },
-                auth: {
-                  href: REVERSE_PROXY_AUTHENTICATION_DOCS_LINK,
-                  label: t("reverseProxy.tabAuthentication"),
-                },
-                "access-control": {
-                  href: REVERSE_PROXY_ACCESS_CONTROL_DOCS_LINK,
-                  label: t("reverseProxy.accessControl"),
-                },
-                settings: {
-                  href: REVERSE_PROXY_SETTINGS_DOCS_LINK,
-                  label: t("common.settings"),
-                },
-              }[tab];
-              return docsLink ? (
-                <Paragraph className={"text-sm mt-auto"}>
-                  {t("reverseProxy.learnMoreAbout")}{" "}
-                  <InlineLink href={docsLink.href} target={"_blank"}>
-                    {docsLink.label}
-                    <ExternalLinkIcon size={12} />
-                  </InlineLink>
-                </Paragraph>
-              ) : null;
-            })()}
-          </div>
           <div className={"flex gap-3 w-full justify-end"}>
             {!reverseProxy ? (
               <>

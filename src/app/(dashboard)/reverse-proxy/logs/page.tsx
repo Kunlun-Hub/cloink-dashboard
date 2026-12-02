@@ -4,6 +4,7 @@ import Breadcrumbs from "@components/Breadcrumbs";
 import { RestrictedAccess } from "@components/ui/RestrictedAccess";
 import { usePortalElement } from "@hooks/usePortalElement";
 import dayjs from "dayjs";
+import { useSearchParams } from "next/navigation";
 import React, { useMemo } from "react";
 import ReverseProxyIcon from "@/assets/icons/ReverseProxyIcon";
 import PeersProvider from "@/contexts/PeersProvider";
@@ -15,6 +16,7 @@ import ReverseProxyEventsTable from "@/modules/reverse-proxy/events/ReverseProxy
 
 export default function ProxyLogsPage() {
   const { t } = useI18n();
+  const linkedSearch = useSearchParams().get("search") ?? "";
   const { permission } = usePermissions();
   const { ref: headingRef, portalTarget } =
     usePortalElement<HTMLHeadingElement>();
@@ -53,9 +55,11 @@ export default function ProxyLogsPage() {
         hasAccess={permission?.services?.read}
       >
         <ServerPaginationProvider
+          key={linkedSearch}
           url="/events/proxy"
           defaultPageSize={25}
           defaultFilters={defaultFilters}
+          initialSearch={linkedSearch}
         >
           <PeersProvider>
             <ReverseProxyEventsTable headingTarget={portalTarget} />

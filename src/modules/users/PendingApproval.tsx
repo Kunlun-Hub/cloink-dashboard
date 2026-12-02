@@ -1,7 +1,6 @@
 "use client";
 
 import Button from "@components/Button";
-import InlineLink from "@components/InlineLink";
 import { NetBirdLogo } from "@components/NetBirdLogo";
 import Paragraph from "@components/Paragraph";
 import Steps from "@components/Steps";
@@ -78,7 +77,7 @@ export const PendingApproval = ({ error, onRefresh, onLogout }: Props) => {
               <span
                 className={cn(
                   "text-sm text-center",
-                  status === "upcoming" ? "text-nb-gray-400" : "text-nb-gray-100",
+                  status === "upcoming" ? "text-nb-gray-400" : "text-neutral-900 dark:text-white",
                 )}
               >
                 {label}
@@ -111,23 +110,6 @@ export const PendingApproval = ({ error, onRefresh, onLogout }: Props) => {
           </Button>
         </div>
       </div>
-
-      <Paragraph className={"text-sm"}>
-        {t("pendingApproval.needHelp")}
-        <InlineLink
-          href={"https://docs.netbird.io/manage/team/approve-users"}
-          target={"_blank"}
-        >
-          {t("pendingApproval.readTheDocs")}
-        </InlineLink>
-        {t("common.or")}
-        <InlineLink
-          href={"https://docs.netbird.io/help/netbird-support"}
-          target={"_blank"}
-        >
-          {t("pendingApproval.contactSupport")}
-        </InlineLink>
-      </Paragraph>
     </div>
   );
 };

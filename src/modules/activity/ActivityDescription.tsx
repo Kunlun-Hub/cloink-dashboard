@@ -178,7 +178,7 @@ export default function ActivityDescription({ event }: Props) {
     return (
       <div className={"inline"}>
         <Value>{event.meta.username}</Value> <Value>{event.meta.email}</Value>{" "}
-        {t("activity.wasCreatedBy")} <Value>{event?.initiator_name || "NetBird"}</Value>
+        {t("activity.wasCreatedBy")} <Value>{event?.initiator_name || "Cloink"}</Value>
       </div>
     );
 
@@ -614,12 +614,43 @@ export default function ActivityDescription({ event }: Props) {
 
   if (event.activity_code == "integrated-validator.host-check.approved")
     return (
-      <div className={"inline"}>{t("activity.integratedValidatorHostCheckApproved")}<Value>{m?.platform}</Value>{t("activity.integration")}</div>
+      <div className={"inline"}>
+        {t("reverseProxy.targetPeerLabel")} <EDRPeerName name={m?.name} />
+        {t("activity.edrApprovedBy")} <Value>{m?.platform}</Value>{" "}
+        {t("activity.integration")}
+      </div>
     );
 
   if (event.activity_code == "integrated-validator.host-check.denied")
     return (
-      <div className={"inline"}>{t("activity.integratedValidatorHostCheckDenied")}<Value>{m?.platform}</Value>{t("activity.integration")}</div>
+      <div className={"inline"}>
+        {t("reverseProxy.targetPeerLabel")} <EDRPeerName name={m?.name} />
+        {t("activity.edrRejectedBy")} <Value>{m?.platform}</Value>{" "}
+        {t("activity.integration")}
+        {m?.reason && (
+          <>
+            {t("activity.edrReasonPrefix")}{" "}
+            <Value>{edrRejectReason(m.reason, t)}</Value>
+          </>
+        )}
+      </div>
+    );
+
+  if (event.activity_code == "integrated-validator.peer.stale-grace-started")
+    return (
+      <div className={"inline"}>
+        {t("reverseProxy.targetPeerLabel")} <EDRPeerName name={m?.name} />
+        {t("activity.edrStaleGraceKeepsAccess")}
+        {graceDuration(m?.grace_minutes, t) && (
+          <>
+            {" "}
+            {t("activity.edrStaleGraceFor")}{" "}
+            <Value>{graceDuration(m?.grace_minutes, t)}</Value>
+          </>
+        )}{" "}
+        {t("activity.edrStaleGraceWhileCheckingIn")}{" "}
+        <Value>{m?.platform}</Value> {t("activity.edrStaleGraceAgain")}
+      </div>
     );
 
   if (event.activity_code == "integrated-validator.peer.compliance-bypassed")
@@ -925,6 +956,38 @@ function Value({
     >
       {children}
     </span>
+  ) : null;
+}
+
+const edrRejectReasonKeys: Record<string, string> = {
+  NOT_FOUND_IN_EDR: "activity.edrReasonNotFound",
+  STALE_CHECK_IN: "activity.edrReasonStaleCheckIn",
+  DUPLICATE_MATCH: "activity.edrReasonDuplicateMatch",
+};
+
+// Vendor reasons are free text, so only own keys are translated: a reason such
+// as "constructor" must not resolve to an Object.prototype member.
+const edrRejectReason = (reason: string, t: (key: string) => string) =>
+  Object.hasOwn(edrRejectReasonKeys, reason)
+    ? t(edrRejectReasonKeys[reason])
+    : reason;
+
+const graceDuration = (
+  minutes: unknown,
+  t: (key: string, values?: Record<string, unknown>) => string,
+) => {
+  const n = Number(minutes);
+  if (!Number.isInteger(n) || n <= 0) return undefined;
+  return n === 1
+    ? t("activity.edrGraceOneMinute")
+    : t("activity.edrGraceMinutes", { count: n });
+};
+
+function EDRPeerName({ name }: { name?: string }) {
+  return name ? (
+    <>
+      <Value>{name}</Value>{" "}
+    </>
   ) : null;
 }
 

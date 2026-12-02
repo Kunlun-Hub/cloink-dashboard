@@ -1,10 +1,8 @@
 import Button from "@components/Button";
 import Code from "@components/Code";
-import InlineLink from "@components/InlineLink";
 import { Modal, ModalContent } from "@components/modal/Modal";
 import Steps from "@components/Steps";
 import { cn } from "@utils/helpers";
-import { ExternalLinkIcon } from "lucide-react";
 import * as React from "react";
 import { useMemo, useState } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -23,7 +21,6 @@ export const OnboardingTestResource = ({
   resource,
   device,
   onNext,
-  onTroubleshootingClick,
 }: Props) => {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -61,7 +58,7 @@ export const OnboardingTestResource = ({
         <Steps.Step step={1}>
           <p className={"!text-nb-gray-300"}>
             {t("onboarding.testResourceStep1Prefix")}{" "}
-            <span className={cn(device && "text-nb-gray-100")}>
+            <span className={cn(device && "text-nb-gray-100 dark:text-white")}>
               {device?.name || t("onboarding.yourDevice")}
             </span>{" "}
             {t("onboarding.testResourceStep1Suffix")}
@@ -72,15 +69,7 @@ export const OnboardingTestResource = ({
         </Steps.Step>
         <Steps.Step step={2} line={false} className={"pb-0"} disabled={!device}>
           <p className={"!text-nb-gray-300"}>
-            {t("onboarding.testStep2Prefix")}{" "}
-            <InlineLink
-              href={"https://docs.netbird.io/how-to/troubleshooting-client"}
-              target={"_blank"}
-              onClick={onTroubleshootingClick}
-            >
-              {t("onboarding.troubleshootingGuide")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
+            {t("onboarding.testStep2Confirm")}
           </p>
           <div className={"mt-2"}>
             <Button

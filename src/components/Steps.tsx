@@ -101,7 +101,7 @@ const Step = ({
           status && "border-white dark:border-nb-gray-940",
           status === "complete" &&
             "bg-netbird text-white dark:bg-netbird dark:text-white",
-          status === "current" && "text-nb-gray-800 dark:text-white",
+          status === "current" && "text-nb-gray-100 dark:text-white",
         )}
       >
         {step}

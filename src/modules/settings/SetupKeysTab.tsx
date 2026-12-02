@@ -1,11 +1,8 @@
-import Breadcrumbs from "@components/Breadcrumbs";
 import SkeletonTable from "@components/skeletons/SkeletonTable";
 import { RestrictedAccess } from "@components/ui/RestrictedAccess";
 import * as Tabs from "@radix-ui/react-tabs";
 import useFetchApi from "@utils/api";
-import { KeyRound } from "lucide-react";
 import React, { lazy, Suspense, useMemo } from "react";
-import SettingsIcon from "@/assets/icons/SettingsIcon";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -39,19 +36,6 @@ export default function SetupKeysTab() {
   return (
     <Tabs.Content value={"setup-keys"} className={"w-full"}>
       <div className={"p-default py-6"}>
-        <Breadcrumbs>
-          <Breadcrumbs.Item
-            href={"/settings"}
-            label={t("settings.title")}
-            icon={<SettingsIcon size={13} />}
-          />
-          <Breadcrumbs.Item
-            href={"/settings?tab=setup-keys"}
-            label={t("settings.setupKeys")}
-            icon={<KeyRound size={14} />}
-            active
-          />
-        </Breadcrumbs>
         <h1>{t("setupKeys.title")}</h1>
       </div>
       <RestrictedAccess

@@ -1,15 +1,12 @@
 import Button from "@components/Button";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import { ModalClose, ModalFooter } from "@components/modal/Modal";
-import Paragraph from "@components/Paragraph";
 import { RadioGroup, RadioGroupItem } from "@components/RadioGroup";
 import { isValidIP } from "@utils/ip";
 import { isEmpty, uniqueId } from "lodash";
 import {
-  ExternalLinkIcon,
   MinusCircleIcon,
   NetworkIcon,
   PlusCircle,
@@ -189,20 +186,6 @@ const CheckContent = ({ value, onChange, disabled }: Props) => {
         </Button>
       </div>
       <ModalFooter className={"items-center"}>
-        <div className={"w-full"}>
-          <Paragraph className={"text-sm mt-auto"}>
-            {t("common.learnMoreAbout")}
-            <InlineLink
-              href={
-                "https://docs.netbird.io/how-to/manage-posture-checks#peer-network-range-check"
-              }
-              target={"_blank"}
-            >
-              {t("postureChecks.peerNetworkRangeCheck")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
-          </Paragraph>
-        </div>
         <div className={"flex gap-3 w-full justify-end"}>
           <ModalClose asChild={true}>
             <Button variant={"secondary"}>{t("common.cancel")}</Button>

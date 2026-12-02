@@ -1,6 +1,4 @@
 import FullTooltip from "@components/FullTooltip";
-import InlineLink from "@components/InlineLink";
-import { ExternalLinkIcon } from "lucide-react";
 import * as React from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -23,23 +21,7 @@ export const ExitNodeHelpTooltip = ({
       <FullTooltip
         hoverButton={hoverButton}
         content={
-          <div className={"text-xs max-w-xs"}>
-            {t("exitNodes.help")}
-            <div className={"mt-2"}>
-              {t("common.learnMoreAbout")}{" "}
-              <InlineLink
-                href={
-                  "https://docs.netbird.io/how-to/configuring-default-routes-for-internet-traffic"
-                }
-                target={"_blank"}
-                className={"mr-1"}
-              >
-                {t("routeModal.exitNodesLink")}
-                <ExternalLinkIcon size={10} />
-              </InlineLink>
-              {t("trafficEvents.inDocumentation")}
-            </div>
-          </div>
+          <div className={"text-xs max-w-xs"}>{t("exitNodes.help")}</div>
         }
       >
         {children}

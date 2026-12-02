@@ -1,6 +1,5 @@
 import Button from "@components/Button";
 import Card from "@components/Card";
-import InlineLink from "@components/InlineLink";
 import {
   Modal,
   ModalClose,
@@ -14,7 +13,7 @@ import Steps from "@components/Steps";
 import { GradientFadedBackground } from "@components/ui/GradientFadedBackground";
 import { Mark } from "@components/ui/Mark";
 import { cn } from "@utils/helpers";
-import { ExternalLinkIcon, GlobeIcon } from "lucide-react";
+import { GlobeIcon } from "lucide-react";
 import * as React from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -104,26 +103,11 @@ export const DomainVerificationModal = ({
             }
           >
             {t("msp.noDnsAccessPrefix")}{" "}
-            <InlineLink
-              href={"mailto:support@netbird.io"}
-              className={"inline font-medium"}
-            >
-              {" "}
-              support@netbird.io
-            </InlineLink>
+            <span className={"font-medium"}>your administrator</span>
             {t("msp.noDnsAccessSuffix")}
           </div>
         </div>
         <ModalFooter className={"items-center"}>
-          <div className={"w-full"}>
-            <Paragraph className={"text-sm mt-auto"}>
-              {t("common.learnMoreAbout")}
-              <InlineLink href={"#"} target={"_blank"}>
-                {t("reverseProxy.domainVerification")}
-                <ExternalLinkIcon size={12} />
-              </InlineLink>
-            </Paragraph>
-          </div>
           <div className={"flex gap-3 w-full justify-end"}>
             <ModalClose asChild={true}>
               <Button variant={"secondary"}>{t("reverseProxy.verifyLater")}</Button>

@@ -3,7 +3,7 @@ import FullTooltip from "@components/FullTooltip";
 import { IconHelpCircle } from "@tabler/icons-react";
 import { cn } from "@utils/helpers";
 import { isNetBirdCloud } from "@utils/netbird";
-import { ExternalLinkIcon, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { useState } from "react";
@@ -12,7 +12,6 @@ import { useTrial } from "@/cloud/cloud-hooks/useTrial";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import { PlanTier } from "@/interfaces/Subscription";
-import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
 
 type Props = {
   plan?: PlanTier;
@@ -121,7 +120,7 @@ export const TrialOrUpgradeButton = ({
         <div
           className={cn(
             "text-[0.7rem] mt-2 text-center leading-none",
-            variant === "white" ? "text-white" : "text-nb-gray-300",
+            variant === "white" ? "text-neutral-800 dark:text-white" : "text-nb-gray-300",
             !canUpgrade && "opacity-40",
             !isOwnerOrAdmin && "opacity-50",
           )}
@@ -141,36 +140,9 @@ export const TrialOrUpgradeButton = ({
 };
 
 export const SelfHostedUpgradeButton = ({
-  variant = "primary",
+  variant: _variant = "primary",
 }: {
   variant?: "primary" | "white";
 }) => {
-  const { only: agentNetworkOnly } = useAgentNetworkMode();
-  const { t } = useI18n();
-  // Agent Network-only deployments point at the Agent Network pricing page
-  // (tagged so the visit is attributable); the regular self-hosted product
-  // keeps the on-prem pricing anchor.
-  const href = agentNetworkOnly
-    ? "https://netbird.ai/pricing?utm_source=dashboard_oss"
-    : "https://netbird.io/pricing#on-prem";
-  return (
-    <div className={"relative top-1 min-w-[160px]"}>
-      <a
-        href={href}
-        target={"_blank"}
-        rel={"noopener noreferrer"}
-        className={"w-full"}
-      >
-        <Button
-          size={"xs"}
-          variant={variant}
-          className={cn("w-full h-[34px]")}
-          data-testid={"self-hosted-upgrade-cta"}
-        >
-          {t("billing.getLicense")}
-          <ExternalLinkIcon size={13} className={"shrink-0"} />
-        </Button>
-      </a>
-    </div>
-  );
+  return null;
 };

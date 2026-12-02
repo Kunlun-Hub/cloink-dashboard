@@ -201,12 +201,12 @@ export default function Notification<T>({
             className={classNames(
               "h-8 w-8  shadow-sm flex items-center justify-center rounded-md shrink-0",
               loading
-                ? "bg-nb-gray-900 text-nb-gray-100"
+                ? "bg-nb-gray-900 text-nb-gray-100 dark:text-white"
                 : error
                 ? "bg-red-500 text-white"
                 : backgroundColor
                 ? `${backgroundColor} text-white`
-                : "bg-green-500 text-white",
+                : "bg-green-600 text-white dark:bg-green-500",
             )}
           >
             {loading ? (

@@ -3092,7 +3092,7 @@ const en = {
     "Use groups to control what this peer can access.",
   "peerDetails.remoteAccess": "Remote Access",
   "peerDetails.remoteAccessHelp":
-    "Connect directly to this peer via SSH or RDP.",
+    "Connect directly to this peer via {methods}.",
   "peerDetails.ipUpdated": "Peer IP was successfully updated",
   "peerDetails.ipUpdating": "Updating peer IP...",
   "peerDetails.ipv6Updated": "Cloink peer IPv6 was successfully updated",
@@ -5531,7 +5531,7 @@ const en = {
   "settings.dangerZoneTitle": "Danger Zone",
   "settings.deleteAccountTitle": "Delete Cloink account",
   "settings.deleteAccountDescription":
-    "Before proceeding to delete your Netbird account, please be aware that this action is irreversible. Once your account is deleted, you will permanently lose access to all associated data, including your peers, users, groups, policies, and routes.",
+    "Before proceeding to delete your Cloink account, please be aware that this action is irreversible. Once your account is deleted, you will permanently lose access to all associated data, including your peers, users, groups, policies, and routes.",
   "settings.deleteAccountButton": "Delete Account",
   "settings.deleteAccountConfirmDescription":
     "Are you sure you want to delete your Cloink account? This action cannot be undone.",
@@ -8269,6 +8269,158 @@ const en = {
   "trafficEvents.allTrafficTooltip": "Show all traffic, including peer-to-peer traffic between devices.",
   "trafficEvents.resourceOnlyEmpty": "No internal resource access in the selected time range.",
   "trafficEvents.summaryConnections": "{count} connections",
+  "darkModeToggle.theme": "Theme",
+  "darkModeToggle.light": "Light",
+  "darkModeToggle.dark": "Dark",
+  "darkModeToggle.system": "System",
+  "vnc.peerLoadErrorTitle": "Could not load this peer.",
+  "vnc.peerLoadErrorDesc":
+    "Reload the window, or close it and try again from the dashboard.",
+  "vnc.missingPeerTitle": "No peer selected.",
+  "vnc.missingPeerDesc":
+    "Open the VNC viewer from a peer in the dashboard, or close this window.",
+  "vnc.connectionErrorTitle": "Connection Error",
+  "vnc.clientErrorTitle": "Client Error",
+  "vnc.couldNotConnect": "Could not connect to the network.",
+  "vnc.sessionKeysUnavailable":
+    "The VNC session keys could not be obtained. The client may not support VNC.",
+  "vnc.loadingAccess": "Requesting temporary peer access…",
+  "vnc.loadingOverlay": "Bringing up overlay connection…",
+  "vnc.loadingConnecting": "Connecting to VNC server…",
+  "vnc.loadingConnectingApproval":
+    "Connecting to VNC server… the peer may be prompting its user for approval.",
+  "vnc.disconnectedFrom": "Disconnected from {name}",
+  "vnc.reconnect": "Reconnect",
+  "vnc.connectDescription": "Connect to {ip} via VNC",
+  "vnc.portError": "Port must be a number between 1 and 65535",
+  "vnc.usernameError": "Username cannot be empty",
+  "vnc.serverLabel": "Server",
+  "vnc.serverExternalHelp":
+    "Requires a VNC server already running on the peer. Not authenticated by Cloink, and its user is not asked to approve.",
+  "vnc.serverBuiltInHelp":
+    "Built into the client. Authenticated, and the peer's user is asked to approve.",
+  "vnc.serverBuiltIn": "Cloink",
+  "vnc.serverExternal": "External",
+  "vnc.notEnabledHelp":
+    "Not enabled on this peer. Turn it on with cloink up --allow-server-vnc.",
+  "vnc.notSupportedHelp": "Not available on this peer's operating system.",
+  "vnc.portLabel": "Port",
+  "vnc.portHelp": "The port the VNC server listens on.",
+  "vnc.sessionLabel": "Session",
+  "vnc.sessionHelp": "Attach to the screen in use, or start a new desktop.",
+  "vnc.currentScreen": "Current screen",
+  "vnc.newDesktop": "New desktop",
+  "vnc.userLabel": "User",
+  "vnc.userHelp": "The account to start the desktop as.",
+  "vnc.ipVersionLabel": "IP Version",
+  "vnc.ipVersionHelp": "The IP version used to reach the peer.",
+  "vnc.ipVersionAuto": "Automatic",
+  "vnc.connect": "Connect",
+  "vnc.passwordTitle": "VNC Password",
+  "vnc.passwordDescription": "{peerName} on port {port}",
+  "vnc.passwordRejected": "The server rejected that password.",
+  "vnc.passwordStale": "The server stopped waiting. Reconnect to try again.",
+  "vnc.passwordLabel": "Password",
+  "vnc.passwordHelp":
+    "The external VNC server is asking for a password. It is set on the server, not your Cloink account.",
+  "vnc.passwordPlaceholder": "Enter password",
+  "vnc.toolbarDragTitle": "Drag to reposition",
+  "vnc.toolbarExternalBadge": "External VNC",
+  "vnc.toolbarExternalTitle":
+    "External VNC server. Not authenticated by Cloink, and the peer's user was not asked to approve this session.",
+  "vnc.toolbarViewOnlyBadge": "View-only",
+  "vnc.toolbarViewOnlyTitle":
+    "The host granted view-only access. You can see the screen but cannot send input.",
+  "vnc.toolbarCtrlAltDelTitle": "Send Ctrl+Alt+Del to remote machine",
+  "vnc.toolbarPaste": "Paste",
+  "vnc.toolbarPasteTitle":
+    "Paste host clipboard into remote machine by typing the text (works on login screens too)",
+  "vnc.toolbarRemoteCursor": "Remote cursor",
+  "vnc.toolbarRemoteCursorTitle":
+    "Show the remote user's cursor (useful for remote support and view-only scenarios)",
+  "vnc.toolbarEndSession": "End session",
+  "vnc.tooltipNoPermission":
+    "You do not have permission to launch a VNC session. Please contact your administrator.",
+  "vnc.tooltipOffline": "This peer is offline and cannot be accessed via VNC.",
+  "vnc.tooltipNotSupported":
+    "Built-in VNC server is not available on this operating system. An external server can still be used.",
+  "vnc.tooltipNotEnabledPrefix":
+    "Built-in VNC server is not enabled on this peer. Enable it with",
+  "vnc.tooltipNotEnabledSuffix": ", or use an external server.",
+  "edr.staleGrace.title": "Grace Period",
+  "edr.staleGrace.help":
+    "Keep approved devices connected after a long absence, until they check in with {name} again or the duration runs out.",
+  "edr.staleGrace.durationLabel": "Duration",
+  "edr.staleGrace.durationTooltip":
+    "Example: This property is set to {minutes} minutes. A laptop was off for a week, so its last check-in in {name} is too old. It keeps network access for up to {minutes} minutes after it comes back online, while it checks in with {name} again.",
+  "edr.staleGrace.durationHelp":
+    "How long a returning device keeps network access.",
+  "edr.staleGrace.durationError":
+    "Must be a whole number between 1 and {max}",
+  "edr.staleGrace.minutes": "Minutes",
+  "edr.staleGrace.includeNewPeers": "Include new peers",
+  "edr.staleGrace.includeNewPeersHelp":
+    "Keep new peers connected while they aren't in {name} yet or haven't checked in recently.",
+  "activity.edrApprovedBy": "approved by",
+  "activity.edrRejectedBy": "rejected by",
+  "activity.edrReasonPrefix": ", reason:",
+  "activity.edrReasonNotFound": "not found in EDR",
+  "activity.edrReasonStaleCheckIn": "no recent EDR check-in",
+  "activity.edrReasonDuplicateMatch": "duplicate serial number",
+  "activity.edrStaleGraceKeepsAccess": "keeps access",
+  "activity.edrStaleGraceFor": "for",
+  "activity.edrStaleGraceWhileCheckingIn": "while it checks in with",
+  "activity.edrStaleGraceAgain": "again",
+  "activity.edrGraceOneMinute": "1 minute",
+  "activity.edrGraceMinutes": "{count} minutes",
+  "controlCenter.draft.networkNeedsResource":
+    "Connecting to a network needs something inside it to connect to. Add a resource to {network} first, then pick it here as the destination.",
+  "controlCenter.draft.thisNetwork": "this network",
+  "controlCenter.draft.peerAlreadyRoutingPeer":
+    "{name} is already a routing peer of this network in the draft.",
+  "controlCenter.draft.groupAlreadyRoutes":
+    "This group already routes for this network in the draft.",
+  "controlCenter.draft.waitForAssistant":
+    "Wait for the assistant to finish before deploying",
+  "controlCenter.draft.assistantChangeSingle":
+    "1 change was made by the assistant.",
+  "controlCenter.draft.assistantChangePlural":
+    "{count} changes were made by the assistant.",
+  "controlCenter.draft.assistantChangesCheck":
+    "Check them before you deploy.",
+  "genericScim.scimConfigHelp":
+    "SCIM configuration varies by identity provider. Use the SCIM 2.0 base URL and bearer token from the following steps to configure your provider.",
+  "onboarding.testStep2Confirm":
+    "Everything working? Great! You can now continue with the onboarding.",
+  "peerSsh.desktopStepTurnOn": "and turn on",
+  "peerSsh.enableSshServer": "Enable SSH Server",
+  "peerSsh.desktopStepOnSshTabPrefix": "on the",
+  "peerSsh.desktopStepRootPrefix": "tab. To log in as",
+  "peerSsh.roleAdministrator": "an administrator",
+  "peerSsh.roleRoot": "root",
+  "peerSsh.desktopStepEnableRoot": ", enable",
+  "peerSsh.allowRootLogin": "Allow Root Login",
+  "peerSsh.desktopStepSameTab": "on the same tab.",
+  "peerSsh.androidStepPrefix":
+    "If you are using Cloink on Android, open the app, tap",
+  "peerSsh.androidStepThen": ", then",
+  "peerSsh.advanced": "Advanced",
+  "peerSsh.explicitPolicyRequiredShort":
+    "SSH requires an explicit access control policy to allow SSH connections to this machine.",
+  "rdp.ipVersion": "IP Version",
+  "rdp.ipVersionHelp": "The IP version used to connect to the remote host.",
+  "clientSettings.uniquePeerHostnamesTitle": "Unique Peer Hostnames",
+  "clientSettings.uniquePeerHostnamesEnabled":
+    "Unique peer hostnames successfully enabled.",
+  "clientSettings.uniquePeerHostnamesDisabled":
+    "Unique peer hostnames successfully disabled.",
+  "clientSettings.uniquePeerHostnamesUpdating":
+    "Updating unique peer hostnames setting...",
+  "clientSettings.uniquePeerHostnamesHelp":
+    "By default, a peer registering or being renamed with a hostname that is already in use receives an IP-based suffix on its DNS label.",
+  "clientSettings.rejectHostnameCollisions": "Reject Hostname Collisions",
+  "clientSettings.rejectHostnameCollisionsHelp":
+    "When enabled, registering or renaming a peer to a hostname that is already in use fails instead of receiving a suffix. This applies to ephemeral peers as well.",
 } as const;
 
 export default en;

@@ -18,7 +18,6 @@ import { isEqual } from "lodash";
 import {
   ArrowLeftRightIcon,
   ArrowUpRightIcon,
-  ExternalLinkIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
@@ -36,8 +35,6 @@ import { TrafficEventsTableColumns } from "@/cloud/traffic-events/TrafficEventsT
 import { usePeer } from "@/contexts/PeerProvider";
 import { Pagination } from "@/interfaces/Pagination";
 import { useAccount } from "@/modules/account/useAccount";
-import InlineLink from "@components/InlineLink";
-import { TRAFFIC_EVENTS_DOC_LINK } from "@/cloud/traffic-events/TrafficEventSetting";
 
 export const TrafficEventsPeerTabContent = () => {
   const { t } = useI18n();
@@ -203,13 +200,6 @@ export const TrafficEventsPeerTabContent = () => {
                   ? t("trafficEvents.filterInboundLabel")
                   : t("trafficEvents.filterOutboundLabel"),
               })}
-            </Paragraph>
-            <Paragraph>
-              {t("common.learnMoreAbout")}{" "}
-              <InlineLink href={TRAFFIC_EVENTS_DOC_LINK} target="_blank">
-                {t("trafficEvents.title")} <ExternalLinkIcon size={12} />
-              </InlineLink>{" "}
-              {t("trafficEvents.inDocumentation")}
             </Paragraph>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { IPVersion } from "@/modules/remote-access/IPVersionSelect";
 import { useIronRDPInputHandler } from "./useIronRDPInputHandler";
 import {
   CertificatePromptInfo,
@@ -26,6 +27,8 @@ export interface RDPCredentials {
   password: string;
   domain?: string;
   port: number;
+  // ipVersion selects the IP version used to reach the peer.
+  ipVersion?: IPVersion;
 }
 
 interface RDPConnection {
@@ -41,8 +44,6 @@ export enum RDPStatus {
   CONNECTED = 1,
   CONNECTING = 2,
 }
-
-export const RDP_DOCS_LINK = "https://docs.netbird.io/how-to/browser-client";
 
 export const useRemoteDesktop = (client: any) => {
   const [status, setStatus] = useState(RDPStatus.DISCONNECTED);

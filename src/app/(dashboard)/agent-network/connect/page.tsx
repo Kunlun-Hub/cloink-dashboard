@@ -1,7 +1,6 @@
 "use client";
 
 import Breadcrumbs from "@components/Breadcrumbs";
-import Paragraph from "@components/Paragraph";
 import SkeletonTable from "@components/skeletons/SkeletonTable";
 import React from "react";
 import AgentNetworkIcon from "@/assets/icons/AgentNetworkIcon";
@@ -52,11 +51,6 @@ export default function ConnectAgentPage() {
           />
         </Breadcrumbs>
         <h1>{t("nav.connectAgent")}</h1>
-        {/* block, so the <br /> lands: Paragraph is a flex container by
-            default and a break element does nothing between flex items. */}
-        <Paragraph className={"block"}>
-          {t("agentConnect.description")}
-        </Paragraph>
 
         {/* The server hands the endpoint to every member of an account that
             has Agent Network set up, covered by a policy or not, so this

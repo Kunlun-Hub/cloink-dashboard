@@ -37,7 +37,7 @@ export const RDPCertificateModal = ({
     <Modal open={open} onOpenChange={undefined}>
       <ModalContent maxWidthClass={"max-w-2xl"} showClose={false}>
         <ModalHeader
-          icon={<LockIcon className={"text-netbird"} size={18} />}
+          icon={<LockIcon size={18} />}
           title={t("remoteAccess.rdpCertificate")}
           description={hostname}
           color={"netbird"}
@@ -68,11 +68,11 @@ export const RDPCertificateModal = ({
             />
             <div className={"font-normal text-sm text-nb-gray-200"}>
               {t("remoteAccess.alwaysTrust")}{" "}
-              <span className={"text-nb-gray-100 font-medium"}>
+              <span className={"text-nb-gray-100 dark:text-white font-medium"}>
                 {'"' + certificate?.issuer?.replace("CN=", "") + '"'}
               </span>{" "}
               {t("remoteAccess.whenConnectingTo")}{" "}
-              <span className={"text-nb-gray-100 font-medium"}>
+              <span className={"text-nb-gray-100 dark:text-white font-medium"}>
                 {'"' + hostname + '"'}
               </span>
             </div>

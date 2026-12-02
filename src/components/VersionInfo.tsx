@@ -84,9 +84,11 @@ export const NavigationVersionInfo = () => {
     <div
       className={cn(
         "px-4 py-4 animate-fade-in",
+        // In the icon-only sidebar the card keeps its full-width height while
+        // hidden, so showing it on hover doesn't push the account area up.
         isNavigationCollapsed &&
           !mobileNavOpen &&
-          "hidden md:group-hover/navigation:block",
+          "max-md:hidden md:invisible md:w-56 md:group-hover/navigation:visible",
       )}
     >
       <NavigationVersionInfoContent />
@@ -176,15 +178,10 @@ const NavigationVersionInfoContent = () => {
       </div>
 
       {hasUpdate && (
-        <a
-          href="https://docs.netbird.io/selfhosted/maintenance/upgrade"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-center gap-1.5 text-white font-medium bg-netbird hover:bg-netbird-500 transition-colors rounded-md py-1.5 px-2 mt-1"
-        >
+        <div className="flex items-center justify-center gap-1.5 text-white font-medium bg-netbird rounded-md py-1.5 px-2 mt-1">
           <ArrowUpCircle size={12} />
           <span>{t("versionInfo.updateAvailableLabel")}</span>
-        </a>
+        </div>
       )}
     </div>
   );

@@ -1,6 +1,5 @@
 import Button from "@components/Button";
 import { Callout } from "@components/Callout";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import {
@@ -10,17 +9,12 @@ import {
   ModalFooter,
 } from "@components/modal/Modal";
 import ModalHeader from "@components/modal/ModalHeader";
-import Paragraph from "@components/Paragraph";
 import { validator } from "@utils/helpers";
-import { ExternalLinkIcon, GlobeIcon, ServerIcon } from "lucide-react";
+import { GlobeIcon, ServerIcon } from "lucide-react";
 import * as React from "react";
 import { useMemo, useState } from "react";
 import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
-import {
-  REVERSE_PROXY_CLUSTERS_DOCS_LINK,
-  REVERSE_PROXY_CUSTOM_DOMAINS_DOCS_LINK,
-  ReverseProxyDomainType,
-} from "@/interfaces/ReverseProxy";
+import { ReverseProxyDomainType } from "@/interfaces/ReverseProxy";
 import HelpText from "@components/HelpText";
 import Separator from "@components/Separator";
 import { isNetBirdCloud } from "@/utils/netbird";
@@ -108,29 +102,13 @@ export const CustomDomainModal = ({
           {availableClusters.length === 0 ? (
             isNetBirdCloud() ? (
               <Callout variant={"warning"}>
-                {t("reverseProxy.customDomainNoClusterHosted")}{" "}
-                <InlineLink
-                  href={"https://status.netbird.io/"}
-                  target={"_blank"}
-                >
-                  {t("reverseProxy.netbirdStatus")}
-                </InlineLink>{" "}
-                {t("reverseProxy.clusterOfflineHostedMiddle")}{"  "}
-                <InlineLink href={"mailto:support@netbird.io"}>
-                  support@netbird.io
-                </InlineLink>
+                No proxy clusters are currently connected. Please try again in a
+                few minutes. If the issue persists, check your reverse proxy
+                cluster status or contact your administrator.
               </Callout>
             ) : (
               <Callout variant="warning">
-                {t("reverseProxy.customDomainNoClusterSelfHosted")} <br />{" "}
-                {t("reverseProxy.learnMoreAbout")}{" "}
-                <InlineLink
-                  href={REVERSE_PROXY_CLUSTERS_DOCS_LINK}
-                  target={"_blank"}
-                >
-                  {t("reverseProxy.proxyClusters")}
-                  <ExternalLinkIcon size={12} />
-                </InlineLink>
+                {t("reverseProxy.customDomainNoClusterSelfHosted")}
               </Callout>
             )
           ) : (
@@ -169,18 +147,6 @@ export const CustomDomainModal = ({
           )}
         </div>
         <ModalFooter className={"items-center"}>
-          <div className={"w-full"}>
-            <Paragraph className={"text-sm mt-auto"}>
-              {t("reverseProxy.learnMoreAbout")}
-              <InlineLink
-                href={REVERSE_PROXY_CUSTOM_DOMAINS_DOCS_LINK}
-                target={"_blank"}
-              >
-                {t("reverseProxy.customDomainsLearnMore")}
-                <ExternalLinkIcon size={12} />
-              </InlineLink>
-            </Paragraph>
-          </div>
           <div className={"flex gap-3 w-full justify-end"}>
             <ModalClose asChild={true}>
               <Button variant={"secondary"}>{t("common.cancel")}</Button>

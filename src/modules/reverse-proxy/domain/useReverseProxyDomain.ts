@@ -65,7 +65,7 @@ function parseDomain(
 
   return {
     subdomain: fullDomain,
-    baseDomain: "netbird.cloud",
+    baseDomain: "",
     isCustom: false,
   };
 }

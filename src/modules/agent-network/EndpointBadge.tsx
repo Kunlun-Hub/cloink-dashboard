@@ -29,7 +29,7 @@ export default function EndpointBadge({
   endpoint,
   variant = "default",
 }: {
-  // Bare endpoint host, e.g. "sailcloth.eu.proxy.netbird.io".
+  // Bare endpoint host, e.g. "sailcloth.eu.proxy.example.com".
   endpoint: string;
   // "plain" drops the icon and shrinks the label, so the URL leads — the
   // shape the Connect Agent page wants, where the URL is the whole point.
@@ -55,7 +55,7 @@ export default function EndpointBadge({
         <button
           type={"button"}
           className={
-            "inline-flex items-center gap-1.5 rounded-md border border-nb-gray-700 bg-nb-gray-800/60 px-2.5 py-1.5 text-[11px] font-medium text-nb-gray-200 hover:bg-nb-gray-800 hover:text-white transition-colors shrink-0"
+            "inline-flex items-center gap-1.5 rounded-md border border-nb-gray-700 bg-nb-gray-800/60 px-2.5 py-1.5 text-[11px] font-medium text-nb-gray-300 dark:text-nb-gray-200 hover:bg-nb-gray-800 dark:hover:text-white transition-colors shrink-0"
           }
           onClick={() => copy(t("agentNetwork.endpointCopied"))}
           aria-label={t("agentNetwork.copyEndpoint")}

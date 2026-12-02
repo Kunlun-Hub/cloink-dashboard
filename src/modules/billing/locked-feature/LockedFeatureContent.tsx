@@ -158,8 +158,8 @@ const UpgradeOrTrialText = ({
 const GetMSPSupportButton = () => {
   const { mspInfo, hasReseller } = useMSP();
   const { t } = useI18n();
-  const mailToEmail = mspInfo?.parent_owner_email || "support@netbird.io";
-  if (hasReseller) return;
+  const mailToEmail = mspInfo?.parent_owner_email;
+  if (hasReseller || !mailToEmail) return null;
 
   return (
     <div className={"relative top-1 min-w-[160px]"}>

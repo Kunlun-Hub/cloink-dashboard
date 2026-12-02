@@ -3,12 +3,9 @@
 import Breadcrumbs from "@components/Breadcrumbs";
 import FeatureCard from "@components/FeatureCard";
 import { HelpTooltip } from "@components/HelpTooltip";
-import InlineLink from "@components/InlineLink";
-import Paragraph from "@components/Paragraph";
 import SkeletonTable from "@components/skeletons/SkeletonTable";
 import { RestrictedAccess } from "@components/ui/RestrictedAccess";
 import { usePortalElement } from "@hooks/usePortalElement";
-import { ExternalLinkIcon } from "lucide-react";
 import React, { Suspense } from "react";
 import AgentNetworkIcon from "@/assets/icons/AgentNetworkIcon";
 import { usePermissions } from "@/contexts/PermissionsProvider";
@@ -102,16 +99,6 @@ export default function AgentNetworkProvidersPage() {
               />
             </Breadcrumbs>
             <h1 ref={headingRef}>{t("nav.providers")}</h1>
-            <Paragraph>
-              {t("agentNetwork.providersDescription1")}{" "}
-              <InlineLink
-                href={"https://docs.netbird.io/agent-network/providers"}
-                target={"_blank"}
-              >
-                {t("common.learnMore")}
-                <ExternalLinkIcon size={12} />
-              </InlineLink>
-            </Paragraph>
             {/* Same 24px step the users and activity pages put between their
                 description and the card below it. */}
             <div className={"mt-6"}>

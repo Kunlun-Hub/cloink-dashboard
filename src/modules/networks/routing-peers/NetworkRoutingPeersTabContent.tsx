@@ -10,8 +10,6 @@ import { useGroups } from "@/contexts/GroupsProvider";
 import { Peer } from "@/interfaces/Peer";
 import { useUsers } from "@/contexts/UsersProvider";
 import Paragraph from "@components/Paragraph";
-import InlineLink from "@components/InlineLink";
-import { ExternalLinkIcon } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 
 export const NetworkRoutingPeersTabContent = ({
@@ -46,14 +44,7 @@ export const NetworkRoutingPeersTabContent = ({
       <div className={"flex justify-between items-center mb-5"}>
         <div>
           <Paragraph>
-            {t("networkRoutingPeers.emptyDescription")}{" "}
-            <InlineLink
-              href={"https://docs.netbird.io/manage/networks#routing-peers"}
-              target={"_blank"}
-            >
-              {t("common.learnMore")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
+            {t("networkRoutingPeers.emptyDescription")}
           </Paragraph>
         </div>
       </div>

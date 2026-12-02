@@ -1,6 +1,10 @@
 import Button from "@components/Button";
-import { Modal, ModalContent, ModalFooter } from "@components/modal/Modal";
-import { ModalClose } from "@components/modal/Modal";
+import {
+  Modal,
+  ModalClose,
+  ModalContent,
+  ModalFooter,
+} from "@components/modal/Modal";
 import ModalHeader from "@components/modal/ModalHeader";
 import {
   SelectDropdown,
@@ -173,7 +177,7 @@ const PickerContent = ({
     <>
       <ModalContent maxWidthClass={"max-w-lg"}>
         <ModalHeader
-          icon={<NetworkRoutesIcon className={"fill-netbird"} />}
+          icon={<NetworkRoutesIcon className={"fill-current"} />}
           title={t("controlCenter.draft.assignNetworkTitle")}
           description={t("controlCenter.draft.assignNetworkDescription")}
           color={"netbird"}

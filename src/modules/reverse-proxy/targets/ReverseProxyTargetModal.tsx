@@ -11,19 +11,16 @@ import { Callout } from "@components/Callout";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import HelpText from "@components/HelpText";
 import { HelpTooltip } from "@components/HelpTooltip";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import { Modal, ModalContent, ModalFooter } from "@components/modal/Modal";
 import ModalHeader from "@components/modal/ModalHeader";
-import Paragraph from "@components/Paragraph";
 import { SelectDropdown } from "@components/select/SelectDropdown";
 import Separator from "@components/Separator";
 import { cn } from "@utils/helpers";
 import {
   AlertTriangle,
   ClockFadingIcon,
-  ExternalLinkIcon,
   PlusCircle,
   Server,
   ShieldXIcon,
@@ -36,7 +33,6 @@ import {
 import { Network, NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
 import {
-  REVERSE_PROXY_TARGETS_DOCS_LINK,
   ReverseProxy,
   ReverseProxyTarget,
   ReverseProxyTargetProtocol,
@@ -273,7 +269,7 @@ export default function ReverseProxyTargetModal({
       <Modal open={open} onOpenChange={onOpenChange}>
         <ModalContent maxWidthClass="max-w-2xl">
           <ModalHeader
-            icon={<Server className="text-netbird" size={16} />}
+            icon={<Server size={16} />}
             title={
               currentTarget
                 ? t("reverseProxy.targetModalEditTitle")
@@ -371,22 +367,22 @@ export default function ReverseProxyTargetModal({
                             <div className="text-xs max-w-xs flex flex-col gap-2">
                               <div>
                                 {t("reverseProxy.preservePathDisabledPrefix")}{" "}
-                                <span className="font-mono text-nb-gray-100">
+                                <span className="font-mono text-nb-gray-100 dark:text-white">
                                   {targetPath}/users
                                 </span>{" "}
                                 {t("reverseProxy.preservePathDisabledMiddle")}{" "}
-                                <span className="font-mono text-nb-gray-100">
+                                <span className="font-mono text-nb-gray-100 dark:text-white">
                                   /users
                                 </span>
                                 .
                               </div>
                               <div>
                                 {t("reverseProxy.preservePathEnabledPrefix")}{" "}
-                                <span className="font-mono text-nb-gray-100">
+                                <span className="font-mono text-nb-gray-100 dark:text-white">
                                   {targetPath}/users
                                 </span>{" "}
                                 {t("reverseProxy.preservePathEnabledMiddle")}{" "}
-                                <span className="font-mono text-nb-gray-100">
+                                <span className="font-mono text-nb-gray-100 dark:text-white">
                                   {targetPath}/users
                                 </span>
                                 .
@@ -573,18 +569,6 @@ export default function ReverseProxyTargetModal({
           </div>
 
           <ModalFooter className={"items-center"}>
-            <div className={"w-full"}>
-              <Paragraph className={"text-sm mt-auto"}>
-                {t("reverseProxy.learnMoreAbout")}
-                <InlineLink
-                  href={REVERSE_PROXY_TARGETS_DOCS_LINK}
-                  target={"_blank"}
-                >
-                  {t("reverseProxy.targetsLearnMore")}
-                  <ExternalLinkIcon size={12} />
-                </InlineLink>
-              </Paragraph>
-            </div>
             <div className="flex gap-3 w-full justify-end">
               <Button variant="secondary" onClick={() => onOpenChange(false)}>
                 {t("common.cancel")}

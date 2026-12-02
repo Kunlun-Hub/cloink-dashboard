@@ -1,5 +1,4 @@
 import Button from "@components/Button";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import {
   Modal,
@@ -8,13 +7,12 @@ import {
   ModalFooter,
 } from "@components/modal/Modal";
 import { notify } from "@components/Notification";
-import Paragraph from "@components/Paragraph";
 import Steps from "@components/Steps";
 import { GradientFadedBackground } from "@components/ui/GradientFadedBackground";
 import { Mark } from "@components/ui/Mark";
 import { cn } from "@utils/helpers";
 import { useI18n } from "@/i18n/I18nProvider";
-import { ExternalLinkIcon, GlobeIcon, Repeat } from "lucide-react";
+import { GlobeIcon, Repeat } from "lucide-react";
 import { StaticImport } from "next/dist/shared/lib/get-img-props";
 import React, { useState } from "react";
 import { DomainValidationStatus } from "@/interfaces/Account";
@@ -188,20 +186,6 @@ export default function OidcSetupModal({
             </Steps>
           </div>
           <ModalFooter className={"items-center"}>
-            <div className={"w-full"}>
-              <Paragraph className={"text-sm mt-auto"}>
-                {t("sso.oidc.learnMorePrefix")}
-                <InlineLink
-                  href={
-                    "https://docs.netbird.io/how-to/register-machines-using-setup-keys"
-                  }
-                  target={"_blank"}
-                >
-                  {t("sso.oidc.integrationLink", { name })}
-                  <ExternalLinkIcon size={12} />
-                </InlineLink>
-              </Paragraph>
-            </div>
             <div className={"flex gap-3 w-full justify-end"}>
               <ModalClose asChild={true}>
                 <Button variant={"secondary"}>{t("common.cancel")}</Button>

@@ -4,7 +4,6 @@ import {
   AlertCircleIcon,
   ArrowUpRightIcon,
   CirclePlusIcon,
-  ExternalLinkIcon,
   LockIcon,
   ShieldIcon,
   SquarePenIcon,
@@ -32,7 +31,6 @@ import PoliciesProvider from "@/contexts/PoliciesProvider";
 import { PeerSSHPolicyModal } from "@/modules/peer/PeerSSHPolicyModal";
 import { Callout } from "@components/Callout";
 import { useDialog } from "@/contexts/DialogProvider";
-import InlineLink from "@components/InlineLink";
 import { isNetbirdSSHProtocolSupported } from "@utils/version";
 
 export const PeerSSHToggle = () => {
@@ -83,19 +81,7 @@ export const PeerSSHToggle = () => {
   const disableDashboardSSH = async () => {
     const choice = await confirm({
       title: t("peerSSH.disableConfirmTitle"),
-      description: (
-        <div>
-          {t("peerSSH.disableConfirmDescription")}{" "}
-          <InlineLink
-            href={"https://docs.netbird.io/manage/peers/ssh"}
-            target={"_blank"}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {t("common.learnMore")}
-            <ExternalLinkIcon size={12} />
-          </InlineLink>
-        </div>
-      ),
+      description: t("peerSSH.disableConfirmDescription"),
       confirmText: t("common.disable"),
       cancelText: t("common.cancel"),
       type: "warning",
@@ -271,7 +257,7 @@ export const PeerSSHToggle = () => {
             <Badge
               variant={"gray"}
               useHover={false}
-              className={"select-none hover:bg-nb-gray-910 px-4"}
+              className={"select-none hover:bg-nb-gray-910 dark:hover:bg-nb-gray-910 px-4"}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();

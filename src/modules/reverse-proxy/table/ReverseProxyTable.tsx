@@ -1,5 +1,4 @@
 import Button from "@components/Button";
-import InlineLink from "@components/InlineLink";
 import SquareIcon from "@components/SquareIcon";
 import { DataTable } from "@components/table/DataTable";
 import DataTableHeader from "@components/table/DataTableHeader";
@@ -22,7 +21,7 @@ import {
 } from "@components/table/TableFilters";
 import GetStartedTest from "@components/ui/GetStartedTest";
 import { ColumnDef, SortingState } from "@tanstack/react-table";
-import { ExternalLinkIcon, PlusCircle } from "lucide-react";
+import { PlusCircle } from "lucide-react";
 import { usePathname } from "next/navigation";
 import React, { useMemo } from "react";
 import { useSWRConfig } from "swr";
@@ -34,7 +33,6 @@ import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import {
   isL4Mode,
-  REVERSE_PROXY_DOCS_LINK,
   ReverseProxy,
 } from "@/interfaces/ReverseProxy";
 import ReverseProxyActionCell from "@/modules/reverse-proxy/table/ReverseProxyActionCell";
@@ -238,15 +236,6 @@ export default function ReverseProxyTable({ headingTarget }: Readonly<Props>) {
               <PlusCircle size={16} />
               {t("reverseProxy.addService")}
             </Button>
-          }
-          learnMore={
-            <>
-              {t("common.learnMoreAbout")}{" "}
-              <InlineLink href={REVERSE_PROXY_DOCS_LINK} target={"_blank"}>
-                {t("reverseProxy.servicesTitle")}
-                <ExternalLinkIcon size={12} />
-              </InlineLink>
-            </>
           }
         />
       }

@@ -10,12 +10,11 @@ import { MinimalList } from "@components/ui/MinimalList";
 import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
 import { useApiCall } from "@utils/api";
 import { cn } from "@utils/helpers";
-import { isAuth0 } from "@utils/netbird";
+import { getScimBaseUrl, isAuth0 } from "@utils/netbird";
 import { isEmpty, trim } from "lodash";
 import {
   BoxIcon,
   Clock4,
-  ExternalLinkIcon,
   FolderGit2,
   Shield,
   ShieldUser,
@@ -264,18 +263,7 @@ export function SetupContent({ onSuccess, onClose }: ModalProps) {
             </div>
           ) : (
             <Callout className={"max-w-xl mt-3 text-left"} variant={"warning"}>
-              <span>
-                {t("jumpcloud.ssoRequiredPrefix")}{" "}
-                <InlineLink
-                  href={
-                    "https://docs.netbird.io/how-to/single-sign-on#jump-cloud"
-                  }
-                  target={"_blank"}
-                >
-                  {t("jumpcloud.howToEnableSso")}
-                  <ExternalLinkIcon size={12} />
-                </InlineLink>
-              </span>
+              <span>{t("jumpcloud.ssoRequiredPrefix")}</span>
             </Callout>
           )}
         </div>
@@ -369,7 +357,7 @@ export function SetupContent({ onSuccess, onClose }: ModalProps) {
                   },
                   {
                     label: t("jumpcloud.baseUrl"),
-                    value: "https://api.netbird.io/api/scim/v2",
+                    value: getScimBaseUrl(),
                   },
                   {
                     label: t("jumpcloud.tokenKey"),

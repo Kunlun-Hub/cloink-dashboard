@@ -1,7 +1,6 @@
 import { Accordion } from "@components/Accordion";
 import Button from "@components/Button";
 import FullTooltip from "@components/FullTooltip";
-import InlineLink from "@components/InlineLink";
 import {
   Modal,
   ModalClose,
@@ -10,17 +9,18 @@ import {
 } from "@components/modal/Modal";
 import ModalHeader from "@components/modal/ModalHeader";
 import { notify } from "@components/Notification";
-import Paragraph from "@components/Paragraph";
 import { cn } from "@utils/helpers";
 import { useReactFlow } from "@xyflow/react";
 import {
-  ExternalLinkIcon,
   GitPullRequestArrowIcon,
   ListTodoIcon,
   Loader2,
 } from "lucide-react";
 import React, { useCallback, useMemo, useRef } from "react";
+import { AssistantIcon } from "@/assets/icons/AssistantIcon";
 import { useI18n } from "@/i18n/I18nProvider";
+import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
+import { useAgentBusy } from "@/modules/assistant/hooks/useAgentBusy";
 import { useControlCenterPolicy } from "@/modules/control-center/contexts/ControlCenterPolicyModals";
 import { ChangeAccordionItem } from "@/modules/control-center/draft/changeset/ChangeAccordionItem";
 import {
@@ -31,9 +31,11 @@ import {
   useDraftChangeset,
 } from "@/modules/control-center/draft/DraftChangesetContext";
 import { useDraftMode } from "@/modules/control-center/draft/DraftModeContext";
-import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 import { useControlCenterData } from "@/modules/control-center/hooks/useControlCenterData";
-import { useDeployChangeset } from "@/modules/control-center/hooks/useDeployChangeset";
+import {
+  deployInFlight,
+  useDeployChangeset,
+} from "@/modules/control-center/hooks/useDeployChangeset";
 import { useRemoveChange } from "@/modules/control-center/hooks/useRemoveChange";
 import { LiveData } from "@/modules/control-center/utils/changeset-request";
 import { getPlaceholderSetupKey } from "@/modules/control-center/utils/helpers";
@@ -44,12 +46,17 @@ type Props = {
   onDeployed: () => void;
 };
 
-export const ReviewDeployModal = ({ open, onOpenChange, onDeployed }: Props) => {
+export const ReviewDeployModal = ({
+  open,
+  onOpenChange,
+  onDeployed,
+}: Props) => {
   const { t } = useI18n();
-  const { changes, clearChanges } = useDraftChangeset();
+  const { changes, clearChanges, assistantChangeIds } = useDraftChangeset();
   const { removeWithCascade, previewRemove } = useRemoveChange();
   const { deploy, isDeploying, deployStatus } = useDeployChangeset();
-  const { policies, groups, networks, networkResources, users } =
+  const assistantBusy = useAgentBusy();
+  const { policies, groups, networks, networkResources, users, peers } =
     useControlCenterData();
   const { providers: agentProviders, policies: agentPolicies } =
     useAIProviders();
@@ -65,6 +72,7 @@ export const ReviewDeployModal = ({ open, onOpenChange, onDeployed }: Props) => 
       networks,
       networkResources,
       users,
+      peers,
       providers: agentProviders,
       agentPolicies,
       draftChanges: changes,
@@ -75,6 +83,7 @@ export const ReviewDeployModal = ({ open, onOpenChange, onDeployed }: Props) => 
       networks,
       networkResources,
       users,
+      peers,
       agentProviders,
       agentPolicies,
       changes,
@@ -168,6 +177,7 @@ export const ReviewDeployModal = ({ open, onOpenChange, onDeployed }: Props) => 
   } before deploying to your network.`;
 
   const handleDeploy = async () => {
+    if (assistantBusy) return;
     const ok = await deploy();
     // A partial failure keeps the modal open; deployed items are skipped on
     // retry.
@@ -185,7 +195,11 @@ export const ReviewDeployModal = ({ open, onOpenChange, onDeployed }: Props) => 
     // "no changes" state on the way out.
     onDeployed();
     onOpenChange(false);
-    window.setTimeout(() => clearChanges(), 400);
+    deployInFlight.current = true;
+    window.setTimeout(() => {
+      clearChanges();
+      deployInFlight.current = false;
+    }, 400);
   };
 
   return (
@@ -199,7 +213,7 @@ export const ReviewDeployModal = ({ open, onOpenChange, onDeployed }: Props) => 
     >
       <ModalContent maxWidthClass={"max-w-[45rem]"}>
         <ModalHeader
-          icon={<GitPullRequestArrowIcon size={18} className={"text-netbird"} />}
+          icon={<GitPullRequestArrowIcon size={18} />}
           title={t("controlCenter.draft.reviewAndDeploy")}
           description={description}
           color={"netbird"}
@@ -213,49 +227,53 @@ export const ReviewDeployModal = ({ open, onOpenChange, onDeployed }: Props) => 
               {t("controlCenter.draft.noPendingChanges")}
             </div>
           ) : (
-            <Accordion
-              key={openKeyRef.current}
-              type={"multiple"}
-              defaultValue={sortedChanges[0] ? [sortedChanges[0].id] : []}
-              className={"flex flex-col gap-3"}
-            >
-              {sortedChanges.map((change) => (
-                <ChangeAccordionItem
-                  key={change.id}
-                  change={change}
-                  changes={changes}
-                  live={renderLive}
-                  onDiscard={() => removeWithCascade(change)}
-                  previewRemove={previewRemove}
-                  onResolveIssue={
-                    // An issue about a group deleted elsewhere has no fix on this row.
-                    getChangeIssue(change, changes)?.resolvable
-                      ? resolveIssue
-                      : undefined
+            <>
+              {assistantChangeIds.size > 0 && (
+                <div
+                  data-testid={"cc-assistant-changes-notice"}
+                  className={
+                    "mb-4 flex items-center gap-2 rounded-lg border border-netbird-500/20 bg-netbird-900/20 px-3 py-2 text-xs text-netbird-200"
                   }
-                  disabled={isDeploying}
-                  status={deployStatus[change.id]}
-                />
-              ))}
-            </Accordion>
+                >
+                  <AssistantIcon size={13} className={"shrink-0"} />
+                  {assistantChangeIds.size === 1
+                    ? t("controlCenter.draft.assistantChangeSingle")
+                    : t("controlCenter.draft.assistantChangePlural", {
+                        count: assistantChangeIds.size,
+                      })}{" "}
+                  {t("controlCenter.draft.assistantChangesCheck")}
+                </div>
+              )}
+              <Accordion
+                key={openKeyRef.current}
+                type={"multiple"}
+                defaultValue={sortedChanges[0] ? [sortedChanges[0].id] : []}
+                className={"flex flex-col gap-3"}
+              >
+                {sortedChanges.map((change) => (
+                  <ChangeAccordionItem
+                    key={change.id}
+                    change={change}
+                    changes={changes}
+                    live={renderLive}
+                    onDiscard={() => removeWithCascade(change)}
+                    previewRemove={previewRemove}
+                    onResolveIssue={
+                      getChangeIssue(change, changes)?.resolvable
+                        ? resolveIssue
+                        : undefined
+                    }
+                    disabled={isDeploying}
+                    status={deployStatus[change.id]}
+                    byAssistant={assistantChangeIds.has(change.id)}
+                  />
+                ))}
+              </Accordion>
+            </>
           )}
         </div>
 
         <ModalFooter className={"items-center"}>
-          <div className={"w-full"}>
-            <Paragraph className={"text-sm mt-auto"}>
-              {t("common.learnMoreAbout")}
-              <InlineLink
-                // TODO: point at the Control Center / Review & Deploy docs
-                // page once it exists.
-                href={"https://docs.netbird.io/"}
-                target={"_blank"}
-              >
-                {t("controlCenter.draft.reviewAndDeploy")}
-                <ExternalLinkIcon size={12} />
-              </InlineLink>
-            </Paragraph>
-          </div>
           <div className={"flex gap-3 w-full justify-end"}>
             <ModalClose asChild={true}>
               <Button variant={"secondary"} disabled={isDeploying}>
@@ -265,8 +283,12 @@ export const ReviewDeployModal = ({ open, onOpenChange, onDeployed }: Props) => 
             {/* A disabled button emits no hover, so the wrapper div FullTooltip
                 adds carries the tooltip. */}
             <FullTooltip
-              content={t("controlCenter.draft.resolveIssuesFirst")}
-              disabled={!hasIssues}
+              content={
+                assistantBusy
+                  ? t("controlCenter.draft.waitForAssistant")
+                  : t("controlCenter.draft.resolveIssuesFirst")
+              }
+              disabled={!hasIssues && !assistantBusy}
               side={"top"}
             >
               <Button
@@ -274,7 +296,8 @@ export const ReviewDeployModal = ({ open, onOpenChange, onDeployed }: Props) => 
                 disabled={
                   (deployableCount === 0 && installedCount === 0) ||
                   isDeploying ||
-                  hasIssues
+                  hasIssues ||
+                  assistantBusy
                 }
                 onClick={handleDeploy}
                 data-testid={"cc-deploy"}

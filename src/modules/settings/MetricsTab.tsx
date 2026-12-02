@@ -1,4 +1,3 @@
-import Breadcrumbs from "@components/Breadcrumbs";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import { notify } from "@components/Notification";
 import * as Tabs from "@radix-ui/react-tabs";
@@ -6,7 +5,6 @@ import { useApiCall } from "@utils/api";
 import { ChartNoAxesCombined } from "lucide-react";
 import React, { useState } from "react";
 import { useSWRConfig } from "swr";
-import SettingsIcon from "@/assets/icons/SettingsIcon";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import { Account } from "@/interfaces/Account";
@@ -50,19 +48,6 @@ export default function MetricsTab({ account }: Readonly<Props>) {
   return (
     <Tabs.Content value={"metrics"}>
       <div className={"p-default py-6 max-w-2xl"}>
-        <Breadcrumbs>
-          <Breadcrumbs.Item
-            href={"/settings"}
-            label={t("settings.title")}
-            icon={<SettingsIcon size={13} />}
-          />
-          <Breadcrumbs.Item
-            href={"/settings?tab=metrics"}
-            label={t("settings.metrics")}
-            icon={<ChartNoAxesCombined size={14} />}
-            active
-          />
-        </Breadcrumbs>
         <div>
           <h1>{t("settings.metrics")}</h1>
         </div>

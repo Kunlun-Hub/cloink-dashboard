@@ -1,8 +1,6 @@
-import Breadcrumbs from "@components/Breadcrumbs";
 import Button from "@components/Button";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import { notify } from "@components/Notification";
@@ -14,10 +12,9 @@ import { useApiCall } from "@utils/api";
 import { validator } from "@utils/helpers";
 import { isValidCIDR } from "@utils/ip";
 import { isNetBirdCloud } from "@utils/netbird";
-import { ExternalLinkIcon, GlobeIcon, NetworkIcon } from "lucide-react";
+import { GlobeIcon } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
-import SettingsIcon from "@/assets/icons/SettingsIcon";
 import { TrafficEventSetting } from "@/cloud/traffic-events/TrafficEventSetting";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
@@ -190,19 +187,6 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
   return (
     <Tabs.Content value={"networks"}>
       <div className={"p-default py-6 max-w-2xl"}>
-        <Breadcrumbs>
-          <Breadcrumbs.Item
-            href={"/settings"}
-            label={t("settings.title")}
-            icon={<SettingsIcon size={13} />}
-          />
-          <Breadcrumbs.Item
-            href={"/settings?tab=networks"}
-            label={t("networkSettings.networks")}
-            icon={<NetworkIcon size={14} />}
-            active
-          />
-        </Breadcrumbs>
         <div className={"flex items-start justify-between -mt-1"}>
           <div>
             <h1>{t("networkSettings.networks")}</h1>
@@ -334,21 +318,7 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
                 {t("networkSettings.enableRoutingPeerDns")}
               </>
             }
-            helpText={
-              <>
-                {t("networkSettings.routingPeerDnsHelp")}{" "}
-                <InlineLink
-                  href={
-                    "https://docs.netbird.io/how-to/accessing-entire-domains-within-networks#enabling-dns-wildcard-routing"
-                  }
-                  target={"_blank"}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {t("common.learnMore")}
-                  <ExternalLinkIcon size={12} />
-                </InlineLink>
-              </>
-            }
+            helpText={<>{t("networkSettings.routingPeerDnsHelp")}</>}
             disabled={!permission.settings.update}
           />
           {account && <TrafficEventSetting account={account} />}

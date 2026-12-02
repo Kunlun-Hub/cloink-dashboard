@@ -2,7 +2,6 @@
 
 import Button from "@components/Button";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import {
@@ -13,11 +12,10 @@ import {
 } from "@components/modal/Modal";
 import ModalHeader from "@components/modal/ModalHeader";
 import { notify } from "@components/Notification";
-import Paragraph from "@components/Paragraph";
 import Separator from "@components/Separator";
 import { Textarea } from "@components/Textarea";
 import { useApiCall } from "@utils/api";
-import { ExternalLinkIcon, PlusCircle } from "lucide-react";
+import { PlusCircle } from "lucide-react";
 import React, { useState } from "react";
 import NetworkRoutesIcon from "@/assets/icons/NetworkRoutesIcon";
 import { Network } from "@/interfaces/Network";
@@ -106,7 +104,7 @@ export const NetworkModalContent = ({
       maxWidthClass={"max-w-xl"}
     >
       <ModalHeader
-        icon={<NetworkRoutesIcon className={"fill-netbird"} />}
+        icon={<NetworkRoutesIcon className={"fill-current"} />}
         title={network ? "Update Network" : "Add Network"}
         description={
           network
@@ -142,14 +140,6 @@ export const NetworkModalContent = ({
       </div>
 
       <ModalFooter className={"items-center"}>
-        <div className={"w-full"}>
-          <Paragraph className={"text-sm mt-auto"}>{t("common.learnMoreAbout")}<InlineLink
-              href={"https://docs.netbird.io/how-to/networks"}
-              target={"_blank"}
-            >{t("nav.networks")}<ExternalLinkIcon size={12} />
-            </InlineLink>
-          </Paragraph>
-        </div>
         <div className={"flex gap-3 w-full justify-end"}>
           <ModalClose asChild={true}>
             <Button variant={"secondary"}>{t("common.cancel")}</Button>

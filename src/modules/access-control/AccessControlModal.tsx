@@ -5,7 +5,6 @@ import { Callout } from "@components/Callout";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import HelpText from "@components/HelpText";
 import { HelpTooltip } from "@components/HelpTooltip";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import {
@@ -16,7 +15,6 @@ import {
   ModalTrigger,
 } from "@components/modal/Modal";
 import ModalHeader from "@components/modal/ModalHeader";
-import Paragraph from "@components/Paragraph";
 import { PeerGroupSelector } from "@components/PeerGroupSelector";
 import { PortSelector } from "@components/PortSelector";
 import {
@@ -33,7 +31,6 @@ import { cn } from "@utils/helpers";
 import {
   AlertCircleIcon,
   ArrowRightLeft,
-  ExternalLinkIcon,
   FolderDown,
   FolderInput,
   PlusCircle,
@@ -293,7 +290,7 @@ export function AccessControlModalContent({
       maxWidthClass={"max-w-3xl"}
     >
       <ModalHeader
-        icon={<AccessControlIcon className={"fill-netbird"} />}
+        icon={<AccessControlIcon className={"fill-current"} />}
         title={
           <span
             data-testid={
@@ -588,14 +585,6 @@ export function AccessControlModalContent({
       </Tabs>
 
       <ModalFooter className={"items-center"}>
-        <div className={"w-full"}>
-          <Paragraph className={"text-sm mt-auto"}>{t("common.learnMoreAbout")}<InlineLink
-              href={"https://docs.netbird.io/how-to/manage-network-access"}
-              target={"_blank"}
-            >{t("accessControl.accessControls")}<ExternalLinkIcon size={12} />
-            </InlineLink>
-          </Paragraph>
-        </div>
         <div className={"flex gap-3 w-full justify-end"}>
           {isCreate ? (
             <>
