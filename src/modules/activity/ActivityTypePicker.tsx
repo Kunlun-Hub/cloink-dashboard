@@ -17,6 +17,31 @@ import { useI18n } from "@/i18n/I18nProvider";
 // the Audit Events table. Mirrors the original ActivityEventCodeSelector
 // structure (category headers + search + checkbox per code), but renders
 // inline so it can live inside the consolidated Filters popover.
+const ACTIVITY_GROUP_KEYS: Record<string, string> = {
+  "Service User": "activity.serviceUser",
+  peer: "activity.peer",
+  user: "activity.user",
+  group: "activity.group",
+  policy: "activity.policy",
+  route: "activity.route",
+  setupkey: "activity.setupkey",
+  nameserver: "activity.nameserver",
+  network: "activity.network",
+  resource: "activity.resource",
+  service: "activity.service",
+  identityprovider: "activity.identityProvider",
+  posture: "activity.postureCheck",
+  integration: "activity.integration",
+  account: "nav.account",
+  dashboard: "activity.groupDashboard",
+  personal: "activity.groupPersonal",
+  "integrated-validator": "activity.groupIntegratedValidator",
+  reseller: "activity.groupReseller",
+  billing: "activity.groupBilling",
+  rule: "activity.groupRule",
+  transferred: "activity.groupTransferred",
+};
+
 type Props = {
   value: string[] | undefined;
   onChange: (next: string[] | undefined) => void;
@@ -106,7 +131,9 @@ export function ActivityTypePicker({
                     "!text-nb-gray-400 text-xs uppercase font-medium tracking-wider pb-1 pl-2"
                   }
                 >
-                  {group}
+                  {Object.hasOwn(ACTIVITY_GROUP_KEYS, group)
+                    ? t(ACTIVITY_GROUP_KEYS[group])
+                    : group}
                 </p>
                 <div className={"grid grid-cols-1 pl-1 gap-0.5"}>
                   {grouped[group].map((event) => {
@@ -152,8 +179,11 @@ export function ActivityTypePicker({
 
 export function formatActivityTypeChip(
   value: string[] | undefined,
+  t?: (key: string, values?: Record<string, unknown>) => string,
 ): string | null {
   if (!value || value.length === 0) return null;
   if (value.length === 1) return value[0];
-  return `${value.length} types`;
+  return t
+    ? t("activity.typesCount", { count: value.length })
+    : `${value.length} types`;
 }

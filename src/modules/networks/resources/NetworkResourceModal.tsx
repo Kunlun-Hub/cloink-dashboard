@@ -173,9 +173,9 @@ export function ResourceModalContent({
       (normalized !== resource?.name?.toLowerCase() &&
         takenNames?.some((n) => n.toLowerCase() === normalized))
     )
-      return "A resource with this name already exists. Please use another name.";
+      return t("networkResources.nameExistsError");
     return "";
-  }, [name, resourceExists, resource?.id, resource?.name, takenNames]);
+  }, [name, resourceExists, resource?.id, resource?.name, takenNames, t]);
 
   const saveDraft = () => {
     onSaved?.({
@@ -189,12 +189,13 @@ export function ResourceModalContent({
   const confirmMissingPolicies = async () => {
     if (allResourcePolicies.length > 0) return true;
     return confirm({
-      title: "No Access Control Policies Configured",
-      description:
-        "Without access control policies, this resource will not be accessible by any peers. You can also create policies later. Are you sure you want to continue?",
+      title: t("networkResources.noPoliciesTitle"),
+      description: t("networkResources.noPoliciesDescription"),
       type: "warning",
-      confirmText: resource ? "Save Changes" : "Add Resource",
-      cancelText: "Cancel",
+      confirmText: resource
+        ? t("common.saveChanges")
+        : t("networks.addResource"),
+      cancelText: t("common.cancel"),
       maxWidthClass: "max-w-lg",
     });
   };
@@ -214,9 +215,9 @@ export function ResourceModalContent({
     });
 
     notify({
-      title: "Resource Created",
-      description: `The resource "${name}" has been created successfully.`,
-      loadingMessage: "Creating resource...",
+      title: t("networkResources.createdTitle"),
+      description: t("networkResources.createdDescription", { name }),
+      loadingMessage: t("networkResources.creating"),
       promise,
     });
 
@@ -237,9 +238,9 @@ export function ResourceModalContent({
       onUpdated?.(r);
     });
     notify({
-      title: "Resource Updated",
-      description: `Resource "${name}" has been updated successfully.`,
-      loadingMessage: "Updating resource...",
+      title: t("networkResources.updatedTitle"),
+      description: t("networkResources.updatedDescription", { name }),
+      loadingMessage: t("networkResources.updating"),
       promise,
     });
   };
@@ -257,14 +258,20 @@ export function ResourceModalContent({
     >
       <ModalHeader
         icon={<WorkflowIcon size={20} />}
-        title={resource ? "Edit Resource" : "Add Resource"}
+        title={
+          resource
+            ? t("networkResources.editModalTitle")
+            : t("networkResources.addModalTitle")
+        }
         description={
           resource
             ? `${resource.name}`
             : network?.name
-            ? `Add new resource to "${network.name}"`
+            ? t("networkResources.addModalDescription", {
+                network: network.name,
+              })
             : // No network yet on the draft canvas, so avoid an empty string.
-              "Add a new resource"
+              t("networkResources.addNewResource")
         }
         color={"yellow"}
       />
@@ -316,7 +323,7 @@ export function ResourceModalContent({
                       t("networks.cidrTooltip")
                     }
                   >{t("reverseProxy.cidrBlock")}</HelpTooltip>{" "}
-                  or{" "}
+                  {t("common.or")}{" "}
                   <HelpTooltip
                     content={
                       t("networks.domainTooltip")

@@ -11,7 +11,7 @@ import { generateColorFromString } from "@utils/helpers";
 import { sortBy, uniqBy } from "lodash";
 import { ChevronsUpDown, Cog, UserCircle2 } from "lucide-react";
 import * as React from "react";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useElementSize } from "@/hooks/useElementSize";
 import { useI18n } from "@/i18n/I18nProvider";
 import { SmallUserAvatar } from "@/modules/users/SmallUserAvatar";
@@ -31,18 +31,6 @@ export type UserSelectOption = {
   external?: boolean;
 };
 
-const searchPredicate = (item: UserSelectOption, query: string) => {
-  const lowerCaseQuery = query.toLowerCase();
-  if (
-    item.email === "NetBird" &&
-    "NetBird Cloink System".toLowerCase().includes(lowerCaseQuery)
-  )
-    return true;
-  if (item.name.toLowerCase().includes(lowerCaseQuery)) return true;
-  if (item.email?.toLowerCase().includes(lowerCaseQuery)) return true;
-  return item.id.toLowerCase().startsWith(lowerCaseQuery);
-};
-
 export function UsersDropdownSelector({
   onChange,
   value,
@@ -51,6 +39,21 @@ export function UsersDropdownSelector({
   options,
 }: Readonly<Props>) {
   const { t } = useI18n();
+
+  const searchPredicate = useCallback(
+    (item: UserSelectOption, query: string) => {
+      const lowerCaseQuery = query.toLowerCase();
+      if (
+        item.email === "NetBird" &&
+        t("users.cloinkSystem").toLowerCase().includes(lowerCaseQuery)
+      )
+        return true;
+      if (item.name.toLowerCase().includes(lowerCaseQuery)) return true;
+      if (item.email?.toLowerCase().includes(lowerCaseQuery)) return true;
+      return item.id.toLowerCase().startsWith(lowerCaseQuery);
+    },
+    [t],
+  );
 
   const [filteredItems, search, setSearch] = useSearch(
     options.concat({

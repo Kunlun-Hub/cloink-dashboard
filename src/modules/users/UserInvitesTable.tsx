@@ -279,7 +279,7 @@ function InviteActionCell({ invite }: { invite: UserInvite }) {
   };
 
   const handleCopyAndClose = () => {
-    copyToClipboard("Invite link was copied to your clipboard!").then(() => {
+    copyToClipboard(t("invite.linkCopied")).then(() => {
       setRegeneratedData(null);
       setModalOpen(false);
     });
@@ -440,6 +440,7 @@ function InviteColumnHeader({
 }
 
 function useInvitesTableColumns() {
+  const { t } = useI18n();
   return useMemo<ColumnDef<UserInvite>[]>(
     () => [
       {
@@ -483,7 +484,9 @@ function useInvitesTableColumns() {
         sortingFn: "datetime",
         cell: ({ row }) => (
           <span className="text-nb-gray-400">
-            {dayjs(row.original.expires_at).format("D MMM, YYYY")}
+            {dayjs(row.original.expires_at).format(
+              t("userInvites.expiresDateFormat"),
+            )}
           </span>
         ),
       },
@@ -505,7 +508,7 @@ function useInvitesTableColumns() {
         cell: ({ row }) => <InviteActionCell invite={row.original} />,
       },
     ],
-    [],
+    [t],
   );
 }
 
@@ -619,7 +622,11 @@ export default function UserInvitesTable({
           />
         ),
         formatChip: (v) =>
-          formatCheckboxChip(v as string[] | undefined, roleOptions, "roles"),
+          formatCheckboxChip(
+            v as string[] | undefined,
+            roleOptions,
+            t("usersTable.rolesPlural"),
+          ),
       },
       {
         id: "group_names_filter",

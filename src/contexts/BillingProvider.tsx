@@ -399,7 +399,7 @@ function BillingContextProvider({ children }: Readonly<Props>) {
   ) => {
     const priceID = plan.prices.find((price) => price.currency === currency)
       ?.price_id;
-    if (!priceID) return Promise.reject("Invalid plan");
+    if (!priceID) return Promise.reject(t("billing.invalidPlan"));
     return checkout({
       baseURL: redirectUrl,
       priceID,
@@ -431,13 +431,18 @@ function BillingContextProvider({ children }: Readonly<Props>) {
         const hash = md5(trialExpiresInfo.text).toString();
         return prevAnnouncements.map((a) => {
           if (a.hash === hash) {
-            return { ...a, isOpen: true };
+            return {
+              ...a,
+              tag: t("billing.trial"),
+              text: t("billing.trialEndingSoonText"),
+              isOpen: true,
+            };
           }
           return a;
         });
       });
     }
-  }, [isTrial, setAnnouncements, isLoading, trialDaysRemaining]);
+  }, [isTrial, setAnnouncements, isLoading, trialDaysRemaining, t]);
 
   useEffect(() => {
     if (isLoading) return;
@@ -447,13 +452,19 @@ function BillingContextProvider({ children }: Readonly<Props>) {
         const usageInfoHash = md5(usageLimitInfo.text).toString();
         return prevAnnouncements.map((a) => {
           if (a.hash === usageInfoHash) {
-            return { ...a, isOpen: true };
+            return {
+              ...a,
+              tag: t("billing.notice"),
+              text: t("billing.usageLimitsReached"),
+              linkText: t("billing.goToPlansAndBilling"),
+              isOpen: true,
+            };
           }
           return a;
         });
       });
     }
-  }, [isFreePlan, usagePercentage, setAnnouncements, isLoading, isTrial]);
+  }, [isFreePlan, usagePercentage, setAnnouncements, isLoading, isTrial, t]);
 
   return (
     <BillingContext.Provider

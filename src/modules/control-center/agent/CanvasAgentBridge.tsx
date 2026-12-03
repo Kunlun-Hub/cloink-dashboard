@@ -4,6 +4,7 @@ import { e2eHooksEnabled } from "@utils/netbird";
 import { Connection, Node, useReactFlow } from "@xyflow/react";
 import { useEffect, useRef, useState } from "react";
 import { useDialog } from "@/contexts/DialogProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Group } from "@/interfaces/Group";
 import { Network, NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
@@ -141,6 +142,7 @@ function useBridgeDeps(onConnect: (connection: Connection) => void) {
   } = useDestinationGroup();
   const { discardAndExit } = useDiscardDraft();
   const { confirm } = useDialog();
+  const { t } = useI18n();
   const { canDeleteGroup } = useCanDeleteGroup();
   const hasPendingArtifacts = usePendingArtifacts();
   const camera = useAutoArrange();
@@ -177,6 +179,7 @@ function useBridgeDeps(onConnect: (connection: Connection) => void) {
     setSelectedPeerPanel,
     discardAndExit,
     confirm,
+    t,
     canDeleteGroup,
     hasPendingArtifacts,
     ...camera,
@@ -2228,11 +2231,10 @@ async function leaveDraft(d: BridgeDeps): Promise<AgentStepResult> {
     d.reactFlow.getNodes().some((n) => holdsSessionArtifacts(n.data));
   if (artifacts && d.changes.length === 0) {
     const agreed = await d.confirm({
-      title: "Leave the draft?",
-      description:
-        "This draft generated setup keys for devices that were not installed yet. Leaving deletes those keys and their temporary groups, so an install command you already copied stops working.",
-      confirmText: "Leave draft",
-      cancelText: "Stay",
+      title: d.t("controlCenter.draft.leaveTitle"),
+      description: d.t("controlCenter.draft.leaveDescription"),
+      confirmText: d.t("controlCenter.draft.leaveConfirm"),
+      cancelText: d.t("controlCenter.draft.leaveStay"),
       type: "warning",
     });
     if (!agreed) {

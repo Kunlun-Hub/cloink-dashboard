@@ -323,6 +323,7 @@ const DraftStatusChip = ({
 );
 
 const DraftPeerRowActions = ({ draftPeer }: { draftPeer: Peer }) => {
+  const { t } = useI18n();
   const { setInstallModal, setUserDeviceModal } = useDraftMode();
   const isUserDevice = draftPeer.os === "draft-user-device";
   const kind = (draftPeer.os?.replace("draft-", "") ??
@@ -333,7 +334,11 @@ const DraftPeerRowActions = ({ draftPeer }: { draftPeer: Peer }) => {
   return (
     <DraftStatusChip
       label={
-        isUserDevice ? "Install or assign" : setupKey ? "Waiting" : "Install"
+        isUserDevice
+          ? t("controlCenter.installOrAssign")
+          : setupKey
+          ? t("controlCenter.waitingForRegistration")
+          : t("common.install")
       }
       icon={
         isUserDevice ? undefined : setupKey ? (
@@ -344,7 +349,10 @@ const DraftPeerRowActions = ({ draftPeer }: { draftPeer: Peer }) => {
       }
       onClick={() =>
         isUserDevice
-          ? setUserDeviceModal({ nodeId, name: draftPeer.name ?? "Device" })
+          ? setUserDeviceModal({
+              nodeId,
+              name: draftPeer.name ?? t("controlCenter.entity.device"),
+            })
           : setInstallModal({
               isUserDevice: false,
               setupKey,
@@ -905,11 +913,10 @@ export const DestinationGroupPanel = ({
     // Live — the PUT hits the account immediately, so confirm first.
     if (!group.id) return;
     const choice = await confirm({
-      title: `Save group “${group.name}”?`,
-      description:
-        "You are in live mode. Saving your changes will apply them to your account immediately.",
-      confirmText: "Save",
-      cancelText: "Cancel",
+      title: t("controlCenter.live.saveGroupTitle", { name: group.name }),
+      description: t("controlCenter.live.saveChangesDescription"),
+      confirmText: t("common.save"),
+      cancelText: t("common.cancel"),
       type: "warning",
       dismissOnOutsideClick: true,
     });
@@ -946,7 +953,7 @@ export const DestinationGroupPanel = ({
     if (membersDirty) {
       notify({
         title: group.name,
-        description: `${group.name} was successfully saved.`,
+        description: t("groups.saved", { name: group.name }),
         promise: request,
       });
     }
@@ -957,7 +964,7 @@ export const DestinationGroupPanel = ({
       if (!membersDirty) {
         notify({
           title: group.name,
-          description: `${group.name} was successfully saved.`,
+          description: t("groups.saved", { name: group.name }),
         });
       }
       // DON'T rebuild the view: the toggles already previewed it, and a rebuild refits.
@@ -1038,10 +1045,11 @@ export const DestinationGroupPanel = ({
     await mutate("/users?service_user=false");
     if (failed.length > 0) {
       notify({
-        title: "Some users were not updated",
-        description: `${failed.join(", ")} could not be moved in or out of “${
-          group?.name ?? "this group"
-        }”. Their membership is unchanged.`,
+        title: t("controlCenter.live.someUsersNotUpdatedTitle"),
+        description: t("controlCenter.live.someUsersNotUpdatedDescription", {
+          users: failed.join(", "),
+          group: group?.name ?? t("controlCenter.thisGroup"),
+        }),
         backgroundColor: "bg-red-500",
       });
     }
@@ -1220,15 +1228,18 @@ export const DestinationGroupPanel = ({
   // Implicit closes (Esc, pane clicks) confirm first; the Cancel button just discards.
   const confirmDiscard = async () => {
     if (!dirty || !canSave) return true;
+    const groupName = group?.name ?? t("controlCenter.thisGroup");
     return !!(await confirm({
-      title: "Unsaved Changes",
-      description: `The members you toggled for “${
-        group?.name ?? "this group"
-      }” haven't been ${
-        isDraft ? "applied" : "saved"
-      } yet. Closing the panel will lose them.`,
-      confirmText: "Discard",
-      cancelText: "Cancel",
+      title: t("controlCenter.unsavedChangesTitle"),
+      description: isDraft
+        ? t("controlCenter.unsavedMembersAppliedDescription", {
+            group: groupName,
+          })
+        : t("controlCenter.unsavedMembersSavedDescription", {
+            group: groupName,
+          }),
+      confirmText: t("controlCenter.discard"),
+      cancelText: t("common.cancel"),
       type: "danger",
       dismissOnOutsideClick: true,
     }));
@@ -1292,10 +1303,10 @@ export const DestinationGroupPanel = ({
             autoFocus
             placeholder={
               tab === "peers"
-                ? "Search peer by name or ip..."
+                ? t("controlCenter.searchPeerByNameOrIp")
                 : tab === "users"
-                ? "Search user by name, email or role..."
-                : "Search resource..."
+                ? t("controlCenter.searchUserByNameEmailOrRole")
+                : t("peerGroupSelector.searchResource")
             }
           />
           {/* top-1 mirrors the row's pt-1 so the icon centers on the input. */}
@@ -1435,7 +1446,12 @@ export const DestinationGroupPanel = ({
                       <DeviceCard
                         resource={
                           resource.id?.startsWith("new-") && !resource.address
-                            ? { ...resource, address: "IP, CIDR or Domain" }
+                            ? {
+                                ...resource,
+                                address: t(
+                                  "controlCenter.addressPlaceholderShort",
+                                ),
+                              }
                             : resource
                         }
                         size="small"
@@ -1506,10 +1522,10 @@ export const DestinationGroupPanel = ({
             <div className={"px-3 pt-3"}>
               <DropdownInfoText className={"mt-5 max-w-sm mx-auto text-sm"}>
                 {query
-                  ? "There are no users matching your search. Please try a different search term."
+                  ? t("controlCenter.noUsersMatching")
                   : canEditUsers
-                  ? "There are no users in this account yet."
-                  : "There are no users in this group yet."}
+                  ? t("controlCenter.noUsersInAccount")
+                  : t("controlCenter.noUsersInGroup")}
               </DropdownInfoText>
             </div>
           )}
@@ -1524,10 +1540,19 @@ export const DestinationGroupPanel = ({
         >
           <span className={"text-xs text-nb-gray-400"}>
             {tab === "peers"
-              ? `${selectedPeerIds.size} of ${totalPeers} Assigned`
+              ? t("controlCenter.assignedOfTotal", {
+                  selected: selectedPeerIds.size,
+                  total: totalPeers,
+                })
               : tab === "users"
-              ? `${selectedUserIds.size} of ${totalUsers} Assigned`
-              : `${selectedResourceIds.size} of ${totalResources} Assigned`}
+              ? t("controlCenter.assignedOfTotal", {
+                  selected: selectedUserIds.size,
+                  total: totalUsers,
+                })
+              : t("controlCenter.assignedOfTotal", {
+                  selected: selectedResourceIds.size,
+                  total: totalResources,
+                })}
           </span>
           <div className={"flex items-center gap-3"}>
             <Button

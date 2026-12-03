@@ -133,9 +133,9 @@ export default function AgentAccessLogExpandedRow({
         <Section heading={t("agentNetwork.errorSource")}>
           <div className={"flex items-center gap-2 text-xs text-nb-gray-300"}>
             <Badge variant={"red"} size={"xs"} className={"shrink-0"}>
-              {ERROR_SOURCE_INFO[errorSource].label}
+              {t(ERROR_SOURCE_INFO[errorSource].labelKey)}
             </Badge>
-            {ERROR_SOURCE_INFO[errorSource].description}
+            {t(ERROR_SOURCE_INFO[errorSource].descriptionKey)}
           </div>
         </Section>
       )}
@@ -205,6 +205,7 @@ export function BlockedByLink({
   // Render the name without a link, for callers who can't open the target page.
   plain?: boolean;
 }) {
+  const { t } = useI18n();
   const Icon = target.kind === "policy" ? ShieldXIcon : GaugeIcon;
   const className =
     "group/policy inline-flex items-center gap-1.5 text-[0.82rem] text-nb-gray-300 whitespace-nowrap";
@@ -226,8 +227,8 @@ export function BlockedByLink({
     <FullTooltip
       content={
         target.kind === "policy"
-          ? "This policy blocked the request"
-          : "This global limit blocked the request"
+          ? t("agentAccessLog.policyBlocked")
+          : t("agentAccessLog.globalLimitBlocked")
       }
     >
       {plain ? (

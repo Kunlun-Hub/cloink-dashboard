@@ -185,7 +185,7 @@ export const RoutingPeersBar = ({
               count={count}
               dotSize={7}
               className={"gap-1.5"}
-              zeroLabel={"No Routing Peer"}
+              zeroLabel={t("controlCenter.noRoutingPeer")}
             />
             {hasRouters && (
               <ChevronDown size={14} className={"shrink-0 text-nb-gray-400"} />

@@ -384,7 +384,7 @@ function ActionsCell({
           <Button
             variant={"secondary"}
             className={"!px-3"}
-            aria-label={"Policy actions"}
+            aria-label={t("actions.policyActions")}
             data-testid={"agent-policy-actions"}
           >
             <MoreVertical size={16} className={"shrink-0"} />
@@ -402,7 +402,7 @@ function ActionsCell({
           >
             <div className={"flex gap-3 items-center"}>
               <Copy size={14} className={"shrink-0"} />
-              Duplicate
+              {t("agentPolicies.duplicate")}
             </div>
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => togglePolicy(policy.id)}>
@@ -484,7 +484,7 @@ export default function AgentPoliciesTable({ headingTarget }: Readonly<Props>) {
           formatCheckboxChip(
             v as string[] | undefined,
             providerOptions,
-            "providers",
+            t("agentPolicies.filter.providersPlural"),
           ),
       },
     ],

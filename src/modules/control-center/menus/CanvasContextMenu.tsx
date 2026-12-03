@@ -20,6 +20,7 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
 import { useControlCenterPolicy } from "@/modules/control-center/contexts/ControlCenterPolicyModals";
 import { useDraftMode } from "@/modules/control-center/draft/DraftModeContext";
@@ -77,6 +78,7 @@ export const CanvasContextMenu = ({ onOpenChange }: CanvasContextMenuProps) => {
   const { openProviderWizard } = useControlCenterPolicy();
   const { permission } = usePermissions();
   const { enabled: agentNetworkEnabled } = useAgentNetworkMode();
+  const { t } = useI18n();
 
   // When drilled into a network the network/resource row swaps: no "New
   // Network", "New Resource" assigns into it, and "Add Routing Peer" appears.
@@ -87,6 +89,7 @@ export const CanvasContextMenu = ({ onOpenChange }: CanvasContextMenuProps) => {
   // Gated on the same create permissions the deploy pre-flight checks
   // (CHANGE_PERMISSION); a queued change it refuses would dead-end the draft.
   const draftItemGroups: {
+    id: string;
     label: string;
     icon: React.ReactNode;
     shortcut: React.ReactNode;
@@ -95,13 +98,15 @@ export const CanvasContextMenu = ({ onOpenChange }: CanvasContextMenuProps) => {
     const groups = [
       [
         {
-          label: "New Server",
+          id: "New Server",
+          label: t("controlCenter.canvasMenu.newServer"),
           icon: <ServerIcon size={14} />,
           permitted: true,
           action: (pos: XYPosition) => addPeerPlaceholder("server", pos),
         },
         {
-          label: "New Agent",
+          id: "New Agent",
+          label: t("controlCenter.canvasMenu.newAgent"),
           icon: <BotIcon size={14} />,
           permitted: true,
           action: (pos: XYPosition) => addPeerPlaceholder("agent", pos),
@@ -109,13 +114,15 @@ export const CanvasContextMenu = ({ onOpenChange }: CanvasContextMenuProps) => {
       ],
       [
         {
-          label: "New Policy",
+          id: "New Policy",
+          label: t("controlCenter.canvasMenu.newPolicy"),
           icon: <ShieldIcon size={14} />,
           permitted: permission.policies.create,
           action: (pos: XYPosition) => addBlankPolicy(pos),
         },
         {
-          label: "New Group",
+          id: "New Group",
+          label: t("controlCenter.canvasMenu.newGroup"),
           icon: <FolderGit2 size={14} />,
           permitted: permission.groups.create,
           action: (pos: XYPosition) =>
@@ -125,7 +132,8 @@ export const CanvasContextMenu = ({ onOpenChange }: CanvasContextMenuProps) => {
       drilled
         ? [
             {
-              label: "New Resource",
+              id: "New Resource",
+              label: t("controlCenter.canvasMenu.newResource"),
               icon: <WorkflowIcon size={14} />,
               permitted: permission.networks.create,
               // Created into the drilled network. Pass the right-click point so
@@ -138,7 +146,8 @@ export const CanvasContextMenu = ({ onOpenChange }: CanvasContextMenuProps) => {
                 }),
             },
             {
-              label: "Add Routing Peer",
+              id: "Add Routing Peer",
+              label: t("networks.addRoutingPeer"),
               icon: <WaypointsIcon size={14} />,
               permitted: permission.networks.create,
               action: () =>
@@ -149,13 +158,15 @@ export const CanvasContextMenu = ({ onOpenChange }: CanvasContextMenuProps) => {
           ]
         : [
             {
-              label: "New Network",
+              id: "New Network",
+              label: t("controlCenter.canvasMenu.newNetwork"),
               icon: <NetworkIcon size={14} />,
               permitted: permission.networks.create,
               action: (pos: XYPosition) => addBlankNode("network", pos),
             },
             {
-              label: "New Resource",
+              id: "New Resource",
+              label: t("controlCenter.canvasMenu.newResource"),
               icon: <WorkflowIcon size={14} />,
               permitted: permission.networks.create,
               // Open the editor first — a resource must have an IP/CIDR/domain;
@@ -166,7 +177,8 @@ export const CanvasContextMenu = ({ onOpenChange }: CanvasContextMenuProps) => {
           ],
       [
         {
-          label: "New Agent Policy",
+          id: "New Agent Policy",
+          label: t("controlCenter.canvasMenu.newAgentPolicy"),
           icon: <ShieldIcon size={14} />,
           permitted:
             agentNetworkEnabled &&
@@ -174,7 +186,8 @@ export const CanvasContextMenu = ({ onOpenChange }: CanvasContextMenuProps) => {
           action: (pos: XYPosition) => addBlankAgentPolicy(pos),
         },
         {
-          label: "New Agent Provider",
+          id: "New Agent Provider",
+          label: t("controlCenter.canvasMenu.newAgentProvider"),
           icon: <SparklesIcon size={14} />,
           permitted:
             agentNetworkEnabled &&
@@ -207,6 +220,7 @@ export const CanvasContextMenu = ({ onOpenChange }: CanvasContextMenuProps) => {
     setRoutingPeerModal,
     permission,
     agentNetworkEnabled,
+    t,
   ]);
 
   // Alt/⌥+1…6 create at the viewport center (draft-only, input-aware).
@@ -313,8 +327,8 @@ export const CanvasContextMenu = ({ onOpenChange }: CanvasContextMenuProps) => {
           {gi > 0 && <div className={"-mx-1 my-1 h-px bg-nb-gray-910"} />}
           {group.map((item) => (
             <button
-              key={item.label}
-              data-testid={`cc-canvas-menu-${menuItemSlug(item.label)}`}
+              key={item.id}
+              data-testid={`cc-canvas-menu-${menuItemSlug(item.id)}`}
               onClick={() => {
                 item.action(
                   reactFlow.screenToFlowPosition({

@@ -11,6 +11,7 @@ import { AddSignInDomainModal } from "@/cloud/sign-in-domains/AddSignInDomainMod
 import SignInDomainsTable from "@/cloud/sign-in-domains/table/SignInDomainsTable";
 import { useSignInDomains } from "@/cloud/sign-in-domains/useSignInDomains";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const POLL_INTERVAL_MS = 15_000;
 
@@ -21,6 +22,7 @@ export const useCanViewSignInDomains = () => {
 };
 
 export const SignInDomainsSettings = () => {
+  const { t } = useI18n();
   const { permission } = usePermissions();
   const { domains, isLoading, isUnavailable } =
     useSignInDomains(POLL_INTERVAL_MS);
@@ -38,9 +40,9 @@ export const SignInDomainsSettings = () => {
     >
       <div className={"flex items-end justify-between gap-4 mb-4"}>
         <div className={"min-w-0"}>
-          <Label>Sign-in Domains</Label>
+          <Label>{t("signInDomains.title")}</Label>
           <HelpText className={"!mb-0"}>
-            Users from these domains can join your account.
+            {t("signInDomains.description")}
           </HelpText>
         </div>
         <Button
@@ -52,7 +54,7 @@ export const SignInDomainsSettings = () => {
           data-testid={"add-domain"}
         >
           <PlusCircle size={16} />
-          Add
+          {t("common.add")}
         </Button>
       </div>
 

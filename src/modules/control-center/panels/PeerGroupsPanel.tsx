@@ -169,11 +169,10 @@ export const PeerGroupsPanel = ({ peerId, onClose }: PeerGroupsPanelProps) => {
     }
 
     const choice = await confirm({
-      title: `Save groups of “${peer.name}”?`,
-      description:
-        "You are in live mode. Saving your changes will apply them to your account immediately.",
-      confirmText: "Save",
-      cancelText: "Cancel",
+      title: t("controlCenter.live.savePeerGroupsTitle", { name: peer.name }),
+      description: t("controlCenter.live.saveChangesDescription"),
+      confirmText: t("common.save"),
+      cancelText: t("common.cancel"),
       type: "warning",
       dismissOnOutsideClick: true,
     });
@@ -207,10 +206,10 @@ export const PeerGroupsPanel = ({ peerId, onClose }: PeerGroupsPanelProps) => {
     })();
     // useApiCall rejects but never toasts, so the promise drives the toast.
     notify({
-      title: peer.name ?? "Peer",
-      description: `Groups of ${
-        peer.name ?? "the peer"
-      } were successfully saved.`,
+      title: peer.name ?? t("controlCenter.entity.peer"),
+      description: t("controlCenter.live.peerGroupsSavedDescription", {
+        name: peer.name ?? t("controlCenter.thePeer"),
+      }),
       promise: request,
     });
     try {
@@ -272,15 +271,18 @@ export const PeerGroupsPanel = ({ peerId, onClose }: PeerGroupsPanelProps) => {
 
   const confirmDiscard = async () => {
     if (!dirty) return true;
+    const peerName = peer?.name ?? t("controlCenter.thisPeer");
     return !!(await confirm({
-      title: "You have unsaved group changes",
-      description: `The group assignments you toggled for “${
-        peer?.name ?? "this peer"
-      }” haven't been ${
-        isDraft ? "applied" : "saved"
-      } yet. Closing the panel will lose them.`,
-      confirmText: "Discard",
-      cancelText: "Keep editing",
+      title: t("controlCenter.unsavedGroupChangesTitle"),
+      description: isDraft
+        ? t("controlCenter.unsavedPeerGroupsAppliedDescription", {
+            peer: peerName,
+          })
+        : t("controlCenter.unsavedPeerGroupsSavedDescription", {
+            peer: peerName,
+          }),
+      confirmText: t("controlCenter.discard"),
+      cancelText: t("controlCenter.keepEditing"),
       type: "warning",
       dismissOnOutsideClick: true,
     }));
@@ -432,7 +434,10 @@ export const PeerGroupsPanel = ({ peerId, onClose }: PeerGroupsPanelProps) => {
           }
         >
           <span className={"text-xs text-nb-gray-400"}>
-            {`${selectedRefs.size} of ${allGroups.length} Assigned`}
+            {t("controlCenter.assignedOfTotal", {
+              selected: selectedRefs.size,
+              total: allGroups.length,
+            })}
           </span>
           <div className={"flex items-center gap-3"}>
             <Button

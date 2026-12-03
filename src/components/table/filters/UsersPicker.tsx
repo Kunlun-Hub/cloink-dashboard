@@ -8,7 +8,7 @@ import { useSearch } from "@hooks/useSearch";
 import { sortBy, uniqBy } from "lodash";
 import { UserCircle2 } from "lucide-react";
 import * as React from "react";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { SmallUserAvatar } from "@/modules/users/SmallUserAvatar";
 
@@ -31,20 +31,23 @@ type Props = {
 
 const ALL_USERS_ID = "all-users";
 
-const searchPredicate = (item: UserOption, query: string) => {
-  const q = query.toLowerCase();
-  if (
-    item.email === "NetBird" &&
-    "NetBird Cloink System".toLowerCase().includes(q)
-  )
-    return true;
-  if (item.name?.toLowerCase().includes(q)) return true;
-  if (item.email?.toLowerCase().includes(q)) return true;
-  return item.id.toLowerCase().startsWith(q);
-};
-
 export function UsersPicker({ value, onChange, close, options }: Props) {
   const { t } = useI18n();
+
+  const searchPredicate = useCallback(
+    (item: UserOption, query: string) => {
+      const q = query.toLowerCase();
+      if (
+        item.email === "NetBird" &&
+        t("users.cloinkSystem").toLowerCase().includes(q)
+      )
+        return true;
+      if (item.name?.toLowerCase().includes(q)) return true;
+      if (item.email?.toLowerCase().includes(q)) return true;
+      return item.id.toLowerCase().startsWith(q);
+    },
+    [t],
+  );
 
   const [filteredItems, search, setSearch] = useSearch(
     options.concat({

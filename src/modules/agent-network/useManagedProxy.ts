@@ -1,5 +1,6 @@
 import useFetchApi, { useApiCallWithStatus } from "@utils/api";
 import { useEffect } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import type { AgentNetworkManagedProxy } from "@/modules/agent-network/AIProvidersProvider";
 import {
   managedProxyPollInterval,
@@ -9,11 +10,12 @@ import {
 
 const MANAGED_PROXY_PATH = "/integrations/agent-network/managed-proxy";
 
-// useManagedProxy reads the account's NetBird-managed gateway and starts one.
+// useManagedProxy reads the account's Cloink-managed gateway and starts one.
 // A 404 on the read is the expected "no deployment" answer, so read errors are
 // neither toasted nor retried. Once a deployment is known it is polled by its
 // state until it is ready.
 export function useManagedProxy(enabled: boolean) {
+  const { t } = useI18n();
   const { data, error, isLoading, mutate } =
     useFetchApi<AgentNetworkManagedProxy>(
       MANAGED_PROXY_PATH,
@@ -48,7 +50,10 @@ export function useManagedProxy(enabled: boolean) {
       outcome = provisionOutcome(await request.post());
     } catch (err) {
       const message = (err as { message?: string } | undefined)?.message;
-      return { kind: "error", message: message || "Request failed" };
+      return {
+        kind: "error",
+        message: message || t("agentNetwork.managedProxyRequestFailed"),
+      };
     }
     if (outcome.kind === "deployment") {
       await mutate(outcome.proxy, { revalidate: false });

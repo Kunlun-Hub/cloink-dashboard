@@ -103,7 +103,7 @@ export default function UsageAndLogsPage() {
       </div>
 
       <RestrictedAccess
-        page={"Usage & Logs"}
+        page={t("nav.usageLogs")}
         hasAccess={canUseUsage || canUseLogs}
       >
         <GroupsProvider>

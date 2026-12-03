@@ -90,7 +90,7 @@ export const referralSourceOptions = [
     value: "Other",
   },
   {
-    label: "NetBird YouTube Channel",
+    label: "Cloink YouTube Channel",
     labelKey: "onboarding.netbirdYouTubeChannel",
     value: "NetBird YouTube Channel",
   },
@@ -100,7 +100,7 @@ export const referralSourceOptions = [
     value: "Other YouTube Channel",
   },
   {
-    label: "NetBird SubReddit",
+    label: "Cloink SubReddit",
     labelKey: "onboarding.netbirdSubReddit",
     value: "NetBird SubReddit",
   },
@@ -231,7 +231,7 @@ export const OnboardingSurvey = ({ domainCategory, onSubmit }: Props) => {
   ]);
 
   const randomizedOptions = useMemo(() => {
-    return referralSourceOptions.sort(() => Math.random() - 0.5);
+    return [...referralSourceOptions].sort(() => Math.random() - 0.5);
   }, []);
 
   const submitForm = () => {

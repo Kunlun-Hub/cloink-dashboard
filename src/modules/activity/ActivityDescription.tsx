@@ -113,9 +113,9 @@ export default function ActivityDescription({ event }: Props) {
   if (event.activity_code == "route.delete") {
     let hasDomains = m?.domains && m?.domains.length > 0;
     return (
-      <div className={"inline"}>{t("activity.route")}<Value>{m.name}</Value> {t("activity.withThe")} {hasDomains ? "domain(s)" : ""}{" "}
+      <div className={"inline"}>{t("activity.route")}<Value>{m.name}</Value> {t("activity.withThe")} {hasDomains ? t("activity.domainS") : ""}{" "}
         <Value>{hasDomains ? m?.domains : m.network_range}</Value>{" "}
-        {hasDomains ? "" : "range"} {t("activity.wasDeleted")}
+        {hasDomains ? "" : t("activity.range")} {t("activity.wasDeleted")}
       </div>
     );
   }
@@ -123,9 +123,9 @@ export default function ActivityDescription({ event }: Props) {
   if (event.activity_code == "route.update") {
     let hasDomains = m?.domains && m?.domains.length > 0;
     return (
-      <div className={"inline"}>{t("activity.route")}<Value>{m.name}</Value> {t("activity.withThe")} {hasDomains ? "domain(s)" : ""}{" "}
+      <div className={"inline"}>{t("activity.route")}<Value>{m.name}</Value> {t("activity.withThe")} {hasDomains ? t("activity.domainS") : ""}{" "}
         <Value>{hasDomains ? m?.domains : m.network_range}</Value>{" "}
-        {hasDomains ? "" : "range"} {t("activity.wasUpdated")}
+        {hasDomains ? "" : t("activity.range")} {t("activity.wasUpdated")}
       </div>
     );
   }
@@ -133,9 +133,9 @@ export default function ActivityDescription({ event }: Props) {
   if (event.activity_code == "route.add") {
     let hasDomains = m?.domains && m?.domains.length > 0;
     return (
-      <div className={"inline"}>{t("activity.route")}<Value>{m.name}</Value> {t("activity.withThe")} {hasDomains ? "domain(s)" : ""}{" "}
+      <div className={"inline"}>{t("activity.route")}<Value>{m.name}</Value> {t("activity.withThe")} {hasDomains ? t("activity.domainS") : ""}{" "}
         <Value>{hasDomains ? m?.domains : m.network_range}</Value>{" "}
-        {hasDomains ? "" : "range"} {t("activity.wasCreated")}
+        {hasDomains ? "" : t("activity.range")} {t("activity.wasCreated")}
       </div>
     );
   }
@@ -461,7 +461,8 @@ export default function ActivityDescription({ event }: Props) {
    */
 
   if (event.activity_code == "integration.create") {
-    if (!event.meta.platform) return "Integration created";
+    if (!event.meta.platform)
+      return t("activity.integrationCreatedFallback");
     return (
       <div className={"inline"}>
         <Value className={"capitalize"}>{event.meta.platform}</Value>{" "}
@@ -471,7 +472,8 @@ export default function ActivityDescription({ event }: Props) {
   }
 
   if (event.activity_code == "integration.delete") {
-    if (!event.meta.platform) return "Integration deleted";
+    if (!event.meta.platform)
+      return t("activity.integrationDeletedFallback");
     return (
       <div className={"inline"}>
         <Value className={"capitalize"}>{event.meta.platform}</Value>{" "}
@@ -481,7 +483,8 @@ export default function ActivityDescription({ event }: Props) {
   }
 
   if (event.activity_code == "integration.update") {
-    if (!event.meta.platform) return "Integration updated";
+    if (!event.meta.platform)
+      return t("activity.integrationUpdatedFallback");
     return (
       <div className={"inline"}>
         <Value className={"capitalize"}>{event.meta.platform}</Value>{" "}
@@ -491,35 +494,38 @@ export default function ActivityDescription({ event }: Props) {
   }
 
   if (event.activity_code == "integration.enable") {
-    if (!event.meta.platform) return "Integration enabled";
+    if (!event.meta.platform)
+      return t("activity.integrationEnabledFallback");
     return (
       <div className={"inline"}>
         <Value className={"capitalize"}>{event.meta.platform}</Value>{" "}
-        integration enabled
+        {t("activity.integrationEnabled")}
       </div>
     );
   }
 
   if (event.activity_code == "integration.disable") {
-    if (!event.meta.platform) return "Integration disabled";
+    if (!event.meta.platform)
+      return t("activity.integrationDisabledFallback");
     return (
       <div className={"inline"}>
         <Value className={"capitalize"}>{event.meta.platform}</Value>{" "}
-        integration disabled
+        {t("activity.integrationDisabled")}
       </div>
     );
   }
 
   if (event.activity_code == "integration.disable-by-system") {
-    if (!event.meta.platform) return "Integration disabled by system";
+    if (!event.meta.platform)
+      return t("activity.integrationDisabledBySystemFallback");
     return (
       <div className={"inline"}>
         <Value className={"capitalize"}>{event.meta.platform}</Value>{" "}
-        integration disabled by system
+        {t("activity.integrationDisabledBySystem")}
         {event.meta.reason && (
           <>
             {" "}
-            due to <Value>{event.meta.reason}</Value>
+            {t("activity.dueTo")} <Value>{event.meta.reason}</Value>
           </>
         )}
       </div>
@@ -588,25 +594,25 @@ export default function ActivityDescription({ event }: Props) {
   if (event.activity_code == "integrated-validator.api.enabled")
     return (
       <div className={"inline"}>
-        <Value>{m?.platform}</Value> integration enabled
+        <Value>{m?.platform}</Value> {t("activity.integrationEnabled")}
       </div>
     );
 
   if (event.activity_code == "integrated-validator.api.disabled")
     return (
       <div className={"inline"}>
-        <Value>{m?.platform}</Value> integration disabled
+        <Value>{m?.platform}</Value> {t("activity.integrationDisabled")}
       </div>
     );
 
   if (event.activity_code == "integrated-validator.api.disabled-by-system")
     return (
       <div className={"inline"}>
-        <Value>{m?.platform}</Value> integration disabled by system
+        <Value>{m?.platform}</Value> {t("activity.integrationDisabledBySystem")}
         {m?.reason && (
           <>
             {" "}
-            due to <Value>{m.reason}</Value>
+            {t("activity.dueTo")} <Value>{m.reason}</Value>
           </>
         )}
       </div>
@@ -703,7 +709,7 @@ export default function ActivityDescription({ event }: Props) {
     return (
       <div className={"inline"}>{t("reverseProxy.targetPeerLabel")}<Value>{m.peer_name}</Value> {t("activity.exposedService")}{" "}
         <Value>{m.domain}</Value> {t("activity.withAuth")}{" "}
-        <Value>{m.auth ? "Enabled" : "Disabled"}</Value>
+        <Value>{m.auth ? t("activity.enabled") : t("activity.disabled")}</Value>
       </div>
     );
 
@@ -839,7 +845,7 @@ export default function ActivityDescription({ event }: Props) {
     return (
       <div className={"inline"}>{t("reverseProxy.modalDefaultLabel")}<Value>{m.domain}</Value> {t("activity.inCluster")}{" "}
         <Value>{m.proxy_cluster}</Value> {t("activity.wasCreatedWithAuth")}{" "}
-        <Value>{m.auth ? "Enabled" : "Disabled"}</Value>
+        <Value>{m.auth ? t("activity.enabled") : t("activity.disabled")}</Value>
       </div>
     );
 
@@ -847,7 +853,7 @@ export default function ActivityDescription({ event }: Props) {
     return (
       <div className={"inline"}>{t("reverseProxy.modalDefaultLabel")}<Value>{m.domain}</Value> {t("activity.inCluster")}{" "}
         <Value>{m.proxy_cluster}</Value> {t("activity.wasUpdatedWithAuth")}{" "}
-        <Value>{m.auth ? "Enabled" : "Disabled"}</Value>
+        <Value>{m.auth ? t("activity.enabled") : t("activity.disabled")}</Value>
       </div>
     );
 

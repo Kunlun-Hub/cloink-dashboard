@@ -1,6 +1,7 @@
 import { Edge, Node, useReactFlow, XYPosition } from "@xyflow/react";
 import { useCallback } from "react";
 import { useDialog } from "@/contexts/DialogProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Group, GroupIssued } from "@/interfaces/Group";
 import { NetworkResource } from "@/interfaces/Network";
 import { Policy } from "@/interfaces/Policy";
@@ -54,10 +55,10 @@ export const canRenameGroup = (group?: Group) =>
   !isAllGroup(group) &&
   (isNewGroup(group) || !group.issued || group.issued === GroupIssued.API);
 
-export const getNextNewGroupName = (taken: Set<string>) => {
-  let name = "Group";
+export const getNextNewGroupName = (taken: Set<string>, base = "Group") => {
+  let name = base;
   let i = 2;
-  while (taken.has(name)) name = `Group (${i++})`;
+  while (taken.has(name)) name = `${base} (${i++})`;
   return name;
 };
 
@@ -146,6 +147,7 @@ export function useDraftGroupActions() {
   const { updateDraftPolicy, updateDraftAgentPolicy } =
     useControlCenterPolicy();
   const { confirm } = useDialog();
+  const { t } = useI18n();
   const { registerArtifacts, revokeSetupKey } = usePlaceholderArtifacts();
   const {
     changes,
@@ -177,7 +179,9 @@ export function useDraftGroupActions() {
 
       const wanted = preferredName?.trim();
       const name =
-        wanted && !taken.has(wanted) ? wanted : getNextNewGroupName(taken);
+        wanted && !taken.has(wanted)
+          ? wanted
+          : getNextNewGroupName(taken, t("controlCenter.template.group"));
       const nodeId = `group-new-${draftUid()}`;
       setNodes((prev) =>
         prev.concat({
@@ -195,7 +199,7 @@ export function useDraftGroupActions() {
       trackCreateGroup({ clientId: nodeId, name });
       return nodeId;
     },
-    [groups, changes, reactFlow, setNodes, trackCreateGroup],
+    [groups, changes, reactFlow, setNodes, trackCreateGroup, t],
   );
 
   // Policy nodes and edges hold their own group copies, so the rename must follow there.
@@ -914,7 +918,9 @@ export function useDraftGroupActions() {
         existing,
       );
       const nameList = (list: Policy[]) =>
-        list.map((p) => `“${p.name ?? "Policy"}”`).join(", ");
+        list
+          .map((p) => `“${p.name ?? t("controlCenter.template.policy")}”`)
+          .join(", ");
       // A draft policy is not deleted — it has nothing to delete yet. It stays in
       // the changeset carrying a blocking issue until the user completes it.
       const emptiedLive = emptied.filter((p) => !p.id?.startsWith("new-"));
@@ -930,12 +936,13 @@ export function useDraftGroupActions() {
       );
       const blockerNames = blockedBy.map((c) =>
         c.type === "create-resource" || c.type === "update-resource"
-          ? `resource “${c.name}”`
-          : `a routing peer in “${
-              c.type === "create-router" || c.type === "update-router"
-                ? c.networkName
-                : ""
-            }”`,
+          ? t("controlCenter.draft.blockerResource", { name: c.name })
+          : t("controlCenter.draft.blockerRouter", {
+              network:
+                c.type === "create-router" || c.type === "update-router"
+                  ? c.networkName
+                  : "",
+            }),
       );
 
       const emptiedAgent = agentGroupDeletionUpdates(
@@ -952,59 +959,89 @@ export function useDraftGroupActions() {
         )
         .map(({ policy }) => `“${policy.name}”`);
 
+      const descriptionParts = [
+        deletable.length === 1
+          ? t("controlCenter.draft.markedForDeletionDescription")
+          : t("controlCenter.draft.markedForDeletionDescriptionPlural"),
+      ];
+      if (emptiedLive.length > 0) {
+        descriptionParts.push(
+          emptiedLive.length === 1
+            ? t("controlCenter.draft.deleteGroupEmptiedLiveSingle", {
+                names: nameList(emptiedLive),
+              })
+            : t("controlCenter.draft.deleteGroupEmptiedLivePlural", {
+                count: emptiedLive.length,
+                names: nameList(emptiedLive),
+              }),
+        );
+      }
+      if (emptiedDraft.length > 0) {
+        descriptionParts.push(
+          emptiedDraft.length === 1
+            ? t("controlCenter.draft.deleteGroupEmptiedDraftSingle", {
+                names: nameList(emptiedDraft),
+              })
+            : t("controlCenter.draft.deleteGroupEmptiedDraftPlural", {
+                count: emptiedDraft.length,
+                names: nameList(emptiedDraft),
+              }),
+        );
+      }
+      if (emptiedAgent.length > 0) {
+        const agentNames = emptiedAgent.join(", ");
+        descriptionParts.push(
+          emptiedAgent.length === 1
+            ? deletable.length === 1
+              ? t("controlCenter.draft.deleteGroupEmptiedAgentSingleForSingle", {
+                  names: agentNames,
+                })
+              : t("controlCenter.draft.deleteGroupEmptiedAgentSingleForPlural", {
+                  names: agentNames,
+                })
+            : deletable.length === 1
+            ? t("controlCenter.draft.deleteGroupEmptiedAgentPluralForSingle", {
+                count: emptiedAgent.length,
+                names: agentNames,
+              })
+            : t("controlCenter.draft.deleteGroupEmptiedAgentPluralForPlural", {
+                count: emptiedAgent.length,
+                names: agentNames,
+              }),
+        );
+      }
+      if (blockerNames.length > 0) {
+        const blockers = blockerNames.join(", ");
+        descriptionParts.push(
+          blockerNames.length === 1
+            ? deletable.length === 1
+              ? t("controlCenter.draft.deleteGroupBlockerSingleForSingle", {
+                  blockers,
+                })
+              : t("controlCenter.draft.deleteGroupBlockerSingleForPlural", {
+                  blockers,
+                })
+            : deletable.length === 1
+            ? t("controlCenter.draft.deleteGroupBlockerPluralForSingle", {
+                blockers,
+              })
+            : t("controlCenter.draft.deleteGroupBlockerPluralForPlural", {
+                blockers,
+              }),
+        );
+      }
+
       const choice = await confirm({
-        title: `Delete ${
-          deletable.length === 1 ? "group" : `${deletable.length} groups`
-        } ${names}?`,
-        description: `${
-          deletable.length === 1 ? "It" : "They"
-        } will be marked for deletion and deleted when you review and deploy.${
-          emptiedLive.length > 0
-            ? ` This also deletes ${
-                emptiedLive.length === 1
-                  ? "the policy"
-                  : `${emptiedLive.length} policies`
-              } ${nameList(
-                emptiedLive,
-              )}, which would be left authorizing nothing.`
-            : ""
-        }${
-          emptiedDraft.length > 0
-            ? ` ${
-                emptiedDraft.length === 1
-                  ? "The new policy"
-                  : `${emptiedDraft.length} new policies`
-              } ${nameList(
-                emptiedDraft,
-              )} would be left without a source or destination, and won't deploy until you complete ${
-                emptiedDraft.length === 1 ? "it" : "them"
-              }.`
-            : ""
-        }${
-          emptiedAgent.length > 0
-            ? ` ${
-                emptiedAgent.length === 1
-                  ? "The agent policy"
-                  : `${emptiedAgent.length} agent policies`
-              } ${emptiedAgent.join(", ")} authorize nothing without ${
-                deletable.length === 1 ? "it" : "them"
-              } and are deleted too.`
-            : ""
-        }${
-          blockerNames.length > 0
-            ? ` ${
-                blockerNames.length === 1 ? "Your change to" : "Your changes to"
-              } ${blockerNames.join(", ")} still ${
-                blockerNames.length === 1 ? "references" : "reference"
-              } ${
-                deletable.length === 1 ? "it" : "them"
-              }, and the deletion can't deploy until you take the group off ${
-                blockerNames.length === 1 ? "it" : "them"
-              }.`
-            : ""
-        }`,
-        confirmText: "Delete",
-        cancelText: "Cancel",
+        title:
+          deletable.length === 1
+            ? t("controlCenter.draft.deleteGroupTitleSingle", { names })
+            : t("controlCenter.draft.deleteGroupTitlePlural", {
+                count: deletable.length,
+                names,
+              }),
+        description: descriptionParts.join(" "),
+        confirmText: t("common.delete"),
+        cancelText: t("common.cancel"),
         type: "danger",
         dismissOnOutsideClick: true,
       });
@@ -1013,7 +1050,7 @@ export function useDraftGroupActions() {
       deleteGroups(deletable);
       return true;
     },
-    [confirm, deleteGroups, policySnapshots, agentPolicySnapshots, changes],
+    [confirm, deleteGroups, policySnapshots, agentPolicySnapshots, changes, t],
   );
 
   const deleteGroup = useCallback(

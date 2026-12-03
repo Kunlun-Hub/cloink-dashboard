@@ -85,11 +85,15 @@ function NotificationWebhookModalContent({
     <ModalContent maxWidthClass={modalWidth}>
       <ModalHeader
         icon={<GlobeIcon size={16} />}
-        title={config.isEditing ? "Webhook Configuration" : "Connect Webhook"}
+        title={
+          config.isEditing
+            ? t("notifications.webhookConfigTitle")
+            : t("notifications.connectWebhookTitle")
+        }
         description={
           config.isEditing
-            ? "Update your webhook endpoint and authentication settings."
-            : "Configure a webhook endpoint to receive notification events."
+            ? t("notifications.webhookConfigDescription")
+            : t("notifications.connectWebhookDescription")
         }
       />
 
@@ -121,7 +125,7 @@ function NotificationWebhookModalContent({
 
         <WebhookGeneralTabContent
           value={config}
-          urlHelpText="Full HTTP(S) URL where notification events will be sent via a POST request."
+          urlHelpText={t("notifications.webhookUrlHelp")}
           mask={config.isEditing}
         />
         <WebhookHeadersTabContent value={config} />

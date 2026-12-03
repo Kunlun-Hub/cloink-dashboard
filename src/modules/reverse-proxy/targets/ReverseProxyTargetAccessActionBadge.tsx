@@ -1,6 +1,7 @@
 import Badge from "@components/Badge";
 import FullTooltip from "@components/FullTooltip";
 import { HelpCircle, LockOpen, ShieldX } from "lucide-react";
+import { useI18n } from "@/i18n/I18nProvider";
 import {
   TargetAccessAction,
   type TargetAccessAction as TargetAccessActionValue,
@@ -13,15 +14,16 @@ type Props = {
 export default function ReverseProxyTargetAccessActionBadge({
   action,
 }: Readonly<Props>) {
+  const { t } = useI18n();
   if (!action || action === TargetAccessAction.INHERIT) return null;
 
   const blocked = action === TargetAccessAction.BLOCK;
   const bypass = action === TargetAccessAction.BYPASS;
   const label = bypass
-    ? "Bypass authentication"
+    ? t("reverseProxy.targetAccessBypass")
     : blocked
-      ? "Block access"
-      : `Unsupported access setting (${action})`;
+      ? t("reverseProxy.targetAccessBlock")
+      : t("reverseProxy.targetAccessUnsupportedBadge", { action });
   const Icon = bypass ? LockOpen : blocked ? ShieldX : HelpCircle;
 
   return (

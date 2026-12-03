@@ -1,5 +1,6 @@
 import { Node, useReactFlow, XYPosition } from "@xyflow/react";
 import { useCallback } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import type { Network } from "@/interfaces/Network";
 import type { Policy, Protocol } from "@/interfaces/Policy";
 import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
@@ -45,6 +46,7 @@ const getNextPlaceholderName = (
 const getNextPolicyName = (
   policies: Policy[] | undefined,
   nodes: Node[],
+  base = "Policy",
 ): string => {
   const taken = new Set<string>();
   policies?.forEach((p) => p.name && taken.add(p.name));
@@ -52,9 +54,9 @@ const getNextPolicyName = (
     const name = (n.data as { policy?: Policy })?.policy?.name;
     if (name) taken.add(name);
   });
-  let name = "Policy";
+  let name = base;
   let i = 1;
-  while (taken.has(name)) name = `Policy (${i++})`;
+  while (taken.has(name)) name = `${base} (${i++})`;
   return name;
 };
 
@@ -84,6 +86,7 @@ const getNextUniqueName = (base: string, taken: Set<string>) => {
 };
 
 export function useDraftNodeCreation() {
+  const { t } = useI18n();
   const reactFlow = useReactFlow();
   const { policies, networks, networkResources, groups } =
     useControlCenterData();
@@ -163,7 +166,12 @@ export function useDraftNodeCreation() {
       },
     ) => {
       const name =
-        preset?.name?.trim() || getNextPolicyName(policies, reactFlow.getNodes());
+        preset?.name?.trim() ||
+        getNextPolicyName(
+          policies,
+          reactFlow.getNodes(),
+          t("controlCenter.template.policy"),
+        );
       const description = preset?.description ?? "";
       const clientId = `new-${draftUid()}`;
       const policy: Policy = {
@@ -200,7 +208,7 @@ export function useDraftNodeCreation() {
         position,
       );
     },
-    [placeNode, policies, reactFlow],
+    [placeNode, policies, reactFlow, t],
   );
 
   const placeProviderNode = useCallback(
@@ -247,7 +255,7 @@ export function useDraftNodeCreation() {
       const name =
         preset?.name?.trim() ||
         getNextAgentName(
-          "Agent Policy",
+          t("controlCenter.template.agentPolicy"),
           agentPolicies,
           reactFlow.getNodes(),
           (n) =>
@@ -267,7 +275,7 @@ export function useDraftNodeCreation() {
       placeAgentPolicyNode({ ...policy, id: clientId }, position);
       return `agent-policy-${clientId}`;
     },
-    [agentPolicies, placeAgentPolicyNode, reactFlow],
+    [agentPolicies, placeAgentPolicyNode, reactFlow, t],
   );
 
   // Networks only need a name, so the change is recorded immediately.
@@ -282,7 +290,9 @@ export function useDraftNodeCreation() {
         const name = (n.data as { network?: { name?: string } })?.network?.name;
         if (name) taken.add(name);
       });
-      const name = preset?.name || getNextUniqueName("Network", taken);
+      const name =
+        preset?.name ||
+        getNextUniqueName(t("controlCenter.template.network"), taken);
       const nodeId = `network-new-${draftUid()}`;
       placeNode(
         {
@@ -305,7 +315,7 @@ export function useDraftNodeCreation() {
 
       return nodeId;
     },
-    [placeNode, reactFlow, networks, trackCreateNetwork],
+    [placeNode, reactFlow, networks, trackCreateNetwork, t],
   );
 
   const addDraftResource = useCallback(
@@ -324,7 +334,10 @@ export function useDraftNodeCreation() {
       const name =
         wanted && !takenResources.has(wanted)
           ? wanted
-          : getNextUniqueName("Resource", takenResources);
+          : getNextUniqueName(
+              t("controlCenter.template.resource"),
+              takenResources,
+            );
 
       const nodeId = `resource-new-${draftUid()}`;
       placeNode(
@@ -346,7 +359,7 @@ export function useDraftNodeCreation() {
       );
       return nodeId;
     },
-    [placeNode, reactFlow, networkResources],
+    [placeNode, reactFlow, networkResources, t],
   );
 
   // With `position` (right-click in the drilled view) the card lands under the
@@ -366,7 +379,10 @@ export function useDraftNodeCreation() {
           ?.resource?.name;
         if (resourceName) takenResources.add(resourceName);
       });
-      const name = getNextUniqueName("Resource", takenResources);
+      const name = getNextUniqueName(
+        t("controlCenter.template.resource"),
+        takenResources,
+      );
 
       // Child positions are frame-relative, so subtract the frame origin.
       const dropPos = position
@@ -399,7 +415,7 @@ export function useDraftNodeCreation() {
       );
       return nodeId;
     },
-    [reactFlow, networkResources],
+    [reactFlow, networkResources, t],
   );
 
   const addResourceGroupToFrame = useCallback(
@@ -417,7 +433,7 @@ export function useDraftNodeCreation() {
         if (groupName) taken.add(groupName);
       });
       changes.forEach((c) => c.type === "create-group" && taken.add(c.name));
-      const name = getNextNewGroupName(taken);
+      const name = getNextNewGroupName(taken, t("controlCenter.template.group"));
 
       const nodeId = `resourcegroup-new-${draftUid()}`;
       reactFlow.setNodes((prev) =>
@@ -441,7 +457,7 @@ export function useDraftNodeCreation() {
       trackCreateGroup({ clientId: nodeId, name });
       return nodeId;
     },
-    [reactFlow, groups, changes, trackCreateGroup],
+    [reactFlow, groups, changes, trackCreateGroup, t],
   );
 
   // Frame-ness is `data.frame`; the `network-new-` prefix stays reserved for

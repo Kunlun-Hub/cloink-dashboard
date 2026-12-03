@@ -79,7 +79,10 @@ export const ChangeAccordionItem = ({
   const doCopy = async (showInlineCheck: boolean) => {
     try {
       await navigator.clipboard.writeText(copyText);
-      notify({ title: "Copied as cURL request", description: apiCall });
+      notify({
+        title: t("controlCenter.draft.copiedAsCurl"),
+        description: apiCall,
+      });
       if (showInlineCheck) {
         setCopied(true);
         window.setTimeout(() => setCopied(false), 1200);
@@ -94,26 +97,31 @@ export const ChangeAccordionItem = ({
     [change, live],
   );
   const showStat = stat.additions + stat.deletions > 0;
-  const issue = getChangeIssue(change, changes);
+  const issue = getChangeIssue(change, changes, t);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const { confirm } = useDialog();
   const handleRemove = async () => {
     setMenuOpen(false);
     const preview = previewRemove(change);
+    const title = preview.summaryL10n
+      ? t(preview.summaryL10n.key, preview.summaryL10n.values)
+      : preview.summary;
+    const effects = preview.effectsL10n
+      ? preview.effectsL10n.map((e) => t(e.key, e.values))
+      : preview.effects;
     const ok = await confirm({
-      title: preview.summary,
-      description:
-        "This reverts it on the canvas and drops it from the changeset. It won't be deployed.",
-      children: preview.effects.length ? (
+      title,
+      description: t("controlCenter.draft.removeChangeDescription"),
+      children: effects.length ? (
         <ul className={"list-disc pl-5 text-sm text-nb-gray-300 space-y-1"}>
-          {preview.effects.map((e) => (
+          {effects.map((e) => (
             <li key={e}>{e}</li>
           ))}
         </ul>
       ) : undefined,
-      confirmText: "Remove",
-      cancelText: "Cancel",
+      confirmText: t("common.remove"),
+      cancelText: t("common.cancel"),
       type: "danger",
       dismissOnOutsideClick: true,
     });

@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { ServiceTargetOptions } from "@/interfaces/ReverseProxy";
 import {
   headerEntriesToRecord,
@@ -8,25 +9,36 @@ import {
 // Go time.ParseDuration format: one or more {number}{unit} pairs
 const DURATION_RE = /^(\d+(\.\d+)?(ns|us|µs|ms|s|m|h))+$/;
 
-export function validateTimeout(timeout: string): string | undefined {
+type TranslateFn = (key: string) => string;
+
+export function validateTimeout(
+  timeout: string,
+  t?: TranslateFn,
+): string | undefined {
   if (!timeout) return undefined;
   if (!DURATION_RE.test(timeout))
-    return 'Invalid duration, use e.g., "10s", "30s", "1m"';
+    return t
+      ? t("reverseProxy.invalidTimeoutDuration")
+      : 'Invalid duration, use e.g., "10s", "30s", "1m"';
   return undefined;
 }
 
 export function validateSessionIdleTimeout(
   timeout: string,
+  t?: TranslateFn,
 ): string | undefined {
   if (!timeout) return undefined;
   if (!DURATION_RE.test(timeout))
-    return 'Invalid duration, use e.g., "30s", "2m", "5m"';
+    return t
+      ? t("reverseProxy.invalidSessionIdleTimeoutDuration")
+      : 'Invalid duration, use e.g., "30s", "2m", "5m"';
   return undefined;
 }
 
 export function useReverseProxyTargetOptions(
   initialOptions?: ServiceTargetOptions,
 ) {
+  const { t } = useI18n();
   const [targetOptions, setTargetOptions] = useState<ServiceTargetOptions>(
     () => {
       const { custom_headers: _ch, ...rest } = initialOptions ?? {};
@@ -53,9 +65,10 @@ export function useReverseProxyTargetOptions(
     [],
   );
 
-  const timeoutError = validateTimeout(targetOptions.request_timeout ?? "");
+  const timeoutError = validateTimeout(targetOptions.request_timeout ?? "", t);
   const sessionIdleTimeoutError = validateSessionIdleTimeout(
     targetOptions.session_idle_timeout ?? "",
+    t,
   );
   const hasOptionsErrors =
     !!timeoutError || !!sessionIdleTimeoutError || hasHeaderErrors;

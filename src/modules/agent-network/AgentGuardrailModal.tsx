@@ -331,7 +331,7 @@ function ModelAllowlistContent({
                           ? "indeterminate"
                           : false
                       }
-                      aria-label={"Select all models"}
+                      aria-label={t("agentNetwork.selectAllModels")}
                       onCheckedChange={() =>
                         setDraft((prev) =>
                           allChecked
@@ -346,14 +346,14 @@ function ModelAllowlistContent({
                       "py-2 px-4 text-left text-[11px] uppercase tracking-wider text-nb-gray-400 font-medium"
                     }
                   >
-                    Model
+                    {t("aiProvider.modal.modelLabel")}
                   </th>
                   <th
                     className={
                       "py-2 px-4 text-left text-[11px] uppercase tracking-wider text-nb-gray-400 font-medium"
                     }
                   >
-                    Provider
+                    {t("aiProvider.modal.providerLabel")}
                   </th>
                 </tr>
               </thead>

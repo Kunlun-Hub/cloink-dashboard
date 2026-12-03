@@ -85,10 +85,20 @@ export const toIds = (items?: ({ id?: string } | string)[] | null): string[] =>
     .map((i) => (typeof i === "string" ? i : i.id))
     .filter(Boolean) as string[];
 
+type TranslateFn = (key: string, values?: Record<string, unknown>) => string;
+
 // Every rule travels, each with its own action: a toggle or edit rebuilt from
 // this body must not rewrite an API-created multi-rule or "drop" policy.
-export function policyRequestBody(policy: Policy, r: RequestResolvers) {
-  if (!policy.rules?.length) throw new Error("Policy has no rule.");
+export function policyRequestBody(
+  policy: Policy,
+  r: RequestResolvers,
+  t?: TranslateFn,
+) {
+  if (!policy.rules?.length) {
+    throw new Error(
+      t ? t("controlCenter.deploy.policyHasNoRule") : "Policy has no rule.",
+    );
+  }
 
   return {
     name: policy.name,

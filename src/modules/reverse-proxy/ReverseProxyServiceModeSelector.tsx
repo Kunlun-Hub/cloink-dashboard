@@ -34,26 +34,22 @@ type ServiceModeConfig = {
 export const SERVICE_MODES: Record<ServiceMode, ServiceModeConfig> = {
   [ServiceMode.HTTP]: {
     label: "reverseProxy.httpsService",
-    description:
-      "Reverse proxy with path routing and built-in authentication (SSO, PIN, password). Typically used for web applications and APIs.",
+    description: "reverseProxy.serviceModeHttpDescription",
     icon: <Globe size={14} />,
   },
   [ServiceMode.TLS]: {
     label: "reverseProxy.tlsPassthrough",
-    description:
-      "Passes encrypted TLS traffic straight through to the backend. Typically used for services that manage their own TLS certificates.",
+    description: "reverseProxy.serviceModeTlsDescription",
     icon: <LockKeyhole size={14} />,
   },
   [ServiceMode.TCP]: {
     label: "reverseProxy.tcpService",
-    description:
-      "Forwards raw TCP traffic to your backend on a dedicated port. Typically used for databases, custom protocols, or any TCP-based service.",
+    description: "reverseProxy.serviceModeTcpDescription",
     icon: <ArrowRightFromLine size={14} />,
   },
   [ServiceMode.UDP]: {
     label: "reverseProxy.udpService",
-    description:
-      "Forwards raw UDP traffic to your backend on a dedicated port. Typically used for real-time services like voice, video, or streaming.",
+    description: "reverseProxy.serviceModeUdpDescription",
     icon: <ArrowRightFromLine size={14} />,
   },
 };

@@ -907,7 +907,7 @@ const PanelContent = React.memo(
                   }
                 >
                   <TruncatedText
-                    text={policy.name ?? "Policy"}
+                    text={policy.name ?? t("controlCenter.template.policy")}
                     maxWidth={"150px"}
                     hideTooltip={true}
                   />
@@ -1622,15 +1622,18 @@ const PanelContent = React.memo(
 
 PanelContent.displayName = "PanelContent";
 
-const DeletedBadge = () => (
-  <span
-    className={
-      "text-[0.55rem] leading-none px-1 py-[0.3rem] rounded-[3px] bg-red-900/40 border border-red-500/20 text-red-700 dark:text-red-400"
-    }
-  >
-    DELETED
-  </span>
-);
+const DeletedBadge = () => {
+  const { t } = useI18n();
+  return (
+    <span
+      className={
+        "text-[0.55rem] leading-none px-1 py-[0.3rem] rounded-[3px] bg-red-900/40 border border-red-500/20 text-red-700 dark:text-red-400"
+      }
+    >
+      {t("controlCenter.panel.deletedBadge")}
+    </span>
+  );
+};
 
 const TemplateItem = React.memo(
   ({
@@ -1693,6 +1696,7 @@ const PanelListItem = React.memo(
     onCanvas?: boolean;
     "data-testid"?: string;
   }>) => {
+    const { t } = useI18n();
     return (
       <div
         onPointerDown={disabled ? undefined : onPointerDown}
@@ -1719,7 +1723,7 @@ const PanelListItem = React.memo(
               "shrink-0 ml-auto mr-3 text-[0.50rem] leading-none px-1 py-[0.3rem] rounded-[3px] bg-nb-gray-910 border border-nb-gray-800/30 text-nb-gray-350 opacity-70"
             }
           >
-            ON CANVAS
+            {t("controlCenter.panel.onCanvasBadge")}
           </span>
         ) : (
           !disabled && (

@@ -12,6 +12,7 @@ import {
 import { useSWRConfig } from "swr";
 import IntegrationIcon from "@/assets/icons/IntegrationIcon";
 import SettingsIcon from "@/assets/icons/SettingsIcon";
+import { useI18n } from "@/i18n/I18nProvider";
 import type { PageContextEntry, PageContextType } from "@/interfaces/Assistant";
 import { OSLogo } from "@/modules/peers/PeerOSCell";
 import { SmallUserAvatar } from "@/modules/users/SmallUserAvatar";
@@ -78,6 +79,7 @@ function Chip({
   entry: PageContextEntry;
   onDismiss: () => void;
 }>) {
+  const { t } = useI18n();
   const { label, Icon, os, user } = useContextChip(entry);
 
   return (
@@ -93,8 +95,8 @@ function Chip({
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Remove context"
-        title="Don't send this"
+        aria-label={t("assistant.context.removeAriaLabel")}
+        title={t("assistant.context.dontSendTitle")}
         className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-nb-gray-300 transition-colors hover:bg-nb-gray-850 hover:text-nb-gray-100"
       >
         <X size={14} />
@@ -144,13 +146,13 @@ const ICONS: Partial<Record<PageContextType, typeof NetworkIcon>> = {
   network: NetworkIcon,
 };
 
-const KINDS: Record<PageContextType, string> = {
-  peer: "Peer",
-  group: "Group",
-  network: "Network",
-  user: "User",
-  settings: "Settings",
-  integration: "Integration",
+const KIND_KEYS: Record<PageContextType, string> = {
+  peer: "assistant.context.kind.peer",
+  group: "common.group",
+  network: "assistant.context.kind.network",
+  user: "assistant.context.kind.user",
+  settings: "nav.settings",
+  integration: "integrations.integration",
 };
 
 interface CachedRow {
@@ -177,6 +179,7 @@ export interface ContextChipData {
 }
 
 export function useContextChip(entry: PageContextEntry): ContextChipData {
+  const { t } = useI18n();
   const { cache } = useSWRConfig();
 
   const row = entry.id
@@ -187,10 +190,12 @@ export function useContextChip(entry: PageContextEntry): ContextChipData {
         .find((candidate) => candidate?.id === entry.id)
     : undefined;
 
+  const kind = t(KIND_KEYS[entry.type]);
+
   return {
-    label: row?.name || row?.email || entry.label || KINDS[entry.type],
+    label: row?.name || row?.email || entry.label || kind,
     name: row?.name || row?.email,
-    kind: KINDS[entry.type],
+    kind,
     Icon: ICONS[entry.type],
     os: row?.os,
     user:

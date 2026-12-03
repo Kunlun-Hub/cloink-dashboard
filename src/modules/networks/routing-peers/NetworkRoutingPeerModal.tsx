@@ -197,9 +197,9 @@ export function RoutingPeerModalContent({
     const isRoutingPeer = type === "peer";
 
     notify({
-      title: "Network Routing Peer",
-      description: "Routing Peer added successfully.",
-      loadingMessage: "Adding Routing Peer...",
+      title: t("networkRoutingPeers.notifyTitle"),
+      description: t("networkRoutingPeers.addedSuccessfully"),
+      loadingMessage: t("networkRoutingPeers.adding"),
       promise: create({
         peer: isRoutingPeer ? routingPeer?.id : undefined,
         peer_groups: !isRoutingPeer
@@ -224,9 +224,9 @@ export function RoutingPeerModalContent({
     const isRoutingPeer = type === "peer";
 
     notify({
-      title: "Network Routing Peer",
-      description: "Routing Peer added successfully.",
-      loadingMessage: "Adding Routing Peer...",
+      title: t("networkRoutingPeers.notifyTitle"),
+      description: t("networkRoutingPeers.addedSuccessfully"),
+      loadingMessage: t("networkRoutingPeers.adding"),
       promise: update({
         peer: isRoutingPeer ? routingPeer?.id : undefined,
         peer_groups: !isRoutingPeer
@@ -261,8 +261,14 @@ export function RoutingPeerModalContent({
     >
       <ModalHeader
         icon={<Share2Icon size={16} />}
-        title={router ? "Update Routing Peer" : "Add Routing Peer"}
-        description={`Route traffic to '${network.name}'`}
+        title={
+          router
+            ? t("networkRoutingPeers.updateTitle")
+            : t("networkRoutingPeers.addTitle")
+        }
+        description={t("networkRoutingPeers.description", {
+          name: network.name,
+        })}
         color={"netbird"}
       />
 
@@ -319,9 +325,9 @@ export function RoutingPeerModalContent({
                       additionalPeers={additionalPeers}
                       disabled={peerLoading}
                       disabledPeers={assignedPeerIds}
-                      disabledPeerReason={
-                        "This peer is already a routing peer for this network and cannot be assigned again."
-                      }
+                      disabledPeerReason={t(
+                        "networkRoutingPeers.alreadyAssignedReason",
+                      )}
                     />
                   </div>
                 </SegmentedTabs.Content>
@@ -344,7 +350,9 @@ export function RoutingPeerModalContent({
                 <HelpText>{t("networks.noRoutingPeerHelp")}</HelpText>
               </div>
               <InstallNetBirdWithSetupKeyButton
-                name={`Routing Peer (${network.name})`}
+                name={t("networkRoutingPeers.setupKeyName", {
+                  name: network.name,
+                })}
               />
             </div>
           </div>

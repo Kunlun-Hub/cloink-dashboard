@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useDialog } from "@/contexts/DialogProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { useDraftMode } from "@/modules/control-center/draft/DraftModeContext";
 import { useDraftChangeset } from "@/modules/control-center/draft/DraftChangesetContext";
 import { useControlCenterUI } from "@/modules/control-center/contexts/ControlCenterContext";
@@ -12,6 +13,7 @@ export function useDiscardDraft() {
   const { changeCount, clearChanges } = useDraftChangeset();
   const { onViewChange } = useControlCenterUI();
   const { confirm } = useDialog();
+  const { t } = useI18n();
   const { flushArtifacts } = usePlaceholderArtifacts();
 
   // Uninstalled placeholders left real setup keys and bound groups behind; the
@@ -37,12 +39,15 @@ export function useDiscardDraft() {
   const discardAndExit = useCallback(async () => {
     if (changeCount > 0) {
       const choice = await confirm({
-        title: "Discard draft changes?",
-        description: `You have ${changeCount} pending change${
-          changeCount !== 1 ? "s" : ""
-        } that will be lost. This cannot be undone.`,
-        confirmText: "Discard",
-        cancelText: "Cancel",
+        title: t("controlCenter.draft.discardChangesTitle"),
+        description:
+          changeCount === 1
+            ? t("controlCenter.draft.discardChangesSingle")
+            : t("controlCenter.draft.discardChangesPlural", {
+                count: changeCount,
+              }),
+        confirmText: t("controlCenter.discard"),
+        cancelText: t("common.cancel"),
         type: "danger",
         dismissOnOutsideClick: true,
       });
@@ -50,7 +55,7 @@ export function useDiscardDraft() {
     }
     exitDraft();
     return true;
-  }, [changeCount, confirm, exitDraft]);
+  }, [changeCount, confirm, exitDraft, t]);
 
   return { discardAndExit, exitAfterDeploy };
 }

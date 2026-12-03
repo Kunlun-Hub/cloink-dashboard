@@ -3,11 +3,76 @@
 import { cn } from "@utils/helpers";
 import { Check, ChevronRight, Info, Loader2 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { isOmittedOutput } from "@/modules/assistant/lib/contract";
+import { useI18n } from "@/i18n/I18nProvider";
+import {
+  type AssistantTranslateFn,
+  isOmittedOutput,
+  translateOperationLabel,
+  translateToolLabel,
+} from "@/modules/assistant/lib/contract";
 import { CONTROL_CENTER_TOOLS } from "@/modules/assistant/lib/control-center";
-import { describeToolCall } from "@/modules/assistant/lib/tools";
+import { describeToolCall, humanizeSlug } from "@/modules/assistant/lib/tools";
 import { useTurnActive } from "@/modules/assistant/chat/AssistantTurnContext";
 import { navigateToPage } from "@/modules/assistant/lib/page-redirect";
+
+const LOAD_SKILL = new Set(["assistant__skill", "eve__skill"]);
+
+const CONTROL_CENTER_LABEL_KEYS: Record<string, string> = {
+  "Start an empty draft": "assistant.tool.cc.startEmptyDraft",
+  "Start a draft from this view": "assistant.tool.cc.startDraftFromView",
+  "Leave the draft": "assistant.tool.cc.leaveDraft",
+  Rename: "actions.rename",
+  Remove: "common.remove",
+  Delete: "common.delete",
+  Enable: "common.enable",
+  Disable: "common.disable",
+  Focus: "assistant.tool.cc.focus",
+  "Clear focus": "assistant.tool.cc.clearFocus",
+  Move: "assistant.tool.cc.move",
+  "Add to group": "assistant.tool.cc.addToGroup",
+  "Set routing peer": "assistant.tool.cc.setRoutingPeer",
+  "Open details": "assistant.tool.cc.openDetails",
+  "Arrange the canvas": "assistant.tool.control_center_canvas",
+  "Fit the view": "assistant.tool.cc.fitView",
+  "Zoom in": "controlCenter.zoomIn",
+  "Zoom out": "controlCenter.zoomOut",
+};
+
+function stringField(args: unknown, field: string): string | null {
+  if (!args || typeof args !== "object") return null;
+  const value = (args as Record<string, unknown>)[field];
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function localizedToolLabel(
+  toolName: string,
+  args: unknown,
+  fallbackLabel: string,
+  t: AssistantTranslateFn,
+): string {
+  if (LOAD_SKILL.has(toolName)) {
+    const skill = stringField(args, "name") ?? stringField(args, "skill");
+    return skill
+      ? t("assistant.tool.loadSkillNamed", { name: humanizeSlug(skill) })
+      : t("assistant.tool.loadSkill");
+  }
+  if (toolName === "netbird_api") {
+    const operation = stringField(args, "operation");
+    if (operation) {
+      const opLabel = translateOperationLabel(operation, t);
+      if (opLabel) return opLabel;
+    }
+  }
+  if (CONTROL_CENTER_TOOLS[toolName]) {
+    if (Object.hasOwn(CONTROL_CENTER_LABEL_KEYS, fallbackLabel)) {
+      const key = CONTROL_CENTER_LABEL_KEYS[fallbackLabel];
+      const translated = t(key);
+      return translated === key ? fallbackLabel : translated;
+    }
+    return translateToolLabel(toolName, t) ?? fallbackLabel;
+  }
+  return translateToolLabel(toolName, t) ?? fallbackLabel;
+}
 
 export interface ToolActivityProps {
   toolName: string;
@@ -77,6 +142,7 @@ export function ToolPayload({
   children: string;
   showHidden?: boolean;
 }>) {
+  const { t } = useI18n();
   const boxRef = useRef<HTMLPreElement>(null);
   const [scrollable, setScrollable] = useState(false);
   const [hiddenLines, setHiddenLines] = useState(0);
@@ -118,7 +184,9 @@ export function ToolPayload({
       </pre>
       {hiddenLines > 0 && (
         <div className="mt-1.5 pr-3 text-[11px] text-nb-gray-300">
-          Scroll to see {hiddenLines} more {hiddenLines === 1 ? "line" : "lines"}
+          {hiddenLines === 1
+            ? t("assistant.tool.scrollMoreLine", { count: hiddenLines })
+            : t("assistant.tool.scrollMoreLines", { count: hiddenLines })}
         </div>
       )}
     </div>
@@ -132,6 +200,7 @@ export function AssistantToolActivity({
   args,
   result,
 }: Readonly<ToolActivityProps>) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
 
   const failed = isError === true || status?.type === "incomplete";
@@ -146,13 +215,14 @@ export function AssistantToolActivity({
   const outcome = formatResult(result);
   const expandable = Boolean(request || outcome);
   const described = describeToolCall(toolName, args, running);
+  const label = localizedToolLabel(toolName, args, described.label, t);
   // `described.subject` is undefined for "no opinion" (the first-string rule
   // applies) and null for "this row has no subject".
   let subject: string | null | undefined;
   if (CONTROL_CENTER_TOOLS[toolName]) subject = null;
   else if (described.subject === undefined) subject = subjectOf(toolName, args);
   else subject = described.subject;
-  const line = [described.label, described.detail, subject && `'${subject}'`]
+  const line = [label, described.detail, subject && `'${subject}'`]
     .filter(Boolean)
     .join(" ");
 
@@ -200,9 +270,17 @@ export function AssistantToolActivity({
 
       {open && (
         <div className="mb-5 ml-6 mt-0.5 overflow-hidden rounded-lg border border-nb-gray-900 bg-nb-gray-940">
-          {request && <ToolPayload title="Request">{request}</ToolPayload>}
+          {request && (
+            <ToolPayload title={t("assistant.tool.request")}>
+              {request}
+            </ToolPayload>
+          )}
           {request && outcome && <div className="h-px bg-nb-gray-900" />}
-          {outcome && <ToolPayload title="Result">{outcome}</ToolPayload>}
+          {outcome && (
+            <ToolPayload title={t("assistant.tool.result")}>
+              {outcome}
+            </ToolPayload>
+          )}
         </div>
       )}
     </div>

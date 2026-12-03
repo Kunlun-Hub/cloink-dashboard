@@ -709,11 +709,11 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
           {peerMacAddresses(peer).length > 0 && (
             <Card.ListItem
               copy
-              copyText={"MAC Address"}
+              copyText={t("peerDetails.macAddress")}
               label={
                 <>
                   <NetworkIcon size={16} className={"shrink-0"} />
-                  MAC Address
+                  {t("peerDetails.macAddress")}
                 </>
               }
               className={
@@ -733,7 +733,7 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
                 </>
               }
               value={
-                dayjs(peer.created_at).format("D MMMM, YYYY [at] h:mm A") +
+                dayjs(peer.created_at).format(t("peerDetails.dateTimeFormat")) +
                 " (" +
                 dayjs().to(peer.created_at) +
                 ")"
@@ -751,7 +751,9 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
             value={
               peer.connected
                 ? t("peerDetails.justNow")
-                : dayjs(peer.last_seen).format("D MMMM, YYYY [at] h:mm A") +
+                : dayjs(peer.last_seen).format(
+                    t("peerDetails.dateTimeFormat"),
+                  ) +
                   " (" +
                   dayjs().to(peer.last_seen) +
                   ")"

@@ -93,10 +93,10 @@ export const TrafficEventsMachineCell = ({
               }
               label={
                 machine.type === TrafficEventMachineType.PEER
-                  ? "Peer"
+                  ? t("trafficEvents.peerPrefix")
                   : isExitNode
-                  ? "Exit Node"
-                  : "Resource"
+                  ? t("common.exitNode")
+                  : t("trafficEvents.resourcePrefix")
               }
               value={
                 <CopyToClipboardText
@@ -243,6 +243,7 @@ export const MachineCard = ({
   onClick,
   showUser = false,
 }: MachineCardProps) => {
+  const { t } = useI18n();
   const isPeer = machine.type === TrafficEventMachineType.PEER;
 
   return (
@@ -290,7 +291,7 @@ export const MachineCard = ({
           }
         >
           <TextWithTooltip
-            text={machine.name || "Unknown"}
+            text={machine.name || t("common.unknown")}
             maxChars={20}
             hideTooltip={true}
           />

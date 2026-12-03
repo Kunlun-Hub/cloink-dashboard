@@ -4,6 +4,7 @@ import { normalizeHostCIDR } from "@utils/ip";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { mutate } from "swr";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Group } from "@/interfaces/Group";
 import { Network, NetworkResource, NetworkRouter } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
@@ -64,6 +65,7 @@ const parseSignature = <T extends DraftChange>(sig?: string): T | undefined => {
 };
 
 export function useDeployChangeset() {
+  const { t } = useI18n();
   const { changes } = useDraftChangeset();
   const { permission } = usePermissions();
   const { groups, networks, networkResources, users, peers } =
@@ -127,9 +129,7 @@ export function useDeployChangeset() {
 
     const groupIdForName = (name: string) => {
       if (ambiguousNames.has(name)) {
-        throw new Error(
-          `More than one group is named "${name}". Rename one so the change can be matched to it.`,
-        );
+        throw new Error(t("controlCenter.deploy.ambiguousGroupName", { name }));
       }
       return nameToId.get(name);
     };
@@ -140,9 +140,7 @@ export function useDeployChangeset() {
         if (!id.startsWith("new-")) return id;
         const mapped = providerClientMap.get(id);
         if (!mapped) {
-          throw new Error(
-            "A provider this policy points at was not created. Discard the policy or pick another provider.",
-          );
+          throw new Error(t("controlCenter.deploy.missingProvider"));
         }
         return mapped;
       });
@@ -167,13 +165,17 @@ export function useDeployChangeset() {
       );
       if (byName.length > 1) {
         throw new Error(
-          `More than one network is named "${change.networkName}". Rename one so the change can be matched to it.`,
+          t("controlCenter.deploy.ambiguousNetworkName", {
+            name: change.networkName,
+          }),
         );
       }
       const id = byName[0]?.id;
       if (!id) {
         throw new Error(
-          `Network "${change.networkName}" is missing. It may have been removed from the draft.`,
+          t("controlCenter.deploy.missingNetwork", {
+            name: change.networkName,
+          }),
         );
       }
       return id;
@@ -186,7 +188,7 @@ export function useDeployChangeset() {
         const id = g.id ?? groupIdForName(g.name);
         if (!id) {
           throw new Error(
-            `Group "${g.name}" is missing. It may have been removed from the draft.`,
+            t("controlCenter.deploy.missingGroup", { name: g.name }),
           );
         }
         return id;
@@ -201,9 +203,7 @@ export function useDeployChangeset() {
       if (!r.id.startsWith("new-")) return r;
       const created = resourceClientMap.get(r.id);
       if (!created) {
-        throw new Error(
-          "A referenced resource is missing. It may have been removed from the draft.",
-        );
+        throw new Error(t("controlCenter.deploy.missingResource"));
       }
       return { id: created.id, type: created.type ?? r.type };
     };
@@ -218,9 +218,7 @@ export function useDeployChangeset() {
       if (routingPeers.get(peerId)?.os) return;
       const peer = await peerRequest.get(`/${peerId}`).catch(() => undefined);
       if (!peer?.os) {
-        throw new Error(
-          "The routing peer's operating system is not known yet. Check that it is connected, then deploy again.",
-        );
+        throw new Error(t("controlCenter.deploy.unknownRouterOs"));
       }
       routingPeers.set(peerId, peer);
     };
@@ -235,15 +233,11 @@ export function useDeployChangeset() {
         if (liveGroupIds.has(ref)) return ref;
         const id = groupIdForName(ref);
         if (id) return id;
-        throw new Error(
-          `Group "${ref}" is missing. It may have been removed from the draft.`,
-        );
+        throw new Error(t("controlCenter.deploy.missingGroup", { name: ref }));
       },
       peerIdForRef: (ref) => {
         if (!isDraftPeerId(ref)) return ref;
-        throw new Error(
-          "A routing peer is not installed yet. Install it before deploying.",
-        );
+        throw new Error(t("controlCenter.deploy.routerNotInstalled"));
       },
       peerRequiresMasquerade: (ref) =>
         peerRequiresMasquerade(Array.from(routingPeers.values()), ref),
@@ -265,9 +259,7 @@ export function useDeployChangeset() {
     // the sink checks the policy itself rather than trusting the two to agree.
     const assertDeployable = (policy: Policy) => {
       if (isDeployablePolicy(policy, trackedResourceClientIds)) return;
-      throw new Error(
-        "It still references a peer or resource that does not exist yet, or is missing a source or destination.",
-      );
+      throw new Error(t("controlCenter.deploy.policyNotDeployable"));
     };
 
     // Resources and routers deploy BEFORE delete-group, and a landed reference fails
@@ -278,9 +270,9 @@ export function useDeployChangeset() {
       if (refs.length === 0) return;
       const names = refs.map((id) => `"${doomedGroups.get(id)}"`).join(", ");
       throw new Error(
-        `It references ${
-          refs.length === 1 ? "group" : "groups"
-        } ${names}, which this deploy also deletes. Take the group off this change, or discard the deletion.`,
+        refs.length === 1
+          ? t("controlCenter.deploy.referencesDeletedGroupSingle", { names })
+          : t("controlCenter.deploy.referencesDeletedGroupPlural", { names }),
       );
     };
 
@@ -299,7 +291,7 @@ export function useDeployChangeset() {
         if (!created) return undefined;
         if (created.networkId !== networkId) {
           throw new Error(
-            "It was already created in another network. Remove this change and add it to the new network instead.",
+            t("controlCenter.deploy.alreadyCreatedInOtherNetwork"),
           );
         }
         return created.id;
@@ -311,7 +303,9 @@ export function useDeployChangeset() {
           let saved: Group | undefined;
           if (createdId) {
             const base = await groupRequest.get(`/${createdId}`);
-            if (!base) throw new Error("Group no longer exists.");
+            if (!base) {
+              throw new Error(t("controlCenter.deploy.groupNoLongerExists"));
+            }
             const sent = deployedPayload(change);
             saved = await groupRequest.put(
               groupUpdateBody(
@@ -350,7 +344,9 @@ export function useDeployChangeset() {
           // The PUT sends the FULL member list, so it merges onto a FRESH read:
           // the SWR snapshot would erase members another admin added since.
           const base = await groupRequest.get(`/${change.groupId}`);
-          if (!base) throw new Error("Group no longer exists.");
+          if (!base) {
+            throw new Error(t("controlCenter.deploy.groupNoLongerExists"));
+          }
           const updated = await groupRequest.put(
             groupUpdateBody(
               change.name,
@@ -424,7 +420,7 @@ export function useDeployChangeset() {
         }
         case "create-policy": {
           assertDeployable(change.policy);
-          const body = policyRequestBody(change.policy, resolvers);
+          const body = policyRequestBody(change.policy, resolvers, t);
           const saved = createdId
             ? await policyRequest.put(body, `/${createdId}`)
             : await policyRequest.post(body);
@@ -434,7 +430,7 @@ export function useDeployChangeset() {
         case "update-policy": {
           assertDeployable(change.policy);
           await policyRequest.put(
-            policyRequestBody(change.policy, resolvers),
+            policyRequestBody(change.policy, resolvers, t),
             `/${change.policyId}`,
           );
           return;
@@ -470,26 +466,40 @@ export function useDeployChangeset() {
           if (createdId) {
             const ok = await saveProvider(createdId, change.input);
             if (!ok) {
-              throw new Error(`Provider “${change.name}” was not saved.`);
+              throw new Error(
+                t("controlCenter.deploy.providerNotSaved", {
+                  name: change.name,
+                }),
+              );
             }
             providerClientMap.set(change.clientId, createdId);
             return;
           }
           const saved = await addProvider(change.input);
-          if (!saved?.id) throw new Error("The provider was not created.");
+          if (!saved?.id) {
+            throw new Error(t("controlCenter.deploy.providerNotCreated"));
+          }
           providerClientMap.set(change.clientId, saved.id);
           createdIds.current.set(change.id, { id: saved.id });
           return;
         }
         case "update-provider": {
           const ok = await saveProvider(change.providerId, change.updates);
-          if (!ok) throw new Error(`Provider “${change.name}” was not saved.`);
+          if (!ok) {
+            throw new Error(
+              t("controlCenter.deploy.providerNotSaved", { name: change.name }),
+            );
+          }
           return;
         }
         case "delete-provider": {
           const ok = await deleteProvider(change.providerId);
           if (!ok) {
-            throw new Error(`Provider “${change.name}” was not deleted.`);
+            throw new Error(
+              t("controlCenter.deploy.providerNotDeleted", {
+                name: change.name,
+              }),
+            );
           }
           return;
         }
@@ -506,12 +516,18 @@ export function useDeployChangeset() {
           if (createdId) {
             const ok = await saveAgentPolicy(createdId, policy);
             if (!ok) {
-              throw new Error(`Agent policy “${change.name}” was not saved.`);
+              throw new Error(
+                t("controlCenter.deploy.agentPolicyNotSaved", {
+                  name: change.name,
+                }),
+              );
             }
             return;
           }
           const saved = await addAgentPolicy(policy);
-          if (!saved?.id) throw new Error("The agent policy was not created.");
+          if (!saved?.id) {
+            throw new Error(t("controlCenter.deploy.agentPolicyNotCreated"));
+          }
           createdIds.current.set(change.id, { id: saved.id });
           return;
         }
@@ -534,14 +550,22 @@ export function useDeployChangeset() {
               : {}),
           });
           if (!ok) {
-            throw new Error(`Agent policy “${change.name}” was not saved.`);
+            throw new Error(
+              t("controlCenter.deploy.agentPolicyNotSaved", {
+                name: change.name,
+              }),
+            );
           }
           return;
         }
         case "delete-agent-policy": {
           const ok = await removeAgentPolicy(change.agentPolicyId);
           if (!ok) {
-            throw new Error(`Agent policy “${change.name}” was not deleted.`);
+            throw new Error(
+              t("controlCenter.deploy.agentPolicyNotDeleted", {
+                name: change.name,
+              }),
+            );
           }
           return;
         }
@@ -549,7 +573,7 @@ export function useDeployChangeset() {
           const live = users?.find((u) => u.id === change.userId);
           if (!live) {
             throw new Error(
-              `User “${change.name}” is missing. They may have been removed from the account.`,
+              t("controlCenter.deploy.missingUser", { name: change.name }),
             );
           }
           await userRequest.put(
@@ -583,13 +607,13 @@ export function useDeployChangeset() {
     if (forbidden.length > 0) {
       setIsDeploying(false);
       deployInFlight.current = false;
+      const calls = forbidden.map((c) => getChangeApiCall(c)).join(", ");
       notify({
-        title: "Deploy failed",
-        description: `You don't have permission to ${forbidden
-          .map((c) => getChangeApiCall(c))
-          .join(", ")}. Remove ${
-          forbidden.length === 1 ? "that change" : "those changes"
-        } and try again.`,
+        title: t("controlCenter.deploy.failedTitle"),
+        description:
+          forbidden.length === 1
+            ? t("controlCenter.deploy.noPermissionSingle", { calls })
+            : t("controlCenter.deploy.noPermissionPlural", { calls }),
         backgroundColor: "bg-red-500",
       });
       return false;
@@ -608,10 +632,12 @@ export function useDeployChangeset() {
       setIsDeploying(false);
       deployInFlight.current = false;
       notify({
-        title: "Deploy failed",
-        description: `Policy “${
-          (contradicted as { name?: string }).name ?? "Policy"
-        }” is marked both for update and for deletion. Remove one of the two changes and try again.`,
+        title: t("controlCenter.deploy.failedTitle"),
+        description: t("controlCenter.deploy.contradictoryPolicy", {
+          name:
+            (contradicted as { name?: string }).name ??
+            t("controlCenter.template.policy"),
+        }),
         backgroundColor: "bg-red-500",
       });
       return false;
@@ -629,11 +655,13 @@ export function useDeployChangeset() {
           await executeChange(change, createdIds.current.get(change.id));
         } catch (err) {
           setDeployStatus((p) => ({ ...p, [change.id]: "error" }));
-          const label = getChangeLabel(change).title;
+          const label = getChangeLabel(change, t).title;
           const e = err as { message?: string; code?: number };
           // Failed + remaining changes stay in the draft for a retry.
           throw {
-            message: `${label}: ${e?.message ?? "The API request failed."}`,
+            message: `${label}: ${
+              e?.message ?? t("controlCenter.deploy.requestFailed")
+            }`,
             code: e?.code ?? 0,
           };
         }
@@ -651,9 +679,9 @@ export function useDeployChangeset() {
       const rejected = Promise.reject(err);
       void rejected.catch(() => {});
       notify({
-        title: "Deploy failed",
+        title: t("controlCenter.deploy.failedTitle"),
         // Only reached on rejection, where the toast renders the error instead.
-        description: "The deploy stopped on a failed change.",
+        description: t("controlCenter.deploy.stoppedOnFailure"),
         promise: rejected,
       });
       return false;
@@ -690,6 +718,7 @@ export function useDeployChangeset() {
     addAgentPolicy,
     saveAgentPolicy,
     removeAgentPolicy,
+    t,
   ]);
 
   // "done" holds only while the payload matches what the run sent; an edited

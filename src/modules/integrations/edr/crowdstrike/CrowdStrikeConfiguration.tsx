@@ -190,7 +190,7 @@ export function ConfigurationContent({ onSuccess, config }: ModalProps) {
 
   const ztaError =
     ztaEnabled && (parseInt(ztaScore) <= 0 || parseInt(ztaScore) > 100)
-      ? "Score should be between 1 and 100"
+      ? t("crowdStrike.ztaScoreError")
       : undefined;
   const canSave =
     hasChanges &&

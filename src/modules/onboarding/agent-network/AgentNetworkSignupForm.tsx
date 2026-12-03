@@ -50,8 +50,8 @@ export const AgentNetworkSignupForm = ({ onSubmit }: Props) => {
   const { loggedInUser } = useLoggedInUser();
   const name = user?.given_name || user?.name || user?.preferred_username;
   const welcomeMessage = name
-    ? `Welcome to NetBird, ${name}!`
-    : "Welcome to NetBird!";
+    ? t("onboarding.agentWelcomeName", { name })
+    : t("onboarding.agentWelcome");
 
   // The email is already known from the authenticated user, so it's submitted
   // with the form silently — no field to fill or correct.
@@ -73,8 +73,8 @@ export const AgentNetworkSignupForm = ({ onSubmit }: Props) => {
         key: "llm_access",
         // The audience word flips with the Business/Personal toggle.
         label: isBusiness
-          ? "Employee access to LLMs"
-          : "Personal access to LLMs",
+          ? t("onboarding.useCaseEmployeeLlm")
+          : t("onboarding.useCasePersonalLlm"),
         icon: <UsersIcon size={16} />,
       },
       { key: "agent_access", label: t("onboarding.useCaseAutonomousAgent"), icon: <BotIcon size={16} /> },
@@ -82,7 +82,7 @@ export const AgentNetworkSignupForm = ({ onSubmit }: Props) => {
       { key: "usage_cost_attribution", label: t("onboarding.useCaseUsageCost"), icon: <CoinsIcon size={16} /> },
       { key: "audit_access_logging", label: t("onboarding.useCaseAuditLogging"), icon: <ScrollTextIcon size={16} /> },
     ],
-    [isBusiness],
+    [isBusiness, t],
   );
 
   const toggle = (key: string) =>
@@ -100,7 +100,7 @@ export const AgentNetworkSignupForm = ({ onSubmit }: Props) => {
   );
 
   const randomizedOptions = useMemo(
-    () => referralSourceOptions.sort(() => Math.random() - 0.5),
+    () => [...referralSourceOptions].sort(() => Math.random() - 0.5),
     [],
   );
 
@@ -147,8 +147,7 @@ export const AgentNetworkSignupForm = ({ onSubmit }: Props) => {
             "text-sm text-nb-gray-300 font-light mt-2 block text-center max-w-md mx-auto px-6"
           }
         >
-          Share a few details about your use case to help us get you started
-          smoothly.
+          {t("onboarding.agentSignupDescription")}
         </div>
 
         <div className={"flex flex-col mt-8 z-0 gap-8"}>
@@ -193,8 +192,8 @@ export const AgentNetworkSignupForm = ({ onSubmit }: Props) => {
               onChange={setCountry}
               options={countryOptions}
               showSearch={true}
-              placeholder={"Select your country..."}
-              searchPlaceholder={"Search country..."}
+              placeholder={t("onboarding.selectCountryPlaceholder")}
+              searchPlaceholder={t("countrySelector.searchPlaceholder")}
               variant={"dropdown"}
             />
           </div>
@@ -205,9 +204,12 @@ export const AgentNetworkSignupForm = ({ onSubmit }: Props) => {
             <SelectDropdown
               value={referralSource}
               onChange={setReferralSource}
-              options={randomizedOptions}
+              options={randomizedOptions.map((opt) => ({
+                ...opt,
+                label: t(opt.labelKey),
+              }))}
               showValues={false}
-              placeholder={"Please select an option..."}
+              placeholder={t("onboarding.selectOption")}
               variant={"dropdown"}
             />
           </div>
@@ -254,7 +256,7 @@ export const AgentNetworkSignupForm = ({ onSubmit }: Props) => {
             <div className={cn(!other && "!h-0 opacity-0", "mt-2", other && "mb-3")}>
               <Input
                 ref={inputRef}
-                placeholder={"e.g. Internal RAG service, MCP tools"}
+                placeholder={t("onboarding.otherUseCasePlaceholder")}
                 value={otherUseCase}
                 onChange={(e) => setOtherUseCase(e.target.value)}
               />

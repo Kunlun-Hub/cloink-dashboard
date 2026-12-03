@@ -3,6 +3,7 @@ import { useStore } from "@xyflow/react";
 import { useMemo } from "react";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePeers } from "@/contexts/PeersProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { NetworkRouter } from "@/interfaces/Network";
 import {
   UpdateRouterChange,
@@ -21,6 +22,7 @@ export function useFrameRouterRows(
   networkNodeId: string | undefined,
   enabled: boolean,
 ) {
+  const { t } = useI18n();
   const { changes } = useDraftChangeset();
   const { peers } = usePeers();
   const { groups } = useGroups();
@@ -81,7 +83,7 @@ export function useFrameRouterRows(
           peer?.name ??
           (draftPeer ? pending?.peerName : undefined) ??
           group?.name ??
-          "Routing Peer",
+          t("controlCenter.entity.routingPeer"),
         isGroup: !peerId,
         peersCount: !peerId ? group?.peers_count ?? 0 : undefined,
         enabled,
@@ -100,7 +102,10 @@ export function useFrameRouterRows(
       list.push({
         key: `draft-${c.id}`,
         peerOs: peer?.os,
-        name: c.peerName ?? c.groupName ?? "Routing Peer",
+        name:
+          c.peerName ??
+          c.groupName ??
+          t("controlCenter.entity.routingPeer"),
         isGroup: !c.peerId,
         peersCount: !c.peerId ? group?.peers_count ?? 0 : undefined,
         enabled: c.enabled ?? true,
@@ -118,6 +123,7 @@ export function useFrameRouterRows(
     groups,
     networkNodeId,
     setRoutingPeerModal,
+    t,
   ]);
 
   return {

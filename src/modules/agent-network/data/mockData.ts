@@ -317,27 +317,40 @@ export function formatDenyReason(
 
 export const ERROR_SOURCE_INFO: Record<
   AIAccessLogErrorSource,
-  { label: string; description: string }
+  {
+    label: string;
+    description: string;
+    labelKey: string;
+    descriptionKey: string;
+  }
 > = {
   provider: {
     label: "Provider error",
+    labelKey: "agentAccessLog.errorSource.provider.label",
     description:
       "The LLM provider answered with this error, e.g. an invalid API key, a quota or a rejected request.",
+    descriptionKey: "agentAccessLog.errorSource.provider.description",
   },
   proxy: {
     label: "Proxy error",
+    labelKey: "agentAccessLog.errorSource.proxy.label",
     description:
-      "The NetBird proxy could not reach the provider, e.g. a timeout, a refused connection, a disconnected peer or a blocked address.",
+      "The Cloink proxy could not reach the provider, e.g. a timeout, a refused connection, a disconnected peer or a blocked address.",
+    descriptionKey: "agentAccessLog.errorSource.proxy.description",
   },
   policy: {
     label: "Policy",
+    labelKey: "agentAccessLog.errorSource.policy.label",
     description:
-      "A NetBird policy, limit, guardrail or routing rule denied the request.",
+      "A Cloink policy, limit, guardrail or routing rule denied the request.",
+    descriptionKey: "agentAccessLog.errorSource.policy.description",
   },
   auth: {
     label: "Authentication",
+    labelKey: "agentAccessLog.errorSource.auth.label",
     description:
-      "The NetBird proxy rejected the request's credentials before it reached the provider.",
+      "The Cloink proxy rejected the request's credentials before it reached the provider.",
+    descriptionKey: "agentAccessLog.errorSource.auth.description",
   },
 };
 
@@ -346,20 +359,34 @@ export const ERROR_SOURCE_INFO: Record<
 // management servers), so callers keep their existing text.
 export function formatErrorReason(
   entry: AIAccessLogEntry,
-  t?: (key: string) => string,
+  t?: (key: string, values?: Record<string, unknown>) => string,
 ): string | undefined {
   if (!entry.errorSource || entry.status < 400) return undefined;
   switch (entry.errorSource) {
     case "policy":
-      return formatDenyReason(entry.denyReason, t) || "Denied by policy";
+      return (
+        formatDenyReason(entry.denyReason, t) ||
+        (t
+          ? t("agentAccessLog.errorReason.deniedByPolicy")
+          : "Denied by policy")
+      );
     case "provider":
-      return `Provider error (${entry.status})`;
+      return t
+        ? t("agentAccessLog.errorReason.providerStatus", {
+            status: entry.status,
+          })
+        : `Provider error (${entry.status})`;
     case "proxy": {
       const title = entry.errorDetail?.split(":")[0].trim();
-      return title ? `Proxy error: ${title}` : "Proxy error";
+      if (title) {
+        return t
+          ? t("agentAccessLog.errorReason.proxyWithTitle", { title })
+          : `Proxy error: ${title}`;
+      }
+      return t ? t("agentAccessLog.errorSource.proxy.label") : "Proxy error";
     }
     case "auth":
-      return "Authentication";
+      return t ? t("agentAccessLog.errorSource.auth.label") : "Authentication";
   }
 }
 

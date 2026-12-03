@@ -13,6 +13,7 @@ import React, {
 } from "react";
 import { useDialog } from "@/contexts/DialogProvider";
 import { useGroups } from "@/contexts/GroupsProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Group } from "@/interfaces/Group";
 import { Policy, PolicyRuleResource } from "@/interfaces/Policy";
 import {
@@ -121,6 +122,7 @@ export function ControlCenterPolicyProvider({
   const { setDropdownOptions } = useGroups();
   const reactFlow = useReactFlow();
   const { confirm } = useDialog();
+  const { t } = useI18n();
 
   const patchAgentNode = (nodeId: string, data: Record<string, unknown>) =>
     reactFlow.setNodes((prev) =>
@@ -132,23 +134,22 @@ export function ControlCenterPolicyProvider({
   // Live edits apply to the account immediately, so confirm before the PUT.
   const confirmLivePolicySave = () =>
     confirm({
-      title: "Save policy changes?",
-      description:
-        "You are in live mode. Saving your changes will apply them to your account immediately.",
-      confirmText: "Save",
-      cancelText: "Cancel",
+      title: t("controlCenter.live.savePolicyChangesTitle"),
+      description: t("controlCenter.live.saveChangesDescription"),
+      confirmText: t("common.save"),
+      cancelText: t("common.cancel"),
       type: "warning",
       dismissOnOutsideClick: true,
     });
 
   const confirmLiveAgentSave = () =>
     confirm({
-      title: "Save changes?",
+      title: t("controlCenter.live.saveChangesTitle"),
       description: isDraft
-        ? "Agent Network changes aren't part of the draft. Saving applies them to your account immediately."
-        : "You are in live mode. Saving your changes will apply them to your account immediately.",
-      confirmText: "Save",
-      cancelText: "Cancel",
+        ? t("controlCenter.live.agentNetworkDraftSaveDescription")
+        : t("controlCenter.live.saveChangesDescription"),
+      confirmText: t("common.save"),
+      cancelText: t("common.cancel"),
       type: "warning",
       dismissOnOutsideClick: true,
     });
@@ -1001,14 +1002,13 @@ export function ControlCenterPolicyProvider({
       return;
     }
     void confirm({
-      title: "Replace current source group?",
-      description: `Are you sure you want to replace “${groupNameForRef(
-        current,
-      )}” with “${groupNameForRef(groupRef)}”? “${groupNameForRef(
-        current,
-      )}” will no longer have access to this policy's providers.`,
-      confirmText: "Replace",
-      cancelText: "Cancel",
+      title: t("controlCenter.draft.replaceAgentSourceGroupTitle"),
+      description: t("controlCenter.draft.replaceAgentSourceGroupDescription", {
+        current: groupNameForRef(current),
+        next: groupNameForRef(groupRef),
+      }),
+      confirmText: t("controlCenter.draft.replace"),
+      cancelText: t("common.cancel"),
       type: "warning",
     }).then((ok) => ok && apply());
   };
@@ -1092,7 +1092,7 @@ export function ControlCenterPolicyProvider({
       if (!isCompletePolicy(policy)) {
         trackDeletePolicy({
           policyId: policy.id,
-          name: policy.name ?? "Policy",
+          name: policy.name ?? t("controlCenter.template.policy"),
         });
         drawPolicyOnCanvas(policy);
         return;
@@ -1160,6 +1160,7 @@ export function ControlCenterPolicyProvider({
       networks,
       agentProviders,
       groups,
+      t,
     ],
   );
 

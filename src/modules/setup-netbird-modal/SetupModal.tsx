@@ -417,7 +417,7 @@ export const ManagementUrlStep = ({ trayName }: ManagementUrlStepProps) => {
     <>
       <p>
         {t("setupModal.firstLaunchSelect")}{" "}
-        <Mark>Self-hosted</Mark> {t("setupModal.firstLaunchEnter")}{" "}
+        <Mark>{t("setupModal.selfHosted")}</Mark> {t("setupModal.firstLaunchEnter")}{" "}
         <Mark>{t("setupModal.managementServerUrl")}</Mark>
       </p>
       <Code>
@@ -495,7 +495,11 @@ function SetupKeyGenerator({
     )
       .then((groupIds) =>
         setupKeyRequest.post({
-          name: keyName || `Install setup key (${new Date().toLocaleString()})`,
+          name:
+            keyName ||
+            t("setupModal.defaultSetupKeyName", {
+              date: new Date().toLocaleString(),
+            }),
           type: "one-off",
           expires_in: 24 * 60 * 60,
           revoked: false,

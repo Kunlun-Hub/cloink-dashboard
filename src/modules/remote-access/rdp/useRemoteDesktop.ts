@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import type { IPVersion } from "@/modules/remote-access/IPVersionSelect";
 import { useIronRDPInputHandler } from "./useIronRDPInputHandler";
 import {
@@ -46,6 +47,7 @@ export enum RDPStatus {
 }
 
 export const useRemoteDesktop = (client: any) => {
+  const { t } = useI18n();
   const [status, setStatus] = useState(RDPStatus.DISCONNECTED);
   const [config, setConfig] = useState<RDPConfig | null>(null);
   const [error, setError] = useState("");
@@ -179,11 +181,11 @@ export const useRemoteDesktop = (client: any) => {
 
       try {
         if (!canvasRef.current) {
-          throw new Error("Canvas not available for RDP rendering");
+          throw new Error(t("rdp.err.canvasUnavailable"));
         }
 
         if (!client?.ironRDPBridge || !client?.initializeIronRDP) {
-          throw new Error("IronRDP components not available from client");
+          throw new Error(t("rdp.err.componentsUnavailable"));
         }
 
         const canvas = canvasRef.current;
@@ -198,7 +200,7 @@ export const useRemoteDesktop = (client: any) => {
 
         const initialized = await client.initializeIronRDP();
         if (!initialized) {
-          throw new Error("Failed to initialize IronRDP");
+          throw new Error(t("rdp.err.initFailed"));
         }
 
         const removeCertificateHandler = setupCertificateHandler(
@@ -252,7 +254,7 @@ export const useRemoteDesktop = (client: any) => {
           const errorMessage =
             err instanceof Error && err.message
               ? err.message
-              : "RDP connection failed";
+              : t("rdp.connectionFailed");
           setError(errorMessage);
           resetState();
           throw Error(errorMessage);
@@ -261,7 +263,7 @@ export const useRemoteDesktop = (client: any) => {
         }
       } catch (err) {
         const errorMessage =
-          err instanceof Error ? err.message : "RDP connection failed";
+          err instanceof Error ? err.message : t("rdp.connectionFailed");
         setError(errorMessage);
         resetState();
         throw Error(errorMessage);
@@ -273,6 +275,7 @@ export const useRemoteDesktop = (client: any) => {
       setupCertificateHandler,
       resetState,
       settlePendingCertificate,
+      t,
     ],
   );
 

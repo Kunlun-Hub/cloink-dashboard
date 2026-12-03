@@ -37,7 +37,7 @@ export default function AgentNetworkPoliciesPage() {
       </div>
 
       <RestrictedAccess
-        page={"Agent Policies"}
+        page={t("nav.agentPolicies")}
         hasAccess={permission?.["agent_network.policies"]?.read}
       >
         <AIProvidersProvider>

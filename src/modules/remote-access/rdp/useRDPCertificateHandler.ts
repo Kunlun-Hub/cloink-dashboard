@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export interface CertificateInfo {
   raw?: Uint8Array;
@@ -52,6 +53,7 @@ export const hostFromServerAddr = (serverAddr: string): string => {
 };
 
 export const useRDPCertificateHandler = () => {
+  const { t } = useI18n();
   const [isValidating, setIsValidating] = useState(false);
 
   const calculateFingerprint = useCallback(
@@ -305,8 +307,8 @@ export const useRDPCertificateHandler = () => {
               raw: certBytes,
               fingerprint,
               hostname,
-              subject: "Unable to parse",
-              issuer: "Unable to parse",
+              subject: t("rdpCertificate.unableToParse"),
+              issuer: t("rdpCertificate.unableToParse"),
             };
           }
         }
@@ -316,7 +318,7 @@ export const useRDPCertificateHandler = () => {
         setIsValidating(false);
       }
     },
-    [parseCertificate, validateCertificate, calculateFingerprint],
+    [parseCertificate, validateCertificate, calculateFingerprint, t],
   );
 
   const acceptCertificate = useCallback(

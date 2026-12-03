@@ -3,6 +3,7 @@ import FullTooltip from "@components/FullTooltip";
 import { ScrollArea } from "@components/ScrollArea";
 import { FileKey2Icon } from "lucide-react";
 import * as React from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { CertificateCheck } from "@/interfaces/PostureCheck";
 import { useCertificateFingerprints } from "@/modules/posture-checks/helper/CertificateHelper";
 
@@ -11,6 +12,7 @@ type Props = {
   children?: React.ReactNode;
 };
 export const CertificateTooltip = ({ check, children }: Props) => {
+  const { t } = useI18n();
   const fingerprints = useCertificateFingerprints(check?.ca_certificates ?? []);
 
   return check ? (
@@ -26,8 +28,10 @@ export const CertificateTooltip = ({ check, children }: Props) => {
         >
           <div className={"px-4 pt-3"}>
             <span>
-              <span className={"text-green-500 font-semibold"}>Allow only</span>{" "}
-              peers holding a certificate issued by one of the following CAs
+              <span className={"text-green-500 font-semibold"}>
+                {t("postureChecks.allowOnly")}
+              </span>{" "}
+              {t("postureCertificate.tooltipAllowedSuffix")}
             </span>
           </div>
 
@@ -55,7 +59,9 @@ export const CertificateTooltip = ({ check, children }: Props) => {
                     >
                       {fingerprint
                         ? `SHA-256 ${fingerprint}`
-                        : `CA certificate ${index + 1}`}
+                        : t("postureCertificate.caCertificateIndex", {
+                            index: index + 1,
+                          })}
                     </span>
                   </Badge>
                 );

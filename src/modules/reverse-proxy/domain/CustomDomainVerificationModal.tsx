@@ -77,9 +77,7 @@ export const CustomDomainVerificationModal = ({
             {!cnameTarget ? (
               isNetBirdCloud() ? (
                 <Callout variant={"warning"}>
-                  No proxy clusters are currently connected. Please try again in
-                  a few minutes. If the issue persists, check your reverse proxy
-                  cluster status or contact your administrator.
+                  {t("reverseProxy.customDomainNoClusterCloud")}
                 </Callout>
               ) : (
                 <Callout variant={"warning"}>

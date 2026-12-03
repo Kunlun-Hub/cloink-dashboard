@@ -718,10 +718,19 @@ export function reduceRemoveChange(
   }
 }
 
+export type LocalizedText = {
+  key: string;
+  values?: Record<string, unknown>;
+};
+
 export type CascadePreview = {
   summary: string;
   effects: string[];
+  summaryL10n?: LocalizedText;
+  effectsL10n?: LocalizedText[];
 };
+
+type TranslateFn = (key: string, values?: Record<string, unknown>) => string;
 
 type PreviewNode = {
   id: string;
@@ -740,8 +749,74 @@ export function previewRemoveChange(
   changes: DraftChange[],
   nodes: PreviewNode[],
   edges: PreviewEdge[],
+  t?: TranslateFn,
 ): CascadePreview {
   const effects: string[] = [];
+  const effectsL10n: LocalizedText[] = [];
+
+  const pushEffect = (
+    fallback: string,
+    key: string,
+    values?: Record<string, unknown>,
+  ) => {
+    effects.push(t ? t(key, values) : fallback);
+    effectsL10n.push(values ? { key, values } : { key });
+  };
+
+  const makePreview = (
+    fallbackSummary: string,
+    key: string,
+    values?: Record<string, unknown>,
+    fixedEffects?: {
+      fallback: string;
+      key: string;
+      values?: Record<string, unknown>;
+    }[],
+  ): CascadePreview => {
+    fixedEffects?.forEach((e) => pushEffect(e.fallback, e.key, e.values));
+    return {
+      summary: t ? t(key, values) : fallbackSummary,
+      effects,
+      summaryL10n: values ? { key, values } : { key },
+      effectsL10n,
+    };
+  };
+
+  const pushPolicyEffect = (count: number) =>
+    pushEffect(
+      `Removes it from ${plural(count, "policy", "policies")}`,
+      count === 1
+        ? "controlCenter.draft.cascade.removesFromPolicySingle"
+        : "controlCenter.draft.cascade.removesFromPolicyPlural",
+      count === 1 ? undefined : { count },
+    );
+
+  const pushResourceEffect = (count: number) =>
+    pushEffect(
+      `Removes it from ${plural(count, "resource")}`,
+      count === 1
+        ? "controlCenter.draft.cascade.removesFromResourceSingle"
+        : "controlCenter.draft.cascade.removesFromResourcePlural",
+      count === 1 ? undefined : { count },
+    );
+
+  const pushRouterEffect = (count: number) =>
+    pushEffect(
+      `Drops ${plural(count, "routing-peer change")}`,
+      count === 1
+        ? "controlCenter.draft.cascade.dropsRouterChangeSingle"
+        : "controlCenter.draft.cascade.dropsRouterChangePlural",
+      count === 1 ? undefined : { count },
+    );
+
+  const pushDetachEffect = (count: number) =>
+    pushEffect(
+      `Detaches ${plural(count, "resource")} to “No Network”`,
+      count === 1
+        ? "controlCenter.draft.cascade.detachesResourceSingle"
+        : "controlCenter.draft.cascade.detachesResourcePlural",
+      count === 1 ? undefined : { count },
+    );
 
   const policiesTouchingNode = (nodeId: string) => {
     const ids = new Set<string>();
@@ -780,18 +855,14 @@ export function previewRemoveChange(
           (c.type === "create-router" || c.type === "update-router") &&
           c.groupId === change.name,
       ).length;
-      if (policyCount)
-        effects.push(
-          `Removes it from ${plural(policyCount, "policy", "policies")}`,
-        );
-      if (resourceCount)
-        effects.push(`Removes it from ${plural(resourceCount, "resource")}`);
-      if (routerCount)
-        effects.push(`Drops ${plural(routerCount, "routing-peer change")}`);
-      return {
-        summary: `Remove the new group “${change.name}”?`,
-        effects,
-      };
+      if (policyCount) pushPolicyEffect(policyCount);
+      if (resourceCount) pushResourceEffect(resourceCount);
+      if (routerCount) pushRouterEffect(routerCount);
+      return makePreview(
+        `Remove the new group “${change.name}”?`,
+        "controlCenter.draft.cascade.removeNewGroup",
+        { name: change.name },
+      );
     }
 
     case "create-network": {
@@ -801,16 +872,13 @@ export function previewRemoveChange(
         (c) =>
           c.type === "create-router" && c.networkClientId === change.clientId,
       ).length;
-      if (childCount)
-        effects.push(
-          `Detaches ${plural(childCount, "resource")} to “No Network”`,
-        );
-      if (routerCount)
-        effects.push(`Drops ${plural(routerCount, "routing-peer change")}`);
-      return {
-        summary: `Remove the new network “${change.name}”?`,
-        effects,
-      };
+      if (childCount) pushDetachEffect(childCount);
+      if (routerCount) pushRouterEffect(routerCount);
+      return makePreview(
+        `Remove the new network “${change.name}”?`,
+        "controlCenter.draft.cascade.removeNewNetwork",
+        { name: change.name },
+      );
     }
 
     case "create-resource": {
@@ -823,22 +891,27 @@ export function previewRemoveChange(
               r.destinationResource?.id === change.clientId,
           ),
       ).length;
-      if (policyCount)
-        effects.push(
-          `Removes it from ${plural(policyCount, "policy", "policies")}`,
-        );
-      return {
-        summary: `Remove the new resource “${change.name}”?`,
-        effects,
-      };
+      if (policyCount) pushPolicyEffect(policyCount);
+      return makePreview(
+        `Remove the new resource “${change.name}”?`,
+        "controlCenter.draft.cascade.removeNewResource",
+        { name: change.name },
+      );
     }
 
     case "install-peer": {
       if (change.installedPeerId) {
-        return {
-          summary: `Remove the installed peer “${change.name}” from this list?`,
-          effects: ["The peer itself stays on the canvas and in your network"],
-        };
+        return makePreview(
+          `Remove the installed peer “${change.name}” from this list?`,
+          "controlCenter.draft.cascade.removeInstalledPeer",
+          { name: change.name },
+          [
+            {
+              fallback: "The peer itself stays on the canvas and in your network",
+              key: "controlCenter.draft.cascade.installedPeerStays",
+            },
+          ],
+        );
       }
       const nodeId = `peer-${change.clientId}`;
       const policyCount = policiesTouchingNode(nodeId).size;
@@ -847,66 +920,116 @@ export function previewRemoveChange(
           (c.type === "create-router" || c.type === "update-router") &&
           c.peerId === change.clientId,
       ).length;
-      if (policyCount)
-        effects.push(
-          `Removes it from ${plural(policyCount, "policy", "policies")}`,
-        );
-      if (routerCount)
-        effects.push(`Drops ${plural(routerCount, "routing-peer change")}`);
-      effects.push("Deletes its generated setup key");
-      return {
-        summary: `Remove the peer “${change.name}”?`,
-        effects,
-      };
+      if (policyCount) pushPolicyEffect(policyCount);
+      if (routerCount) pushRouterEffect(routerCount);
+      pushEffect(
+        "Deletes its generated setup key",
+        "controlCenter.draft.cascade.deletesSetupKey",
+      );
+      return makePreview(
+        `Remove the peer “${change.name}”?`,
+        "controlCenter.draft.cascade.removePeer",
+        { name: change.name },
+      );
     }
 
     case "delete-network":
-      return {
-        summary: `Restore the network “${change.name}”?`,
-        effects: ["Re-adds it and its resources to the canvas"],
-      };
+      return makePreview(
+        `Restore the network “${change.name}”?`,
+        "controlCenter.draft.cascade.restoreNetwork",
+        { name: change.name },
+        [
+          {
+            fallback: "Re-adds it and its resources to the canvas",
+            key: "controlCenter.draft.cascade.readdsNetworkAndResources",
+          },
+        ],
+      );
     case "delete-group":
-      return {
-        summary: `Restore the group “${change.name}”?`,
-        effects: ["Re-adds it to the canvas and its policies"],
-      };
+      return makePreview(
+        `Restore the group “${change.name}”?`,
+        "controlCenter.draft.cascade.restoreGroup",
+        { name: change.name },
+        [
+          {
+            fallback: "Re-adds it to the canvas and its policies",
+            key: "controlCenter.draft.cascade.readdsGroupAndPolicies",
+          },
+        ],
+      );
     case "delete-policy":
-      return {
-        summary: `Restore the policy “${change.name}”?`,
-        effects: ["Re-adds it to the canvas"],
-      };
+      return makePreview(
+        `Restore the policy “${change.name}”?`,
+        "controlCenter.draft.cascade.restorePolicy",
+        { name: change.name },
+        [
+          {
+            fallback: "Re-adds it to the canvas",
+            key: "controlCenter.draft.cascade.readdsToCanvas",
+          },
+        ],
+      );
     case "delete-resource":
-      return {
-        summary: `Restore the resource “${change.name}”?`,
-        effects: ["Re-adds it to the canvas"],
-      };
+      return makePreview(
+        `Restore the resource “${change.name}”?`,
+        "controlCenter.draft.cascade.restoreResource",
+        { name: change.name },
+        [
+          {
+            fallback: "Re-adds it to the canvas",
+            key: "controlCenter.draft.cascade.readdsToCanvas",
+          },
+        ],
+      );
 
-    case "update-router":
-      return {
-        summary: `Revert your changes to “${
-          change.peerName ?? change.groupName ?? "routing peer"
-        }”?`,
-        effects: ["Restores the live values on the canvas"],
-      };
+    case "update-router": {
+      const targetName = change.peerName ?? change.groupName;
+      return makePreview(
+        `Revert your changes to “${targetName ?? "routing peer"}”?`,
+        targetName
+          ? "controlCenter.draft.cascade.revertChanges"
+          : "controlCenter.draft.cascade.revertRoutingPeer",
+        targetName ? { name: targetName } : undefined,
+        [
+          {
+            fallback: "Restores the live values on the canvas",
+            key: "controlCenter.draft.cascade.restoresLiveValues",
+          },
+        ],
+      );
+    }
     case "update-group":
     case "update-network":
     case "update-policy":
     case "update-resource":
-      return {
-        summary: `Revert your changes to “${change.name}”?`,
-        effects: ["Restores the live values on the canvas"],
-      };
+      return makePreview(
+        `Revert your changes to “${change.name}”?`,
+        "controlCenter.draft.cascade.revertChanges",
+        { name: change.name },
+        [
+          {
+            fallback: "Restores the live values on the canvas",
+            key: "controlCenter.draft.cascade.restoresLiveValues",
+          },
+        ],
+      );
 
     case "create-policy":
-      return { summary: `Remove the new policy “${change.name}”?`, effects };
+      return makePreview(
+        `Remove the new policy “${change.name}”?`,
+        "controlCenter.draft.cascade.removeNewPolicy",
+        { name: change.name },
+      );
     case "create-router":
-      return {
-        summary: `Remove the routing peer “${
-          change.peerName ?? change.groupName ?? ""
-        }”?`,
-        effects,
-      };
+      return makePreview(
+        `Remove the routing peer “${change.peerName ?? change.groupName ?? ""}”?`,
+        "controlCenter.draft.cascade.removeRoutingPeer",
+        { name: change.peerName ?? change.groupName ?? "" },
+      );
     default:
-      return { summary: "Remove this change?", effects };
+      return makePreview(
+        "Remove this change?",
+        "controlCenter.draft.cascade.removeThisChange",
+      );
   }
 }

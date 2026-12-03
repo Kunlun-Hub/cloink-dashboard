@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Network, NetworkRouter } from "@/interfaces/Network";
 import { usePeers } from "@/contexts/PeersProvider";
 import { useGroups } from "@/contexts/GroupsProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import {
   getRoutingPeerCount,
   RoutingPeerRow,
@@ -16,6 +17,7 @@ type Props = {
 };
 
 export const NetworkRoutingPeerCount = ({ network }: Props) => {
+  const { t } = useI18n();
   const { peers } = usePeers();
   const { groups } = useGroups();
   const { setRoutingPeerModal } = useDraftMode();
@@ -40,7 +42,8 @@ export const NetworkRoutingPeerCount = ({ network }: Props) => {
           return {
             key: r.id,
             peerOs: peer?.os,
-            name: peer?.name ?? group?.name ?? "Routing Peer",
+            name:
+              peer?.name ?? group?.name ?? t("controlCenter.entity.routingPeer"),
             isGroup: !r.peer,
             peersCount: !r.peer ? group?.peers_count ?? 0 : undefined,
             enabled: r.enabled,
@@ -49,7 +52,7 @@ export const NetworkRoutingPeerCount = ({ network }: Props) => {
         }),
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on network?.id so revalidation doesn't rebuild rows
-    [apiRouters, peers, groups, network?.id],
+    [apiRouters, peers, groups, network?.id, t],
   );
 
   return (

@@ -4,15 +4,46 @@ import Button from "@components/Button";
 import { cn } from "@utils/helpers";
 import { MessageCircleQuestion, ShieldQuestion } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { asJson, ToolPayload } from "@/modules/assistant/chat/AssistantToolActivity";
 import { useArmingDelay } from "@/modules/assistant/chat/useArmingDelay";
 import { acceptsFreeText, type PendingInputRequest } from "@/modules/assistant/hooks/useBrowserToolLoop";
+import {
+  type AssistantTranslateFn,
+  translateToolLabel,
+} from "@/modules/assistant/lib/contract";
+import { ERROR_MESSAGES } from "@/modules/assistant/lib/session-client";
 import { toolLabel } from "@/modules/assistant/lib/tools";
 
-function approvalTitle(request: PendingInputRequest): string {
-  if (request.kind !== "tool-approval" || !request.toolName)
+const KNOWN_PROMPT_KEYS: Record<string, string> = {
+  [ERROR_MESSAGES.chatTooLong]: "assistant.error.chatTooLong",
+};
+
+const KNOWN_OPTION_LABEL_KEYS: Record<string, string> = {
+  Approve: "assistant.approval.approve",
+  Cancel: "common.cancel",
+  Stop: "assistant.action.stop",
+  Allow: "assistant.approval.allow",
+  Deny: "assistant.approval.deny",
+  "Always approve": "assistant.approval.alwaysApprove",
+};
+
+function approvalTitle(
+  request: PendingInputRequest,
+  t: AssistantTranslateFn,
+): string {
+  if (request.kind !== "tool-approval" || !request.toolName) {
+    if (Object.hasOwn(KNOWN_PROMPT_KEYS, request.prompt)) {
+      const key = KNOWN_PROMPT_KEYS[request.prompt];
+      const translated = t(key);
+      return translated === key ? request.prompt : translated;
+    }
     return request.prompt;
-  return `${toolLabel(request.toolName, false)}?`;
+  }
+  const label =
+    translateToolLabel(request.toolName, t) ??
+    toolLabel(request.toolName, false);
+  return t("assistant.approval.toolTitle", { label });
 }
 
 export const isOpenQuestion = (request: PendingInputRequest): boolean =>
@@ -21,6 +52,7 @@ export const isOpenQuestion = (request: PendingInputRequest): boolean =>
 export function AssistantOpenQuestionCard({
   request,
 }: Readonly<{ request: PendingInputRequest }>) {
+  const { t } = useI18n();
   return (
     <div className="mb-3 flex items-start gap-2.5 rounded-2xl border border-nb-gray-700 bg-nb-gray-900 px-4 py-3.5">
       <MessageCircleQuestion
@@ -30,7 +62,7 @@ export function AssistantOpenQuestionCard({
         aria-hidden
       />
       <p className="min-w-0 flex-1 text-chat font-normal text-nb-gray-100">
-        {approvalTitle(request)}
+        {approvalTitle(request, t)}
       </p>
     </div>
   );
@@ -91,6 +123,7 @@ export function AssistantApprovalCard({
   onStop,
   queued = 1,
 }: Readonly<ApprovalCardProps>) {
+  const { t } = useI18n();
   // Latches on the first answer: a second one would post to a request
   // the framework has already resolved.
   const [answering, setAnswering] = useState<string | null>(null);
@@ -131,9 +164,20 @@ export function AssistantApprovalCard({
   }
 
   const labelOf = (option: Option): string => {
-    if (!approvalPair) return option.label;
-    return option === affirmative ? "Allow Once" : "Deny";
+    if (!approvalPair) {
+      if (Object.hasOwn(KNOWN_OPTION_LABEL_KEYS, option.label)) {
+        const key = KNOWN_OPTION_LABEL_KEYS[option.label];
+        const translated = t(key);
+        return translated === key ? option.label : translated;
+      }
+      return option.label;
+    }
+    return option === affirmative
+      ? t("assistant.approval.allowOnce")
+      : t("assistant.approval.deny");
   };
+
+  const title = approvalTitle(request, t);
 
   const ordered = [
     ...(negative ? [negative] : []),
@@ -187,7 +231,7 @@ export function AssistantApprovalCard({
     <div
       ref={cardRef}
       role="alertdialog"
-      aria-label={approvalTitle(request)}
+      aria-label={title}
       aria-describedby={describedBy}
       tabIndex={-1}
       onKeyDown={onKeyDown}
@@ -210,13 +254,11 @@ export function AssistantApprovalCard({
           />
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-chat font-normal text-nb-gray-100">
-            {approvalTitle(request)}
-          </p>
+          <p className="text-chat font-normal text-nb-gray-100">{title}</p>
           <p id={explanationId} className="mt-1 text-xs text-nb-gray-400">
             {request.kind === "session-limit"
-              ? "New chat starts fresh. Stop ends this answer and keeps this chat here to read."
-              : "The assistant is waiting for you. Nothing else it has been asked will run until you answer."}
+              ? t("assistant.approval.sessionLimitHelp")
+              : t("assistant.approval.waitingHelp")}
           </p>
         </div>
         {queued > 1 && (
@@ -224,7 +266,7 @@ export function AssistantApprovalCard({
             id={queueId}
             className="shrink-0 text-xs tabular-nums text-nb-gray-400"
           >
-            1 of {queued}
+            {t("assistant.approval.queueProgress", { total: queued })}
           </span>
         )}
       </div>
@@ -234,7 +276,7 @@ export function AssistantApprovalCard({
           id={payloadId}
           className="mt-3 overflow-hidden rounded-lg border border-nb-gray-800 bg-nb-gray-940"
         >
-          <ToolPayload title="Request" showHidden>
+          <ToolPayload title={t("assistant.tool.request")} showHidden>
             {payload}
           </ToolPayload>
         </div>
@@ -267,7 +309,7 @@ export function AssistantApprovalCard({
             onClick={() => canAct() && newChat()}
             className="!py-1.5 gap-2"
           >
-            New chat
+            {t("assistant.approval.newChat")}
           </Button>
         )}
         {stop && (
@@ -277,7 +319,7 @@ export function AssistantApprovalCard({
             onClick={() => canAct() && stop()}
             className="!py-1.5 gap-2"
           >
-            Stop
+            {t("assistant.action.stop")}
           </Button>
         )}
       </div>

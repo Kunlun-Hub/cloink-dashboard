@@ -65,7 +65,7 @@ function SlackModalContent({ onSave }: Readonly<ModalContentProps>) {
       return t("notificationSlack.urlError");
     }
     return "";
-  }, [url]);
+  }, [url, t]);
 
   const canConnect = !isEmpty(url) && urlError === "";
 
@@ -147,7 +147,7 @@ function SlackModalContent({ onSave }: Readonly<ModalContentProps>) {
             <Steps.Step step={1}>
               <p className={"font-normal"}>
                 {t("notificationSlack.configureWebhookStep1Prefix")} <Mark>{t("notifications.incomingWebhooks")}</Mark> {t("notificationSlack.configureWebhookStep1Middle")}
-                <Mark>{t("notifications.activateIncomingWebhooks")}</Mark> {t("notificationSlack.configureWebhookStep1To")} <Mark>On</Mark>
+                <Mark>{t("notifications.activateIncomingWebhooks")}</Mark> {t("notificationSlack.configureWebhookStep1To")} <Mark>{t("notifications.on")}</Mark>
               </p>
             </Steps.Step>
             <Steps.Step step={2}>

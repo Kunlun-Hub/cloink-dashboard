@@ -14,6 +14,31 @@ import { ActivityEvent } from "@/interfaces/ActivityEvent";
 import { useI18n } from "@/i18n/I18nProvider";
 import ActivityTypeIcon from "@/modules/activity/ActivityTypeIcon";
 
+const ACTIVITY_GROUP_KEYS: Record<string, string> = {
+  "Service User": "activity.serviceUser",
+  peer: "activity.peer",
+  user: "activity.user",
+  group: "activity.group",
+  policy: "activity.policy",
+  route: "activity.route",
+  setupkey: "activity.setupkey",
+  nameserver: "activity.nameserver",
+  network: "activity.network",
+  resource: "activity.resource",
+  service: "activity.service",
+  identityprovider: "activity.identityProvider",
+  posture: "activity.postureCheck",
+  integration: "activity.integration",
+  account: "nav.account",
+  dashboard: "activity.groupDashboard",
+  personal: "activity.groupPersonal",
+  "integrated-validator": "activity.groupIntegratedValidator",
+  reseller: "activity.groupReseller",
+  billing: "activity.groupBilling",
+  rule: "activity.groupRule",
+  transferred: "activity.groupTransferred",
+};
+
 interface MultiSelectProps {
   values: string[];
   onChange: (items: string[]) => void;
@@ -152,7 +177,9 @@ export function ActivityEventCodeSelector({
                           "!text-nb-gray-400 text-xs uppercase font-medium tracking-wider pb-1 pl-2 mb-.5"
                         }
                       >
-                        {group === "Service User" ? t("activity.serviceUser") : group}
+                        {Object.hasOwn(ACTIVITY_GROUP_KEYS, group)
+                          ? t(ACTIVITY_GROUP_KEYS[group])
+                          : group}
                       </p>
                       <div className={"grid grid-cols-1 pl-1 gap-1"}>
                         {groupItems.map((event: any) => {

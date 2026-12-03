@@ -2,6 +2,7 @@ import { notify } from "@components/Notification";
 import { useApiCall } from "@utils/api";
 import { useCallback, useSyncExternalStore } from "react";
 import { mutate } from "swr";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Group } from "@/interfaces/Group";
 import { SetupKey } from "@/interfaces/SetupKey";
 
@@ -55,6 +56,7 @@ const setupKeyUpdateBody = (
 });
 
 export function usePlaceholderArtifacts() {
+  const { t } = useI18n();
   const groupRequest = useApiCall<Group>("/groups", true);
   const keyRequest = useApiCall<SetupKey>("/setup-keys", true);
 
@@ -62,13 +64,13 @@ export function usePlaceholderArtifacts() {
   // the KEY goes first. No step aborts the rest; each records its own failure.
   const deleteNow = useCallback(
     async ({ boundGroupId, setupKeyId }: PlaceholderArtifacts) => {
-      const failed: string[] = [];
+      let failedKeyName: string | undefined;
+      let failedGroupName: string | undefined;
       const readKey = () =>
         setupKeyId
           ? keyRequest.get(`/${setupKeyId}`).catch(() => undefined)
           : Promise.resolve(undefined);
       let key = await readKey();
-      let keyUsable = false;
 
       let keyGone = true;
       if (setupKeyId) {
@@ -99,8 +101,7 @@ export function usePlaceholderArtifacts() {
         // Revoked, it can register nothing and is inert clutter, not a leftover the user
         // has to act on. Only a key that is still live is worth a toast.
         if (!salvaged) {
-          keyUsable = true;
-          failed.push(`setup key “${key?.name ?? setupKeyId}”`);
+          failedKeyName = key?.name ?? setupKeyId;
         }
       }
 
@@ -118,19 +119,25 @@ export function usePlaceholderArtifacts() {
           .del("", `/${boundGroupId}`)
           .then(() => true)
           .catch(() => false);
-        if (!ok) failed.push(`group “${group?.name ?? boundGroupId}”`);
+        if (!ok) failedGroupName = group?.name ?? boundGroupId;
       }
 
-      if (failed.length > 0) {
+      if (failedKeyName || failedGroupName) {
         notify({
-          title: "Draft cleanup",
-          description: `Could not delete the temporary ${failed.join(
-            " and ",
-          )}. Remove it manually.${
-            keyUsable
-              ? " The setup key could not be revoked either, so it stays usable until it expires."
-              : ""
-          }`,
+          title: t("controlCenter.draft.cleanupTitle"),
+          description:
+            failedKeyName && failedGroupName
+              ? t("controlCenter.draft.cleanupKeyAndGroupFailedDescription", {
+                  key: failedKeyName,
+                  group: failedGroupName,
+                })
+              : failedKeyName
+              ? t("controlCenter.draft.cleanupKeyFailedDescription", {
+                  key: failedKeyName,
+                })
+              : t("controlCenter.draft.cleanupGroupFailedDescription", {
+                  group: failedGroupName!,
+                }),
           backgroundColor: "bg-red-500",
         });
       }
@@ -139,7 +146,7 @@ export function usePlaceholderArtifacts() {
       void mutate("/peers");
       void mutate("/groups");
     },
-    [groupRequest, keyRequest],
+    [groupRequest, keyRequest, t],
   );
 
   const registerArtifacts = useCallback(
@@ -247,16 +254,19 @@ export function usePlaceholderArtifacts() {
               .catch(() => undefined);
             if (!still || still.revoked) return;
             notify({
-              title: "Draft cleanup",
-              description: `Could not revoke the temporary setup key “${
-                still.name ?? key.name ?? setupKeyId
-              }”. It stays usable until the draft is closed.`,
+              title: t("controlCenter.draft.cleanupTitle"),
+              description: t(
+                "controlCenter.draft.cleanupRevokeFailedDescription",
+                {
+                  name: still.name ?? key.name ?? setupKeyId,
+                },
+              ),
               backgroundColor: "bg-red-500",
             });
           });
       })();
     },
-    [keyRequest],
+    [keyRequest, t],
   );
 
   // Leaving draft: everything still registered is garbage.

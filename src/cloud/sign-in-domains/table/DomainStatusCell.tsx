@@ -1,16 +1,15 @@
 import FullTooltip from "@components/FullTooltip";
 import { cn } from "@utils/helpers";
 import * as React from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { DomainValidationStatus, SignInDomain } from "@/interfaces/Account";
 
 type Props = {
   domain: SignInDomain;
 };
 
-const FAILED_HINT =
-  "This domain could not be verified. Check that the TXT record is published, then try again. If it keeps failing, contact your administrator.";
-
 export default function DomainStatusCell({ domain }: Readonly<Props>) {
+  const { t } = useI18n();
   const status = domain.validation_status;
   const isVerified = status === DomainValidationStatus.VERIFIED;
   const isPending = status === DomainValidationStatus.PENDING;
@@ -18,7 +17,11 @@ export default function DomainStatusCell({ domain }: Readonly<Props>) {
 
   return (
     <FullTooltip
-      content={<div className={"text-xs max-w-xs"}>{FAILED_HINT}</div>}
+      content={
+        <div className={"text-xs max-w-xs"}>
+          {t("signInDomains.verificationFailedHint")}
+        </div>
+      }
       disabled={!isFailed}
       interactive={false}
     >
@@ -33,14 +36,19 @@ export default function DomainStatusCell({ domain }: Readonly<Props>) {
             !isVerified && !isPending && "bg-red-500",
           )}
         />
-        {statusLabel(status)}
+        {statusLabel(status, t)}
       </div>
     </FullTooltip>
   );
 }
 
-function statusLabel(status: DomainValidationStatus) {
-  if (status === DomainValidationStatus.VERIFIED) return "Verified";
-  if (status === DomainValidationStatus.PENDING) return "Pending";
-  return "Unverified";
+function statusLabel(
+  status: DomainValidationStatus,
+  t: (key: string) => string,
+) {
+  if (status === DomainValidationStatus.VERIFIED)
+    return t("signInDomains.statusVerified");
+  if (status === DomainValidationStatus.PENDING)
+    return t("signInDomains.statusPending");
+  return t("signInDomains.statusUnverified");
 }

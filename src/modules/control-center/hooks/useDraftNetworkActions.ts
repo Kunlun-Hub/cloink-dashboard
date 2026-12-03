@@ -2,6 +2,7 @@ import { notify } from "@components/Notification";
 import useFetchApi from "@utils/api";
 import { Node, useReactFlow } from "@xyflow/react";
 import { useCallback } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Group } from "@/interfaces/Group";
 import { Network, NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
@@ -38,6 +39,7 @@ export const getNetworkRef = (node?: Node): DraftNetworkRef | undefined => {
 
 // Changeset-only: the API is called on deploy.
 export function useDraftNetworkActions() {
+  const { t } = useI18n();
   const reactFlow = useReactFlow();
   const { data: networks } = useFetchApi<Network[]>("/networks");
   const { updateDraftPolicy } = useControlCenterPolicy();
@@ -395,8 +397,7 @@ export function useDraftNetworkActions() {
           // rename the deploy never carries, so refuse the save outright.
           notify({
             title: resource?.name ?? name,
-            description:
-              "The resource's network could not be determined, so the edit was not saved.",
+            description: t("controlCenter.draft.resourceNetworkUnknownError"),
             backgroundColor: "bg-red-500",
           });
           return;
@@ -470,6 +471,7 @@ export function useDraftNetworkActions() {
       assignResourceToNetwork,
       syncDraftResource,
       trackUpdateResource,
+      t,
     ],
   );
 

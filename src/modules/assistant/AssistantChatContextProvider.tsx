@@ -11,8 +11,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import type { PageContextEntry, PageContextType } from "@/interfaces/Assistant";
-import { buildPageContextMarker } from "./lib/contract";
+import { type AssistantTranslateFn, buildPageContextMarker } from "./lib/contract";
 
 interface AssistantChatContextState {
   entry: PageContextEntry | null;
@@ -127,7 +128,7 @@ interface RouteRule {
   type: PageContextType;
   idParam?: string;
   tabParam?: string;
-  label?: string;
+  labelKey?: string;
 }
 
 const ROUTES: RouteRule[] = [
@@ -135,14 +136,41 @@ const ROUTES: RouteRule[] = [
   { path: "/group", type: "group", idParam: "id" },
   { path: "/network", type: "network", idParam: "id" },
   { path: "/team/user", type: "user", idParam: "id" },
-  { path: "/settings", type: "settings", tabParam: "tab", label: "Settings" },
+  {
+    path: "/settings",
+    type: "settings",
+    tabParam: "tab",
+    labelKey: "nav.settings",
+  },
   {
     path: "/integrations",
     type: "integration",
     tabParam: "tab",
-    label: "Integrations",
+    labelKey: "nav.integrations",
   },
 ];
+
+const TAB_LABEL_KEYS: Record<string, string> = {
+  authentication: "settings.authentication",
+  "setup-keys": "settings.setupKeys",
+  "identity-providers": "settings.identityProviders",
+  groups: "settings.groups",
+  permissions: "settings.permissions",
+  networks: "settings.networks",
+  clients: "settings.clients",
+  metrics: "settings.metrics",
+  branding: "settings.branding",
+  email: "settings.email",
+  "version-releases": "settings.versionReleases",
+  "danger-zone": "settings.dangerZone",
+  notifications: "notifications.title",
+  "plans-and-billing": "billing.plansAndBilling",
+  invoices: "invoices.title",
+  "identity-provider": "idpSync.title",
+  sso: "sso.title",
+  "event-streaming": "eventStreaming.title",
+  edr: "edr.title",
+};
 
 const ACRONYMS = new Set(["edr", "idp", "sso", "dns", "api", "msp", "ssh"]);
 
@@ -165,6 +193,7 @@ const TAB = /^[a-z0-9][a-z0-9-]{0,31}$/;
 function routeEntry(
   pathname: string,
   params: URLSearchParams,
+  t: AssistantTranslateFn,
 ): PageContextEntry | null {
   const rule = ROUTES.find((candidate) => candidate.path === pathname);
   if (!rule) return null;
@@ -172,29 +201,34 @@ function routeEntry(
   const id = rule.idParam ? params.get(rule.idParam) : null;
   if (id) return ID.test(id) ? { key: `${rule.type}:${id}`, type: rule.type, id } : null;
 
+  const routeLabel = rule.labelKey ? t(rule.labelKey) : undefined;
   const tab = rule.tabParam ? params.get(rule.tabParam) : null;
   if (tab && TAB.test(tab)) {
+    const tabLabel = Object.hasOwn(TAB_LABEL_KEYS, tab)
+      ? t(TAB_LABEL_KEYS[tab])
+      : prettyTab(tab);
     return {
       key: `${rule.type}:${tab}`,
       type: rule.type,
-      label: `${rule.label ?? rule.type} · ${prettyTab(tab)}`,
+      label: `${routeLabel ?? rule.type} · ${tabLabel}`,
     };
   }
 
   if (rule.idParam) return null;
 
-  return rule.label
-    ? { key: rule.type, type: rule.type, label: rule.label }
+  return routeLabel
+    ? { key: rule.type, type: rule.type, label: routeLabel }
     : null;
 }
 
 function AssistantRouteWatcher() {
   const pathname = usePathname();
   const params = useSearchParams();
+  const { t } = useI18n();
 
   const entry = useMemo(
-    () => routeEntry(pathname ?? "", new URLSearchParams(params?.toString())),
-    [pathname, params],
+    () => routeEntry(pathname ?? "", new URLSearchParams(params?.toString()), t),
+    [pathname, params, t],
   );
 
   useRegisterPageContext(entry);

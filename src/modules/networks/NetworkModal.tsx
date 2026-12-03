@@ -79,8 +79,8 @@ export const NetworkModalContent = ({
   const updateNetwork = async () => {
     notify({
       title: name,
-      description: "Network updated successfully.",
-      loadingMessage: "Updating network...",
+      description: t("network.updated"),
+      loadingMessage: t("network.updating"),
       promise: update({ name, description }, `/${network?.id}`).then((n) => {
         onUpdated?.(n);
       }),
@@ -90,8 +90,8 @@ export const NetworkModalContent = ({
   const createNetwork = async () => {
     notify({
       title: name,
-      description: "Network created successfully.",
-      loadingMessage: "Creating network...",
+      description: t("network.created"),
+      loadingMessage: t("network.creating"),
       promise: create({ name, description }).then((n) => {
         onCreated?.(n);
       }),
@@ -105,11 +105,11 @@ export const NetworkModalContent = ({
     >
       <ModalHeader
         icon={<NetworkRoutesIcon className={"fill-current"} />}
-        title={network ? "Update Network" : "Add Network"}
+        title={
+          network ? t("network.modalUpdateTitle") : t("network.modalAddTitle")
+        }
         description={
-          network
-            ? network.name
-            : "Access internal resources in LANs and VPC by adding a network."
+          network ? network.name : t("network.modalAddDescription")
         }
         color={"netbird"}
       />

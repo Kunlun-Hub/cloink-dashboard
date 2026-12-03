@@ -3,6 +3,7 @@
 import { cn } from "@utils/helpers";
 import { ArrowUp, Check, X } from "lucide-react";
 import { useState } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { useArmingDelay } from "@/modules/assistant/chat/useArmingDelay";
 
 // Strict: anything with a word in it returns null, so it is sent as written.
@@ -46,6 +47,7 @@ export function AssistantQuestionCard({
   onAnswer,
   onDismiss,
 }: Readonly<QuestionCardProps>) {
+  const { t } = useI18n();
   const [picked, setPicked] = useState<number[]>([]);
 
   const isArmed = useArmingDelay();
@@ -73,8 +75,8 @@ export function AssistantQuestionCard({
         <button
           type="button"
           onClick={() => isArmed() && onDismiss()}
-          aria-label="Dismiss"
-          title="Dismiss"
+          aria-label={t("assistant.question.dismiss")}
+          title={t("assistant.question.dismiss")}
           className="-mr-1.5 -mt-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-nb-gray-300 transition-colors hover:bg-nb-gray-800 hover:text-nb-gray-100"
         >
           <X size={15} />
@@ -133,12 +135,12 @@ export function AssistantQuestionCard({
       {multi && (
         <div className="mt-2.5 flex items-end justify-between gap-2">
           <span className="pb-1 text-xs text-nb-gray-400">
-            {picked.length} selected
+            {t("assistant.question.selectedCount", { count: picked.length })}
           </span>
 
           <button
             type="button"
-            aria-label="Send"
+            aria-label={t("assistant.action.send")}
             disabled={picked.length === 0}
             onClick={() => isArmed() && onAnswer(picked)}
             className={cn(

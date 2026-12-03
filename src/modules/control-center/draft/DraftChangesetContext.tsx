@@ -11,6 +11,7 @@ import React, {
 import { Group } from "@/interfaces/Group";
 import { Permission } from "@/interfaces/Permission";
 import { Policy } from "@/interfaces/Policy";
+import { useI18n } from "@/i18n/I18nProvider";
 import type {
   ProviderConnectInput,
   ProviderUpdateInput,
@@ -406,53 +407,147 @@ export const getChangeApiCall = (change: DraftChange): string => {
   }
 };
 
+type TranslateFn = (key: string, values?: Record<string, unknown>) => string;
+
+const tr = (
+  t: TranslateFn | undefined,
+  key: string,
+  fallback: string,
+  values?: Record<string, unknown>,
+) => (t ? t(key, values) : fallback);
+
 export const getChangeLabel = (
   change: DraftChange,
+  t?: TranslateFn,
 ): { title: string; detail?: string } => {
   switch (change.type) {
     case "create-group": {
       const parts = [];
       if (change.peerIds.length > 0)
         parts.push(
-          `${change.peerIds.length} peer${
-            change.peerIds.length !== 1 ? "s" : ""
-          }`,
+          change.peerIds.length === 1
+            ? tr(t, "controlCenter.draft.change.peerCountSingle", "1 peer")
+            : tr(
+                t,
+                "controlCenter.draft.change.peerCountPlural",
+                `${change.peerIds.length} peers`,
+                { count: change.peerIds.length },
+              ),
         );
       if (change.resourceIds.length > 0)
         parts.push(
-          `${change.resourceIds.length} resource${
-            change.resourceIds.length !== 1 ? "s" : ""
-          }`,
+          change.resourceIds.length === 1
+            ? tr(
+                t,
+                "controlCenter.draft.change.resourceCountSingle",
+                "1 resource",
+              )
+            : tr(
+                t,
+                "controlCenter.draft.change.resourceCountPlural",
+                `${change.resourceIds.length} resources`,
+                { count: change.resourceIds.length },
+              ),
         );
+      const joined = parts.join(", ");
       return {
-        title: `Create group “${change.name}”`,
-        detail: parts.length > 0 ? `with ${parts.join(", ")}` : undefined,
+        title: tr(
+          t,
+          "controlCenter.draft.change.createGroupTitle",
+          `Create group “${change.name}”`,
+          { name: change.name },
+        ),
+        detail:
+          parts.length > 0
+            ? tr(
+                t,
+                "controlCenter.draft.change.withDetail",
+                `with ${joined}`,
+                { parts: joined },
+              )
+            : undefined,
       };
     }
     case "update-group": {
       const parts = [];
       if (change.name !== change.originalName)
-        parts.push(`renamed from “${change.originalName}”`);
+        parts.push(
+          tr(
+            t,
+            "controlCenter.draft.change.renamedFrom",
+            `renamed from “${change.originalName}”`,
+            { name: change.originalName },
+          ),
+        );
       const count = change.peerIds.length + change.resourceIds.length;
-      if (count > 0) parts.push(`+${count} member${count !== 1 ? "s" : ""}`);
+      if (count > 0)
+        parts.push(
+          count === 1
+            ? tr(
+                t,
+                "controlCenter.draft.change.addedMemberSingle",
+                "+1 member",
+              )
+            : tr(
+                t,
+                "controlCenter.draft.change.addedMemberPlural",
+                `+${count} members`,
+                { count },
+              ),
+        );
       const removed =
         (change.removedPeerIds?.length ?? 0) +
         (change.removedResourceIds?.length ?? 0);
       if (removed > 0)
-        parts.push(`−${removed} member${removed !== 1 ? "s" : ""}`);
+        parts.push(
+          removed === 1
+            ? tr(
+                t,
+                "controlCenter.draft.change.removedMemberSingle",
+                "−1 member",
+              )
+            : tr(
+                t,
+                "controlCenter.draft.change.removedMemberPlural",
+                `−${removed} members`,
+                { count: removed },
+              ),
+        );
       return {
-        title: `Update group “${change.name}”`,
+        title: tr(
+          t,
+          "controlCenter.draft.change.updateGroupTitle",
+          `Update group “${change.name}”`,
+          { name: change.name },
+        ),
         detail: parts.length > 0 ? parts.join(", ") : undefined,
       };
     }
     case "delete-group":
-      return { title: `Delete group “${change.name}”` };
+      return {
+        title: tr(
+          t,
+          "controlCenter.draft.change.deleteGroupTitle",
+          `Delete group “${change.name}”`,
+          { name: change.name },
+        ),
+      };
     case "update-policy": {
       if (change.origin === "toggle") {
         return {
-          title: `${change.policy.enabled ? "Enable" : "Disable"} policy “${
-            change.name
-          }”`,
+          title: change.policy.enabled
+            ? tr(
+                t,
+                "controlCenter.draft.change.enablePolicyTitle",
+                `Enable policy “${change.name}”`,
+                { name: change.name },
+              )
+            : tr(
+                t,
+                "controlCenter.draft.change.disablePolicyTitle",
+                `Disable policy “${change.name}”`,
+                { name: change.name },
+              ),
         };
       }
     }
@@ -463,140 +558,366 @@ export const getChangeLabel = (
         ((groups as Group[]) ?? [])
           .map((g) => (typeof g === "string" ? g : g.name))
           .join(", ");
-      const source = rule?.sourceResource ? "Resource" : names(rule?.sources);
+      const resourceWord = tr(t, "controlCenter.template.resource", "Resource");
+      const source = rule?.sourceResource ? resourceWord : names(rule?.sources);
       const destination = rule?.destinationResource
-        ? "Resource"
+        ? resourceWord
         : names(rule?.destinations);
       return {
-        title: `${
-          change.type === "create-policy" ? "Create" : "Update"
-        } policy “${change.name}”`,
+        title:
+          change.type === "create-policy"
+            ? tr(
+                t,
+                "controlCenter.draft.change.createPolicyTitle",
+                `Create policy “${change.name}”`,
+                { name: change.name },
+              )
+            : tr(
+                t,
+                "controlCenter.draft.change.updatePolicyTitle",
+                `Update policy “${change.name}”`,
+                { name: change.name },
+              ),
         detail:
           source || destination ? `${source} → ${destination}` : undefined,
       };
     }
     case "delete-policy":
-      return { title: `Delete policy “${change.name}”` };
+      return {
+        title: tr(
+          t,
+          "controlCenter.draft.change.deletePolicyTitle",
+          `Delete policy “${change.name}”`,
+          { name: change.name },
+        ),
+      };
     case "create-network":
       return {
-        title: `Create network “${change.name}”`,
+        title: tr(
+          t,
+          "controlCenter.draft.change.createNetworkTitle",
+          `Create network “${change.name}”`,
+          { name: change.name },
+        ),
         detail: change.description || undefined,
       };
     case "update-network": {
       const parts = [];
       if (change.name !== change.originalName)
-        parts.push(`renamed from “${change.originalName}”`);
+        parts.push(
+          tr(
+            t,
+            "controlCenter.draft.change.renamedFrom",
+            `renamed from “${change.originalName}”`,
+            { name: change.originalName },
+          ),
+        );
       if ((change.description ?? "") !== (change.originalDescription ?? ""))
-        parts.push("description changed");
+        parts.push(
+          tr(
+            t,
+            "controlCenter.draft.change.descriptionChanged",
+            "description changed",
+          ),
+        );
       return {
-        title: `Update network “${change.name}”`,
+        title: tr(
+          t,
+          "controlCenter.draft.change.updateNetworkTitle",
+          `Update network “${change.name}”`,
+          { name: change.name },
+        ),
         detail: parts.length > 0 ? parts.join(", ") : undefined,
       };
     }
     case "create-resource":
       return {
         title: change.networkName
-          ? `Create resource “${change.name}” in “${change.networkName}”`
-          : `Create resource “${change.name}”`,
+          ? tr(
+              t,
+              "controlCenter.draft.change.createResourceInNetworkTitle",
+              `Create resource “${change.name}” in “${change.networkName}”`,
+              { name: change.name, network: change.networkName },
+            )
+          : tr(
+              t,
+              "controlCenter.draft.change.createResourceTitle",
+              `Create resource “${change.name}”`,
+              { name: change.name },
+            ),
         detail: change.address,
       };
     case "create-router":
       return {
         title: change.peerId
-          ? `Add routing peer “${change.peerName ?? change.peerId}” to “${
-              change.networkName
-            }”`
-          : `Add routing peer group “${
-              change.groupName ?? change.groupId
-            }” to “${change.networkName}”`,
+          ? tr(
+              t,
+              "controlCenter.draft.change.addRoutingPeerTitle",
+              `Add routing peer “${change.peerName ?? change.peerId}” to “${
+                change.networkName
+              }”`,
+              {
+                peer: change.peerName ?? change.peerId,
+                network: change.networkName,
+              },
+            )
+          : tr(
+              t,
+              "controlCenter.draft.change.addRoutingPeerGroupTitle",
+              `Add routing peer group “${
+                change.groupName ?? change.groupId
+              }” to “${change.networkName}”`,
+              {
+                group: change.groupName ?? change.groupId,
+                network: change.networkName,
+              },
+            ),
       };
     case "update-router":
       return {
         title: change.peerId
-          ? `Update routing peer “${change.peerName ?? change.peerId}” in “${
-              change.networkName
-            }”`
-          : `Update routing peer group “${
-              change.groupName ?? change.groupId
-            }” in “${change.networkName}”`,
+          ? tr(
+              t,
+              "controlCenter.draft.change.updateRoutingPeerTitle",
+              `Update routing peer “${change.peerName ?? change.peerId}” in “${
+                change.networkName
+              }”`,
+              {
+                peer: change.peerName ?? change.peerId,
+                network: change.networkName,
+              },
+            )
+          : tr(
+              t,
+              "controlCenter.draft.change.updateRoutingPeerGroupTitle",
+              `Update routing peer group “${
+                change.groupName ?? change.groupId
+              }” in “${change.networkName}”`,
+              {
+                group: change.groupName ?? change.groupId,
+                network: change.networkName,
+              },
+            ),
       };
     case "update-resource":
       return {
-        title: `${change.enabled ? "Enable" : "Disable"} resource “${
-          change.name
-        }” in “${change.networkName}”`,
+        title: change.enabled
+          ? tr(
+              t,
+              "controlCenter.draft.change.enableResourceTitle",
+              `Enable resource “${change.name}” in “${change.networkName}”`,
+              { name: change.name, network: change.networkName },
+            )
+          : tr(
+              t,
+              "controlCenter.draft.change.disableResourceTitle",
+              `Disable resource “${change.name}” in “${change.networkName}”`,
+              { name: change.name, network: change.networkName },
+            ),
       };
     case "delete-resource":
       return {
-        title: `Delete resource “${change.name}” from “${change.networkName}”`,
+        title: tr(
+          t,
+          "controlCenter.draft.change.deleteResourceTitle",
+          `Delete resource “${change.name}” from “${change.networkName}”`,
+          { name: change.name, network: change.networkName },
+        ),
       };
     case "delete-network":
       return {
-        title: `Delete network “${change.name}”`,
-        detail: "its resources and routing peers are removed too",
+        title: tr(
+          t,
+          "controlCenter.draft.change.deleteNetworkTitle",
+          `Delete network “${change.name}”`,
+          { name: change.name },
+        ),
+        detail: tr(
+          t,
+          "controlCenter.draft.change.deleteNetworkDetail",
+          "its resources and routing peers are removed too",
+        ),
       };
     case "create-provider":
       return {
-        title: `Connect provider “${change.name}”`,
+        title: tr(
+          t,
+          "controlCenter.draft.change.createProviderTitle",
+          `Connect provider “${change.name}”`,
+          { name: change.name },
+        ),
         detail: change.input.upstreamUrl || undefined,
       };
     case "update-provider":
       return {
         title:
           change.origin === "toggle"
-            ? `${change.updates.enabled ? "Enable" : "Disable"} provider “${
-                change.name
-              }”`
-            : `Update provider “${change.name}”`,
+            ? change.updates.enabled
+              ? tr(
+                  t,
+                  "controlCenter.draft.change.enableProviderTitle",
+                  `Enable provider “${change.name}”`,
+                  { name: change.name },
+                )
+              : tr(
+                  t,
+                  "controlCenter.draft.change.disableProviderTitle",
+                  `Disable provider “${change.name}”`,
+                  { name: change.name },
+                )
+            : tr(
+                t,
+                "controlCenter.draft.change.updateProviderTitle",
+                `Update provider “${change.name}”`,
+                { name: change.name },
+              ),
       };
     case "delete-provider":
-      return { title: `Delete provider “${change.name}”` };
-    case "create-agent-policy":
       return {
-        title: `Create agent policy “${change.name}”`,
-        detail: `${change.policy.sourceGroups.length} group${
-          change.policy.sourceGroups.length !== 1 ? "s" : ""
-        } → ${change.policy.destinationProviderIds.length} provider${
-          change.policy.destinationProviderIds.length !== 1 ? "s" : ""
-        }`,
+        title: tr(
+          t,
+          "controlCenter.draft.change.deleteProviderTitle",
+          `Delete provider “${change.name}”`,
+          { name: change.name },
+        ),
       };
+    case "create-agent-policy": {
+      const groupCount = change.policy.sourceGroups.length;
+      const providerCount = change.policy.destinationProviderIds.length;
+      const groupPart =
+        groupCount === 1
+          ? tr(t, "controlCenter.draft.change.groupCountSingle", "1 group")
+          : tr(
+              t,
+              "controlCenter.draft.change.groupCountPlural",
+              `${groupCount} groups`,
+              { count: groupCount },
+            );
+      const providerPart =
+        providerCount === 1
+          ? tr(
+              t,
+              "controlCenter.draft.change.providerCountSingle",
+              "1 provider",
+            )
+          : tr(
+              t,
+              "controlCenter.draft.change.providerCountPlural",
+              `${providerCount} providers`,
+              { count: providerCount },
+            );
+      return {
+        title: tr(
+          t,
+          "controlCenter.draft.change.createAgentPolicyTitle",
+          `Create agent policy “${change.name}”`,
+          { name: change.name },
+        ),
+        detail: `${groupPart} → ${providerPart}`,
+      };
+    }
     case "update-agent-policy":
       return {
         title:
           change.origin === "toggle"
-            ? `${change.policy.enabled ? "Enable" : "Disable"} agent policy “${
-                change.name
-              }”`
-            : `Update agent policy “${change.name}”`,
+            ? change.policy.enabled
+              ? tr(
+                  t,
+                  "controlCenter.draft.change.enableAgentPolicyTitle",
+                  `Enable agent policy “${change.name}”`,
+                  { name: change.name },
+                )
+              : tr(
+                  t,
+                  "controlCenter.draft.change.disableAgentPolicyTitle",
+                  `Disable agent policy “${change.name}”`,
+                  { name: change.name },
+                )
+            : tr(
+                t,
+                "controlCenter.draft.change.updateAgentPolicyTitle",
+                `Update agent policy “${change.name}”`,
+                { name: change.name },
+              ),
       };
     case "delete-agent-policy":
-      return { title: `Delete agent policy “${change.name}”` };
+      return {
+        title: tr(
+          t,
+          "controlCenter.draft.change.deleteAgentPolicyTitle",
+          `Delete agent policy “${change.name}”`,
+          { name: change.name },
+        ),
+      };
     case "update-user-groups": {
       const parts = [];
       if (change.addedGroupNames.length > 0) {
-        parts.push(`added to ${change.addedGroupNames.join(", ")}`);
+        const added = change.addedGroupNames.join(", ");
+        parts.push(
+          tr(
+            t,
+            "controlCenter.draft.change.addedToGroups",
+            `added to ${added}`,
+            { groups: added },
+          ),
+        );
       }
       if (change.removedGroupNames.length > 0) {
-        parts.push(`removed from ${change.removedGroupNames.join(", ")}`);
+        const removed = change.removedGroupNames.join(", ");
+        parts.push(
+          tr(
+            t,
+            "controlCenter.draft.change.removedFromGroups",
+            `removed from ${removed}`,
+            { groups: removed },
+          ),
+        );
       }
       return {
-        title: `Update groups for “${change.name}”`,
+        title: tr(
+          t,
+          "controlCenter.draft.change.updateUserGroupsTitle",
+          `Update groups for “${change.name}”`,
+          { name: change.name },
+        ),
         detail: parts.length > 0 ? parts.join(", ") : undefined,
       };
     }
     case "install-peer":
       if (change.installedPeerId) {
         return {
-          title: `Peer “${change.name}” installed`,
-          detail: "it joined your network — nothing left to deploy for it",
+          title: tr(
+            t,
+            "controlCenter.draft.change.peerInstalledTitle",
+            `Peer “${change.name}” installed`,
+            { name: change.name },
+          ),
+          detail: tr(
+            t,
+            "controlCenter.draft.change.peerInstalledDetail",
+            "it joined your network — nothing left to deploy for it",
+          ),
         };
       }
       return {
-        title: `Install peer “${change.name}”`,
+        title: tr(
+          t,
+          "controlCenter.draft.change.installPeerTitle",
+          `Install peer “${change.name}”`,
+          { name: change.name },
+        ),
         detail:
           change.kind === "user-device"
-            ? "select an existing peer or install a new one"
-            : "install to complete the draft changes that reference it",
+            ? tr(
+                t,
+                "controlCenter.draft.change.installUserDeviceDetail",
+                "select an existing peer or install a new one",
+              )
+            : tr(
+                t,
+                "controlCenter.draft.change.installPeerDetail",
+                "install to complete the draft changes that reference it",
+              ),
       };
   }
 };
@@ -617,21 +938,32 @@ export type ChangeIssue = {
 export const getChangeIssue = (
   change: DraftChange,
   changes: DraftChange[],
+  t?: TranslateFn,
 ): ChangeIssue | undefined => {
   // Stripped bare by a group deletion; blocked here so the deploy never
   // refuses it mid-run.
   if (change.type === "create-policy" && isEmptiedPolicy(change.policy)) {
     return {
-      label: "Incomplete",
-      message: `Policy “${change.name}” lost a side to a group deletion. Give it a source and a destination, or remove it.`,
+      label: tr(t, "controlCenter.draft.issue.incomplete", "Incomplete"),
+      message: tr(
+        t,
+        "controlCenter.draft.issue.createPolicyEmptied",
+        `Policy “${change.name}” lost a side to a group deletion. Give it a source and a destination, or remove it.`,
+        { name: change.name },
+      ),
       resolvable: true,
     };
   }
   // A canvas removal can leave a pending edit's policy one-sided.
   if (change.type === "update-policy" && isEmptiedPolicy(change.policy)) {
     return {
-      label: "Incomplete",
-      message: `Policy “${change.name}” is missing a source or a destination. Give it both, or remove this change to revert to the live policy.`,
+      label: tr(t, "controlCenter.draft.issue.incomplete", "Incomplete"),
+      message: tr(
+        t,
+        "controlCenter.draft.issue.updatePolicyEmptied",
+        `Policy “${change.name}” is missing a source or a destination. Give it both, or remove this change to revert to the live policy.`,
+        { name: change.name },
+      ),
       resolvable: true,
     };
   }
@@ -641,8 +973,13 @@ export const getChangeIssue = (
     !change.networkClientId
   ) {
     return {
-      label: "No Network",
-      message: `Resource “${change.name}” has no network assigned. Assign it to a network before deploying.`,
+      label: tr(t, "controlCenter.noNetwork", "No Network"),
+      message: tr(
+        t,
+        "controlCenter.draft.issue.resourceNoNetwork",
+        `Resource “${change.name}” has no network assigned. Assign it to a network before deploying.`,
+        { name: change.name },
+      ),
       resolvable: true,
     };
   }
@@ -656,22 +993,46 @@ export const getChangeIssue = (
       .join(", ");
     const subject =
       change.type === "create-resource" || change.type === "update-resource"
-        ? `Resource “${change.name}”`
+        ? tr(
+            t,
+            "controlCenter.draft.issue.subjectResource",
+            `Resource “${change.name}”`,
+            { name: change.name },
+          )
         : change.type === "create-router" || change.type === "update-router"
-        ? `Routing peer in “${change.networkName}”`
+        ? tr(
+            t,
+            "controlCenter.draft.issue.subjectRouter",
+            `Routing peer in “${change.networkName}”`,
+            { network: change.networkName },
+          )
         : change.type === "update-user-groups"
         ? `“${change.name}”`
         : change.type === "create-agent-policy" ||
           change.type === "update-agent-policy"
-        ? `Agent policy “${change.name}”`
-        : "This change";
+        ? tr(
+            t,
+            "controlCenter.draft.issue.subjectAgentPolicy",
+            `Agent policy “${change.name}”`,
+            { name: change.name },
+          )
+        : tr(t, "controlCenter.draft.issue.subjectThisChange", "This change");
     return {
-      label: "Group deleted",
-      message: `${subject} references ${
-        deletedGroups.length === 1 ? "group" : "groups"
-      } ${list}, marked for deletion in this draft. The deletion is refused while anything references ${
-        deletedGroups.length === 1 ? "it" : "them"
-      } — take the group off this change, or discard the deletion.`,
+      label: tr(t, "controlCenter.draft.issue.groupDeleted", "Group deleted"),
+      message:
+        deletedGroups.length === 1
+          ? tr(
+              t,
+              "controlCenter.draft.issue.referencesDeletedGroupSingle",
+              `${subject} references group ${list}, marked for deletion in this draft. The deletion is refused while anything references it — take the group off this change, or discard the deletion.`,
+              { subject, groups: list },
+            )
+          : tr(
+              t,
+              "controlCenter.draft.issue.referencesDeletedGroupPlural",
+              `${subject} references groups ${list}, marked for deletion in this draft. The deletion is refused while anything references them — take the group off this change, or discard the deletion.`,
+              { subject, groups: list },
+            ),
     };
   }
   // Orphan guard: removing the placeholder drops its install-peer step while
@@ -683,11 +1044,16 @@ export const getChangeIssue = (
       (c) => c.type === "install-peer" && c.clientId === change.peerId,
     )
   ) {
+    const peerLabel =
+      change.peerName ?? tr(t, "controlCenter.entity.peerLower", "peer");
     return {
-      label: "Install",
-      message: `Routing peer “${
-        change.peerName ?? "peer"
-      }” must be installed before ${change.networkName} can be deployed, and it is no longer on the canvas — re-add it, or remove this routing peer.`,
+      label: tr(t, "common.install", "Install"),
+      message: tr(
+        t,
+        "controlCenter.draft.issue.routerOrphanedPeer",
+        `Routing peer “${peerLabel}” must be installed before ${change.networkName} can be deployed, and it is no longer on the canvas — re-add it, or remove this routing peer.`,
+        { peer: peerLabel, network: change.networkName },
+      ),
     };
   }
   if (
@@ -701,8 +1067,13 @@ export const getChangeIssue = (
       (providers !== undefined && providers.length === 0)
     ) {
       return {
-        label: "Incomplete",
-        message: `Agent policy “${change.name}” needs at least one source group and one provider.`,
+        label: tr(t, "controlCenter.draft.issue.incomplete", "Incomplete"),
+        message: tr(
+          t,
+          "controlCenter.draft.issue.agentPolicyIncomplete",
+          `Agent policy “${change.name}” needs at least one source group and one provider.`,
+          { name: change.name },
+        ),
         resolvable: true,
       };
     }
@@ -715,12 +1086,25 @@ export const getChangeIssue = (
     if (named.length > 0) {
       const list = named.map((id) => `“${doomedProviders.get(id)}”`).join(", ");
       return {
-        label: "Provider deleted",
-        message: `Agent policy “${change.name}” references ${
-          named.length === 1 ? "provider" : "providers"
-        } ${list}, marked for deletion in this draft. Take ${
-          named.length === 1 ? "it" : "them"
-        } off the policy, or discard the deletion.`,
+        label: tr(
+          t,
+          "controlCenter.draft.issue.providerDeleted",
+          "Provider deleted",
+        ),
+        message:
+          named.length === 1
+            ? tr(
+                t,
+                "controlCenter.draft.issue.referencesDeletedProviderSingle",
+                `Agent policy “${change.name}” references provider ${list}, marked for deletion in this draft. Take it off the policy, or discard the deletion.`,
+                { name: change.name, providers: list },
+              )
+            : tr(
+                t,
+                "controlCenter.draft.issue.referencesDeletedProviderPlural",
+                `Agent policy “${change.name}” references providers ${list}, marked for deletion in this draft. Take them off the policy, or discard the deletion.`,
+                { name: change.name, providers: list },
+              ),
       };
     }
     const draftProviderIds = new Set(
@@ -733,8 +1117,17 @@ export const getChangeIssue = (
     );
     if (orphaned.length > 0) {
       return {
-        label: "Provider missing",
-        message: `Agent policy “${change.name}” references a provider that is no longer in this draft. Pick another provider for it.`,
+        label: tr(
+          t,
+          "controlCenter.draft.issue.providerMissing",
+          "Provider missing",
+        ),
+        message: tr(
+          t,
+          "controlCenter.draft.issue.referencesMissingProvider",
+          `Agent policy “${change.name}” references a provider that is no longer in this draft. Pick another provider for it.`,
+          { name: change.name },
+        ),
       };
     }
   }
@@ -743,18 +1136,33 @@ export const getChangeIssue = (
     // A peer waiting to register still blocks deploy until it upgrades.
     if (change.setupKeyId) {
       return {
-        label: "Waiting",
+        label: tr(t, "controlCenter.waitingForRegistration", "Waiting"),
         waiting: true,
-        message: `Waiting for “${change.name}” to register after install.`,
+        message: tr(
+          t,
+          "controlCenter.draft.issue.waitingForPeer",
+          `Waiting for “${change.name}” to register after install.`,
+          { name: change.name },
+        ),
         resolvable: true,
       };
     }
     return {
-      label: "Install",
+      label: tr(t, "common.install", "Install"),
       message:
         change.kind === "user-device"
-          ? `Peer “${change.name}” must be installed or selected before deploying.`
-          : `Peer “${change.name}” must be installed before deploying.`,
+          ? tr(
+              t,
+              "controlCenter.draft.issue.installUserDevice",
+              `Peer “${change.name}” must be installed or selected before deploying.`,
+              { name: change.name },
+            )
+          : tr(
+              t,
+              "controlCenter.draft.issue.installPeer",
+              `Peer “${change.name}” must be installed before deploying.`,
+              { name: change.name },
+            ),
       resolvable: true,
     };
   }
@@ -846,6 +1254,7 @@ export const getCanvasWarnings = (
     data?: Record<string, unknown>;
   }[],
   changes: DraftChange[],
+  t?: TranslateFn,
 ): string[] => {
   const warnings: string[] = [];
   const trackedResourceIds = new Set(
@@ -865,11 +1274,16 @@ export const getCanvasWarnings = (
       // Incomplete policies are visibly unfinished, so no warning is needed.
       if (!hasBothSides) return;
       const refs = [rule.sourceResource, rule.destinationResource];
+      const policyName =
+        policy?.name ?? tr(t, "controlCenter.template.policy", "Policy");
       if (refs.some((r) => r?.id?.startsWith("draft-"))) {
         warnings.push(
-          `Policy “${
-            policy?.name ?? "Policy"
-          }” references a peer that isn't installed yet and won't deploy until it is.`,
+          tr(
+            t,
+            "controlCenter.draft.warning.policyUninstalledPeer",
+            `Policy “${policyName}” references a peer that isn't installed yet and won't deploy until it is.`,
+            { name: policyName },
+          ),
         );
       } else if (
         refs.some(
@@ -877,9 +1291,12 @@ export const getCanvasWarnings = (
         )
       ) {
         warnings.push(
-          `Policy “${
-            policy?.name ?? "Policy"
-          }” references a resource without a network and won't deploy until it is assigned to one.`,
+          tr(
+            t,
+            "controlCenter.draft.warning.policyResourceNoNetwork",
+            `Policy “${policyName}” references a resource without a network and won't deploy until it is assigned to one.`,
+            { name: policyName },
+          ),
         );
       }
     }
@@ -887,10 +1304,16 @@ export const getCanvasWarnings = (
       const clientId = n.id.replace("resource-", "");
       if (!trackedResourceIds.has(clientId)) {
         const resource = n.data?.resource as { name?: string } | undefined;
+        const resourceName =
+          resource?.name ??
+          tr(t, "controlCenter.template.resource", "Resource");
         warnings.push(
-          `Resource “${
-            resource?.name ?? "Resource"
-          }” has no network assigned and won't deploy.`,
+          tr(
+            t,
+            "controlCenter.draft.warning.resourceNoNetwork",
+            `Resource “${resourceName}” has no network assigned and won't deploy.`,
+            { name: resourceName },
+          ),
         );
       }
     }
@@ -1169,6 +1592,7 @@ export function DraftChangesetProvider({
 }: {
   children: React.ReactNode;
 }) {
+  const { t } = useI18n();
   // Changes live only in React state: a reload loses the draft.
   const [changes, setChanges] = useState<DraftChange[]>([]);
 
@@ -1812,12 +2236,12 @@ export function DraftChangesetProvider({
           id: draftUid(),
           type: "create-policy",
           clientId,
-          name: policy.name ?? "Policy",
+          name: policy.name ?? t("controlCenter.template.policy"),
           policy,
         },
       ]);
     },
-    [markAssistantEntity],
+    [markAssistantEntity, t],
   );
 
   const trackUpdatePolicy = useCallback(
@@ -1862,7 +2286,7 @@ export function DraftChangesetProvider({
           supersedesUserWrite,
         );
         if (isEmptied) {
-          const name = policy.name ?? "Policy";
+          const name = policy.name ?? t("controlCenter.template.policy");
           if (isDraftPolicy) {
             // Deletion-emptied stays tagged and blocked — nothing restores a departed
             // create-policy; an emptying the user did themselves (no tag) still drops it.
@@ -1924,7 +2348,7 @@ export function DraftChangesetProvider({
             id: draftUid(),
             type: "update-policy",
             policyId,
-            name: policy.name ?? "Policy",
+            name: policy.name ?? t("controlCenter.template.policy"),
             policy,
             origin: "edit",
             groupDeletion: merged,
@@ -1932,7 +2356,7 @@ export function DraftChangesetProvider({
         ];
       });
     },
-    [markAssistantEntity],
+    [markAssistantEntity, t],
   );
 
   const patchPendingPolicyUpdate = useCallback(
@@ -2304,12 +2728,12 @@ export function DraftChangesetProvider({
           id: draftUid(),
           type: "create-agent-policy",
           clientId,
-          name: policy.name || "Agent policy",
+          name: policy.name || t("controlCenter.entity.agentPolicy"),
           policy,
         },
       ]);
     },
-    [markAssistantEntity],
+    [markAssistantEntity, t],
   );
 
   const trackUpdateAgentPolicy = useCallback(

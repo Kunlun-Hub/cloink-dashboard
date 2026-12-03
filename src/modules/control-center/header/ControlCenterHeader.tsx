@@ -166,6 +166,7 @@ function AddResourceButton({ networkNodeId }: { networkNodeId: string }) {
 }
 
 function DraftDrillDownHeader() {
+  const { t } = useI18n();
   const {
     drillDownNetworkNodeId,
     setDrillDownNetworkNodeId,
@@ -190,18 +191,18 @@ function DraftDrillDownHeader() {
           value: n.id,
           label:
             (n.data as { network?: { name?: string } })?.network?.name ??
-            "Network",
+            t("controlCenter.template.network"),
           icon: NetworkIcon,
         })),
       "label",
     );
     options.unshift({
       value: "",
-      label: "All Networks",
+      label: t("controlCenter.allNetworks"),
       icon: () => <LayoutGridIcon size={14} />,
     } as SelectOption);
     return options;
-  }, [nodes]);
+  }, [nodes, t]);
 
   const drilled = !!drillDownNetworkNodeId;
 

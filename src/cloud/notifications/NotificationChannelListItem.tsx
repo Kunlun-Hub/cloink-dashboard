@@ -18,35 +18,57 @@ type NotificationChannelListItemProps = {
   disabled?: boolean;
 };
 
+type TranslateFn = (key: string, values?: Record<string, unknown>) => string;
+
 const getChannelMeta = (
-  t: (key: string) => string,
+  t: TranslateFn,
 ): Record<NotificationChannelType, { name: string; icon: React.ReactNode }> => ({
-  [NotificationChannelType.Email]: { name: t("notifications.email"), icon: <MailIcon size={16} /> },
-  [NotificationChannelType.Webhook]: { name: "Webhook", icon: <GlobeIcon size={16} /> },
-  [NotificationChannelType.Slack]: { name: t("notifications.slack"), icon: <SlackIcon size={16} /> },
+  [NotificationChannelType.Email]: {
+    name: t("notifications.email"),
+    icon: <MailIcon size={16} />,
+  },
+  [NotificationChannelType.Webhook]: {
+    name: t("notifications.webhook"),
+    icon: <GlobeIcon size={16} />,
+  },
+  [NotificationChannelType.Slack]: {
+    name: t("notifications.slack"),
+    icon: <SlackIcon size={16} />,
+  },
 });
 
 const getChannelDescription = (
   type: NotificationChannelType,
+  t: TranslateFn,
   channel?: NotificationChannel,
 ) => {
-  if (!channel) return "Disabled";
-  if (!channel.enabled) return "Disabled";
+  if (!channel) return t("common.disabled");
+  if (!channel.enabled) return t("common.disabled");
 
   const totalTypes = ALL_NOTIFICATION_EVENT_TYPES.length;
   const activeTypes = channel.event_types.length;
   const notificationLabel =
     activeTypes === totalTypes
-      ? "All Notifications"
-      : `${activeTypes} of ${totalTypes} Notifications`;
+      ? t("notifications.allNotifications")
+      : t("notifications.activeCount", {
+          active: activeTypes,
+          total: totalTypes,
+        });
 
   if (type === NotificationChannelType.Email) {
     const emails = (channel.target as NotificationEmailChannel)?.emails ?? [];
-    return `Enabled · ${notificationLabel} · ${emails.length} Recipient${
-      emails.length !== 1 ? "s" : ""
-    }`;
+    const recipients =
+      emails.length === 1
+        ? t("notifications.recipientSingular", { count: emails.length })
+        : t("notifications.recipientPlural", { count: emails.length });
+    return t("notifications.channelSummaryEmail", {
+      notifications: notificationLabel,
+      recipients,
+    });
   }
-  return `Enabled · ${notificationLabel}`;
+  return t("notifications.channelSummary", {
+    notifications: notificationLabel,
+  });
 };
 
 export const NotificationChannelListItem = ({
@@ -62,7 +84,7 @@ export const NotificationChannelListItem = ({
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const meta = getChannelMeta(t)[type];
   const active = channel?.enabled ?? false;
-  const description = getChannelDescription(type, channel);
+  const description = getChannelDescription(type, t, channel);
 
   useEffect(() => {
     return () => clearTimeout(timerRef.current);

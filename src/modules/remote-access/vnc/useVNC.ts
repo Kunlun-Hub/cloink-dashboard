@@ -1,12 +1,15 @@
 import type RFB from "@novnc/novnc";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import {
   clearLastVNCCloseInfo,
   getLastVNCCloseInfo,
   installVNCWebSocketProxy,
   sendRawToVNCProxy,
 } from "./websocket-proxy";
+
+type TranslateFn = (key: string, values?: Record<string, unknown>) => string;
 
 // Matches ViewOnlyDesktopNamePrefix in client/vnc/server/session.go.
 // NUL framing guarantees no collision with a user-set name.
@@ -63,6 +66,19 @@ export interface VNCError {
   // connecting again and asking for the password once more.
   badPassword?: boolean;
 }
+
+const friendlyKeyByCode: Record<string, string> = {
+  [VNCRejectCode.AUTH_FORBIDDEN]: "vnc.err.authForbidden",
+  [VNCRejectCode.SESSION_ERROR]: "vnc.err.sessionError",
+  [VNCRejectCode.CAPTURER_ERROR]: "vnc.err.capturerError",
+  [VNCRejectCode.UNSUPPORTED]: "vnc.err.unsupported",
+  [VNCRejectCode.BAD_REQUEST]: "vnc.err.badRequest",
+  [VNCRejectCode.NO_CONSOLE_USER]: "vnc.err.noConsoleUser",
+  [VNCRejectCode.APPROVAL_DENIED]: "vnc.err.approvalDenied",
+  [VNCRejectCode.APPROVAL_TIMEOUT]: "vnc.err.approvalTimeout",
+  [VNCRejectCode.APPROVAL_UNAVAILABLE]: "vnc.err.approvalUnavailable",
+  [VNCRejectCode.NO_APPROVER]: "vnc.err.noApprover",
+};
 
 const friendlyByCode: Record<string, string> = {
   [VNCRejectCode.AUTH_FORBIDDEN]:
@@ -124,10 +140,10 @@ const formatTransportError = (
   reason: string,
   hadConnected: boolean,
   target: VNCTarget,
-  port?: number,
+  port: number | undefined,
+  t: TranslateFn,
 ): VNCError => {
   const r = reason.trim();
-  const at = port ? ` on port ${port}` : "";
   switch (code) {
     case WS_CODE_DIAL_TIMEOUT:
       return {
@@ -135,48 +151,60 @@ const formatTransportError = (
         retryable: true,
         friendly:
           target === "external"
-            ? `The peer did not respond${at}.`
-            : "Could not reach the peer. It may be offline.",
+            ? port
+              ? t("vnc.err.peerDidNotRespondOnPort", { port })
+              : t("vnc.err.peerDidNotRespond")
+            : t("vnc.err.couldNotReachPeer"),
       };
     case WS_CODE_DIAL_FAILURE:
       return {
         message: r || "dial failure",
         friendly:
           target === "external"
-            ? `Nothing is listening${at} on the peer.`
-            : "Could not connect to the peer.",
+            ? port
+              ? t("vnc.err.nothingListeningOnPort", { port })
+              : t("vnc.err.nothingListening")
+            : t("vnc.err.couldNotConnect"),
       };
     case WS_CODE_SESSION_SETUP:
       return {
         message: r || "session setup failed",
-        friendly: "The peer rejected the session request.",
+        friendly: t("vnc.err.sessionRejected"),
       };
     case WS_CODE_TRANSPORT:
       return {
         message: r || "transport lost",
-        friendly: "The peer stopped responding. Connection lost.",
+        friendly: t("vnc.err.peerStoppedResponding"),
       };
   }
   return {
     message: r || (hadConnected ? "connection lost" : "connect failed"),
     friendly: hadConnected
-      ? "VNC connection lost unexpectedly."
-      : "Could not connect to the peer.",
+      ? t("vnc.err.connectionLostUnexpectedly")
+      : t("vnc.err.couldNotConnect"),
   };
 };
 
 // parseVNCRejection splits a security-failure reason sent by the NetBird VNC
 // server into its machine code and free-text message. Also works on plain
 // messages from other VNC servers (returns them unchanged with friendly=msg).
-export const parseVNCRejection = (reason: string): VNCError => {
-  const raw = (reason || "VNC connection rejected").trim();
+export const parseVNCRejection = (
+  reason: string,
+  t?: TranslateFn,
+): VNCError => {
+  const fallback = t
+    ? t("vnc.err.connectionRejected")
+    : "VNC connection rejected";
+  const raw = (reason || fallback).trim();
   const sep = raw.indexOf(": ");
   if (sep > 0) {
     const prefix = raw.slice(0, sep);
     const message = raw.slice(sep + 2);
     if ((Object.values(VNCRejectCode) as string[]).includes(prefix)) {
       const code = prefix as VNCRejectCode;
-      return { code, message, friendly: friendlyByCode[code] || message };
+      const key = friendlyKeyByCode[code];
+      const friendly = (t && key ? t(key) : friendlyByCode[code]) || message;
+      return { code, message, friendly };
     }
   }
   return { message: raw, friendly: raw };
@@ -228,6 +256,7 @@ interface VNCClient {
 }
 
 export const useVNC = (client: VNCClient) => {
+  const { t } = useI18n();
   const [status, setStatus] = useState(VNCStatus.DISCONNECTED);
   const statusRef = useRef(VNCStatus.DISCONNECTED);
   const [error, setError] = useState<string>("");
@@ -315,13 +344,11 @@ export const useVNC = (client: VNCClient) => {
 
       try {
         if (!containerRef.current) {
-          throw new Error("VNC container not available");
+          throw new Error(t("vnc.err.containerUnavailable"));
         }
 
         if (!client?.client?.createVNCProxy) {
-          throw new Error(
-            "Cloink client is not ready yet, please reload the page",
-          );
+          throw new Error(t("vnc.err.clientNotReady"));
         }
 
         // Install WebSocket proxy if not already done.
@@ -376,8 +403,7 @@ export const useVNC = (client: VNCClient) => {
           ) {
             reportError({
               message: "VNC connection timed out",
-              friendly:
-                "VNC connection timed out. The peer may be unreachable or restarting.",
+              friendly: t("vnc.err.connectionTimedOut"),
             });
             try {
               rfb.disconnect();
@@ -427,6 +453,7 @@ export const useVNC = (client: VNCClient) => {
                 hadConnectedRef.current,
                 targetRef.current,
                 portRef.current,
+                t,
               ),
             );
           }
@@ -447,7 +474,7 @@ export const useVNC = (client: VNCClient) => {
           // Attributed to the password rather than matched on the server's
           // wording: a failure that arrives once one was sent is a failure to
           // accept it, whatever the server chose to call it.
-          const rejection = parseVNCRejection(detail.reason ?? "");
+          const rejection = parseVNCRejection(detail.reason ?? "", t);
           if (passwordSentRef.current) {
             rejection.badPassword = true;
           }
@@ -464,7 +491,9 @@ export const useVNC = (client: VNCClient) => {
           if (!asksOnlyForPassword(types)) {
             reportError({
               message: `unsupported credentials: ${(types ?? []).join(", ")}`,
-              friendly: `This VNC server asked for credentials the viewer cannot supply (${(types ?? []).join(", ")}).`,
+              friendly: t("vnc.err.unsupportedCredentials", {
+                types: (types ?? []).join(", "),
+              }),
             });
             try {
               rfb.disconnect();
@@ -527,13 +556,13 @@ export const useVNC = (client: VNCClient) => {
         proxyIDRef.current = proxyID;
       } catch (err) {
         const errorMessage =
-          err instanceof Error ? err.message : "VNC connection failed";
+          err instanceof Error ? err.message : t("vnc.err.connectionFailed");
         reportError({ message: errorMessage, friendly: errorMessage });
         updateStatus(VNCStatus.DISCONNECTED);
         throw new Error(errorMessage);
       }
     },
-    [client, updateStatus, clearError, reportError],
+    [client, updateStatus, clearError, reportError, t],
   );
 
   // Handle window resize.

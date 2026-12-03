@@ -2,6 +2,7 @@
 
 import type { ToolCallMessagePartProps } from "@assistant-ui/react";
 import { cn } from "@utils/helpers";
+import { useI18n } from "@/i18n/I18nProvider";
 
 interface CanvasPreview {
   component: "canvas_preview";
@@ -24,12 +25,18 @@ const NOWRAP_UP_TO = 28;
 const prettyKey = (key: string) =>
   key.replaceAll("_", " ").replace(/^\w/, (c) => c.toUpperCase());
 
-function renderValue(value: unknown): string {
+function renderValue(
+  value: unknown,
+  yesLabel: string,
+  noLabel: string,
+): string {
   if (value === null || value === undefined) return "—";
   if (typeof value === "string") return value;
-  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "boolean") return value ? yesLabel : noLabel;
   if (Array.isArray(value)) {
-    return value.length ? value.map((v) => renderValue(v)).join(", ") : "—";
+    return value.length
+      ? value.map((v) => renderValue(v, yesLabel, noLabel)).join(", ")
+      : "—";
   }
   if (typeof value === "number") return value.toString();
   return JSON.stringify(value) ?? "—";
@@ -38,9 +45,13 @@ function renderValue(value: unknown): string {
 function CanvasPreviewCard({
   component,
 }: Readonly<{ component: CanvasPreview }>) {
+  const { t } = useI18n();
   // Streaming args arrive as partial JSON, so any field may still be missing.
   const entries = Object.entries(component.data ?? {});
   if (!component.title) return null;
+
+  const yesLabel = t("common.yes");
+  const noLabel = t("common.no");
 
   return (
     <div className="my-3 overflow-hidden rounded-lg border border-nb-gray-850 bg-nb-gray-920">
@@ -58,7 +69,7 @@ function CanvasPreviewCard({
               {prettyKey(key)}
             </dt>
             <dd className="min-w-0 break-words text-nb-gray-200">
-              {renderValue(value)}
+              {renderValue(value, yesLabel, noLabel)}
             </dd>
           </div>
         ))}

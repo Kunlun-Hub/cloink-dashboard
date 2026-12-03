@@ -172,9 +172,10 @@ export const ReviewDeployModal = ({
 
   // Counts install steps too, so the header matches the button badge.
   const totalCount = changes.length;
-  const description = `Review ${totalCount} change${
-    totalCount !== 1 ? "s" : ""
-  } before deploying to your network.`;
+  const description =
+    totalCount === 1
+      ? t("controlCenter.draft.reviewDescriptionSingle")
+      : t("controlCenter.draft.reviewDescriptionPlural", { count: totalCount });
 
   const handleDeploy = async () => {
     if (assistantBusy) return;
@@ -183,13 +184,15 @@ export const ReviewDeployModal = ({
     // retry.
     if (!ok) return;
     notify({
-      title: "Deploy complete",
+      title: t("controlCenter.draft.deployCompleteTitle"),
       description:
         deployableCount > 0
-          ? `Your ${deployableCount} change${
-              deployableCount !== 1 ? "s were" : " was"
-            } applied to your network.`
-          : "Your installed peers are already live — no API changes were needed.",
+          ? deployableCount === 1
+            ? t("controlCenter.draft.deployCompleteSingle")
+            : t("controlCenter.draft.deployCompletePlural", {
+                count: deployableCount,
+              })
+          : t("controlCenter.draft.deployCompleteInstalledOnly"),
     });
     // Reset the changeset only AFTER the modal closed, or it flashes an empty
     // "no changes" state on the way out.

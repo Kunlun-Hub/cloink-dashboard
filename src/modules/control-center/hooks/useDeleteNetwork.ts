@@ -4,6 +4,7 @@ import { useReactFlow } from "@xyflow/react";
 import { useCallback } from "react";
 import { useSWRConfig } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Network } from "@/interfaces/Network";
 import { useDraftChangeset } from "@/modules/control-center/draft/DraftChangesetContext";
 import { useDraftMode } from "@/modules/control-center/draft/DraftModeContext";
@@ -15,6 +16,7 @@ export function useDeleteNetwork() {
   const reactFlow = useReactFlow();
   const { isDraft } = useDraftMode();
   const { confirm } = useDialog();
+  const { t } = useI18n();
   const { mutate } = useSWRConfig();
   const { trackDeleteNetwork } = useDraftChangeset();
   const { removeNodeWithEdges } = useDraftGroupActions();
@@ -31,11 +33,12 @@ export function useDeleteNetwork() {
 
       if (isDraft) {
         const choice = await confirm({
-          title: `Delete network “${network.name}”?`,
-          description:
-            "Its resources and routing peers are removed too. It will be marked for deletion and deleted when you review and deploy.",
-          confirmText: "Delete",
-          cancelText: "Cancel",
+          title: t("controlCenter.draft.deleteNetworkTitle", {
+            name: network.name,
+          }),
+          description: t("controlCenter.draft.deleteNetworkDescription"),
+          confirmText: t("common.delete"),
+          cancelText: t("common.cancel"),
           type: "danger",
           dismissOnOutsideClick: true,
         });
@@ -46,11 +49,10 @@ export function useDeleteNetwork() {
       }
 
       const choice = await confirm({
-        title: `Delete network '${network.name}'?`,
-        description:
-          "Are you sure you want to delete this network? Every resource and routing peer will be removed from this network. This action cannot be undone.",
-        confirmText: "Delete",
-        cancelText: "Cancel",
+        title: t("networks.deleteTitle", { name: network.name }),
+        description: t("networks.deleteDescription"),
+        confirmText: t("common.delete"),
+        cancelText: t("common.cancel"),
         type: "danger",
       });
       if (!choice) return false;
@@ -62,8 +64,8 @@ export function useDeleteNetwork() {
       });
       notify({
         title: network.name,
-        description: "Network deleted successfully.",
-        loadingMessage: "Deleting network...",
+        description: t("networks.deleted"),
+        loadingMessage: t("networks.deleting"),
         promise,
       });
       try {
@@ -83,6 +85,7 @@ export function useDeleteNetwork() {
       trackDeleteNetwork,
       removeNodeWithEdges,
       deleteCall,
+      t,
     ],
   );
 }

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import React from "react";
 import { AssistantIcon } from "@/assets/icons/AssistantIcon";
+import { useI18n } from "@/i18n/I18nProvider";
 import {
   ChangeKind,
   DraftChange,
@@ -88,26 +89,26 @@ export const entityName = (change: DraftChange): string => {
 
 const KIND_BADGES: Record<
   ChangeKind,
-  { label: string; icon: React.ReactNode; className: string }
+  { labelKey: string; icon: React.ReactNode; className: string }
 > = {
   add: {
-    label: "Add",
+    labelKey: "actions.add",
     icon: <SquarePlusIcon size={13} />,
     className: "bg-green-900/30 text-green-700 dark:text-green-400 border border-green-500/20",
   },
   update: {
-    label: "Modify",
+    labelKey: "controlCenter.draft.kindModify",
     icon: <SquareDotIcon size={13} />,
     className: "bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 border border-yellow-500/20",
   },
   remove: {
-    label: "Delete",
+    labelKey: "common.delete",
     icon: <SquareMinusIcon size={13} />,
     className: "bg-red-900/30 text-red-700 dark:text-red-400 border border-red-500/20",
   },
   // Not an API call but a step the user performs; deploy leaves these pending.
   install: {
-    label: "Install",
+    labelKey: "common.install",
     icon: <TriangleAlertIcon size={13} />,
     className: "bg-amber-900/30 text-amber-700 dark:text-amber-400 border border-amber-500/20",
   },
@@ -166,6 +167,7 @@ export const IssueBadge = ({
 };
 
 export const KindBadge = ({ kind }: { kind: ChangeKind }) => {
+  const { t } = useI18n();
   const badge = KIND_BADGES[kind];
   return (
     <span
@@ -175,23 +177,26 @@ export const KindBadge = ({ kind }: { kind: ChangeKind }) => {
       )}
     >
       {badge.icon}
-      {badge.label}
+      {t(badge.labelKey)}
     </span>
   );
 };
 
-export const AssistantBadge = () => (
-  <span
-    title={"The assistant made or changed this. Check it before deploying."}
-    className={cn(
-      "inline-flex items-center justify-center gap-1.5 text-[0.65rem] font-medium px-2 py-1 rounded shrink-0 [&>svg]:shrink-0",
-      "bg-netbird-900/30 text-netbird-300 border border-netbird-500/20",
-    )}
-  >
-    <AssistantIcon size={11} />
-    Assistant
-  </span>
-);
+export const AssistantBadge = () => {
+  const { t } = useI18n();
+  return (
+    <span
+      title={t("controlCenter.draft.assistantBadgeTooltip")}
+      className={cn(
+        "inline-flex items-center justify-center gap-1.5 text-[0.65rem] font-medium px-2 py-1 rounded shrink-0 [&>svg]:shrink-0",
+        "bg-netbird-900/30 text-netbird-300 border border-netbird-500/20",
+      )}
+    >
+      <AssistantIcon size={11} />
+      {t("controlCenter.draft.assistantBadge")}
+    </span>
+  );
+};
 
 export const DiffStat = ({
   additions,

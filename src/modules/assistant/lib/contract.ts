@@ -165,6 +165,18 @@ export const MODEL_REFUSALS = {
     "This account has reached its assistant spending limit for this period. Contact your administrator to raise it.",
 } as const;
 
+export type AssistantTranslateFn = (
+  key: string,
+  values?: Record<string, unknown>,
+) => string;
+
+export const MODEL_REFUSAL_KEYS: Record<string, string> = {
+  [MODEL_REFUSALS.budgetSpent]: "assistant.error.budgetSpent",
+  [MODEL_REFUSALS.turnTooLong]: "assistant.error.turnTooLong",
+  [MODEL_REFUSALS.accountMismatch]: "assistant.error.accountMismatch",
+  [MODEL_REFUSALS.accountQuotaSpent]: "assistant.error.accountQuotaSpent",
+};
+
 // One code for someone else's, expired and unknown sessions, so it says nothing about which.
 export const SESSION_UNAVAILABLE_CODE = "session_unavailable";
 
@@ -177,6 +189,7 @@ export type ToolKind = "browser" | "server";
 export interface ToolManifestEntry {
   kind: ToolKind;
   label: string;
+  labelKey?: string;
   row?: false;
 }
 
@@ -185,156 +198,363 @@ export const TOOL_MANIFEST: Record<string, ToolManifestEntry> = {
   netbird_api: {
     kind: "browser",
     label: "Read the API",
+    labelKey: "assistant.tool.netbird_api",
   },
   audit_events: {
     kind: "browser",
     label: "Read activity events",
+    labelKey: "assistant.tool.audit_events",
   },
   account_search: {
     kind: "browser",
     label: "Look up",
+    labelKey: "assistant.tool.account_search",
     row: false,
   },
   docs_search: {
     kind: "server",
     label: "Read the docs",
+    labelKey: "assistant.tool.docs_search",
   },
 
   render_component: {
     kind: "server",
     label: "Prepare a view",
+    labelKey: "assistant.tool.render_component",
     row: false,
   },
 
   ask_question: {
     kind: "server",
     label: "Ask a question",
+    labelKey: "assistant.tool.ask_question",
     row: false,
   },
 
   dashboard_page_redirect: {
     kind: "browser",
     label: "Navigate to",
+    labelKey: "assistant.tool.dashboard_page_redirect",
   },
 
-  control_center_state: { kind: "browser", label: "Read the canvas" },
-  control_center_navigate: { kind: "browser", label: "Open the control center" },
-  control_center_draft: { kind: "browser", label: "Set up a draft" },
-  control_center_add: { kind: "browser", label: "Add to draft" },
-  control_center_connect: { kind: "browser", label: "Connect" },
-  control_center_node: { kind: "browser", label: "Edit the draft" },
-  control_center_policy: { kind: "browser", label: "Edit policy" },
-  control_center_canvas: { kind: "browser", label: "Arrange the canvas" },
+  control_center_state: {
+    kind: "browser",
+    label: "Read the canvas",
+    labelKey: "assistant.tool.control_center_state",
+  },
+  control_center_navigate: {
+    kind: "browser",
+    label: "Open the control center",
+    labelKey: "assistant.tool.control_center_navigate",
+  },
+  control_center_draft: {
+    kind: "browser",
+    label: "Set up a draft",
+    labelKey: "assistant.tool.control_center_draft",
+  },
+  control_center_add: {
+    kind: "browser",
+    label: "Add to draft",
+    labelKey: "assistant.tool.control_center_add",
+  },
+  control_center_connect: {
+    kind: "browser",
+    label: "Connect",
+    labelKey: "assistant.tool.control_center_connect",
+  },
+  control_center_node: {
+    kind: "browser",
+    label: "Edit the draft",
+    labelKey: "assistant.tool.control_center_node",
+  },
+  control_center_policy: {
+    kind: "browser",
+    label: "Edit policy",
+    labelKey: "assistant.tool.control_center_policy",
+  },
+  control_center_canvas: {
+    kind: "browser",
+    label: "Arrange the canvas",
+    labelKey: "assistant.tool.control_center_canvas",
+  },
 };
 
 export const OPERATION_LABELS: Record<string, Omit<ToolManifestEntry, "kind">> = {
   get_api_peers: {
     label: "Read peers",
+    labelKey: "assistant.operation.get_api_peers",
   },
   get_api_peers_peerId: {
     label: "Read peer details",
+    labelKey: "assistant.operation.get_api_peers_peerId",
   },
   get_api_groups: {
     label: "Read groups",
+    labelKey: "assistant.operation.get_api_groups",
   },
   get_api_policies: {
     label: "Read access policies",
+    labelKey: "assistant.operation.get_api_policies",
   },
   get_api_routes: {
     label: "Read networks & routes",
+    labelKey: "assistant.operation.get_api_routes",
   },
   get_api_dns_nameservers: {
     label: "Read DNS configuration",
+    labelKey: "assistant.operation.get_api_dns_nameservers",
   },
   get_api_setup_keys: {
     label: "Read setup keys",
+    labelKey: "assistant.operation.get_api_setup_keys",
   },
   get_api_users: {
     label: "Read users",
+    labelKey: "assistant.operation.get_api_users",
   },
   get_api_users_current: {
     label: "Read your profile",
+    labelKey: "assistant.operation.get_api_users_current",
   },
   get_api_accounts: {
     label: "Read account settings",
+    labelKey: "assistant.operation.get_api_accounts",
   },
   get_api_posture_checks: {
     label: "Read posture checks",
+    labelKey: "assistant.operation.get_api_posture_checks",
   },
   get_api_networks: {
     label: "Read networks",
+    labelKey: "assistant.operation.get_api_networks",
   },
   get_api_dns_settings: {
     label: "Read DNS settings",
+    labelKey: "assistant.operation.get_api_dns_settings",
   },
   get_api_events_network_traffic: {
     label: "Read traffic events",
+    labelKey: "assistant.operation.get_api_events_network_traffic",
   },
   get_api_events_proxy: {
     label: "Read reverse proxy access logs",
+    labelKey: "assistant.operation.get_api_events_proxy",
   },
   get_api_networks_routers: {
     label: "Read network routers",
+    labelKey: "assistant.operation.get_api_networks_routers",
   },
   get_api_networks_networkId_resources: {
     label: "Read network resources",
+    labelKey: "assistant.operation.get_api_networks_networkId_resources",
   },
   get_api_dns_zones: {
     label: "Read DNS zones",
+    labelKey: "assistant.operation.get_api_dns_zones",
   },
   get_api_reverse_proxies_services: {
     label: "Read reverse proxy services",
+    labelKey: "assistant.operation.get_api_reverse_proxies_services",
   },
   get_api_reverse_proxies_clusters: {
     label: "Read proxy clusters",
+    labelKey: "assistant.operation.get_api_reverse_proxies_clusters",
   },
   get_api_reverse_proxies_domains: {
     label: "Read custom domains",
+    labelKey: "assistant.operation.get_api_reverse_proxies_domains",
   },
   get_api_agent_network_providers: {
     label: "Read AI providers",
+    labelKey: "assistant.operation.get_api_agent_network_providers",
   },
   get_api_agent_network_policies: {
     label: "Read agent policies",
+    labelKey: "assistant.operation.get_api_agent_network_policies",
   },
   get_api_agent_network_guardrails: {
     label: "Read guardrails",
+    labelKey: "assistant.operation.get_api_agent_network_guardrails",
   },
   get_api_agent_network_budget_rules: {
     label: "Read global limits",
+    labelKey: "assistant.operation.get_api_agent_network_budget_rules",
   },
   get_api_agent_network_settings: {
     label: "Read Agent Network settings",
+    labelKey: "assistant.operation.get_api_agent_network_settings",
   },
-  get_api_agent_network_access_logs: { label: "Read agent access logs" },
-  get_api_agent_network_access_log_sessions: { label: "Read agent sessions" },
-  get_api_agent_network_consumption: { label: "Read agent limit consumption" },
-  get_api_agent_network_usage_overview: { label: "Read agent usage" },
-  get_api_agent_network_catalog_providers: { label: "Read the AI provider catalog" },
-  get_api_peers_peerId_accessible_peers: { label: "Read which peers a peer can reach" },
-  get_api_users_invites: { label: "Read user invites" },
-  get_api_users_userId_tokens: { label: "Read access tokens" },
-  get_api_reverse_proxies_proxy_tokens: { label: "Read proxy tokens" },
-  get_api_identity_providers: { label: "Read identity providers" },
-  get_api_integrations_azure_idp: { label: "Read Azure AD sync" },
-  get_api_integrations_google_idp: { label: "Read Google Workspace sync" },
-  get_api_integrations_okta_scim_idp: { label: "Read Okta SCIM sync" },
-  get_api_integrations_scim_idp: { label: "Read SCIM sync" },
-  get_api_event_streaming: { label: "Read event streaming" },
-  get_api_integrations_notifications_channels: { label: "Read notification channels" },
-  get_api_integrations_edr_falcon: { label: "Read CrowdStrike Falcon integration" },
-  get_api_integrations_edr_fleetdm: { label: "Read FleetDM integration" },
-  get_api_integrations_edr_huntress: { label: "Read Huntress integration" },
-  get_api_integrations_edr_intune: { label: "Read Intune integration" },
-  get_api_integrations_edr_sentinelone: { label: "Read SentinelOne integration" },
-  get_api_peers_edr_bypassed: { label: "Read EDR-bypassed peers" },
-  get_api_integrations_billing_subscription: { label: "Read your subscription" },
-  get_api_integrations_billing_plans: { label: "Read plans" },
-  get_api_integrations_billing_usage: { label: "Read billing usage" },
-  get_api_integrations_billing_invoices: { label: "Read invoices" },
-  get_api_integrations_msp_tenants: { label: "Read tenants" },
-  get_api_instance_version: { label: "Read the server version" },
+  get_api_agent_network_access_logs: {
+    label: "Read agent access logs",
+    labelKey: "assistant.operation.get_api_agent_network_access_logs",
+  },
+  get_api_agent_network_access_log_sessions: {
+    label: "Read agent sessions",
+    labelKey: "assistant.operation.get_api_agent_network_access_log_sessions",
+  },
+  get_api_agent_network_consumption: {
+    label: "Read agent limit consumption",
+    labelKey: "assistant.operation.get_api_agent_network_consumption",
+  },
+  get_api_agent_network_usage_overview: {
+    label: "Read agent usage",
+    labelKey: "assistant.operation.get_api_agent_network_usage_overview",
+  },
+  get_api_agent_network_catalog_providers: {
+    label: "Read the AI provider catalog",
+    labelKey: "assistant.operation.get_api_agent_network_catalog_providers",
+  },
+  get_api_peers_peerId_accessible_peers: {
+    label: "Read which peers a peer can reach",
+    labelKey: "assistant.operation.get_api_peers_peerId_accessible_peers",
+  },
+  get_api_users_invites: {
+    label: "Read user invites",
+    labelKey: "assistant.operation.get_api_users_invites",
+  },
+  get_api_users_userId_tokens: {
+    label: "Read access tokens",
+    labelKey: "assistant.operation.get_api_users_userId_tokens",
+  },
+  get_api_reverse_proxies_proxy_tokens: {
+    label: "Read proxy tokens",
+    labelKey: "assistant.operation.get_api_reverse_proxies_proxy_tokens",
+  },
+  get_api_identity_providers: {
+    label: "Read identity providers",
+    labelKey: "assistant.operation.get_api_identity_providers",
+  },
+  get_api_integrations_azure_idp: {
+    label: "Read Azure AD sync",
+    labelKey: "assistant.operation.get_api_integrations_azure_idp",
+  },
+  get_api_integrations_google_idp: {
+    label: "Read Google Workspace sync",
+    labelKey: "assistant.operation.get_api_integrations_google_idp",
+  },
+  get_api_integrations_okta_scim_idp: {
+    label: "Read Okta SCIM sync",
+    labelKey: "assistant.operation.get_api_integrations_okta_scim_idp",
+  },
+  get_api_integrations_scim_idp: {
+    label: "Read SCIM sync",
+    labelKey: "assistant.operation.get_api_integrations_scim_idp",
+  },
+  get_api_event_streaming: {
+    label: "Read event streaming",
+    labelKey: "assistant.operation.get_api_event_streaming",
+  },
+  get_api_integrations_notifications_channels: {
+    label: "Read notification channels",
+    labelKey: "assistant.operation.get_api_integrations_notifications_channels",
+  },
+  get_api_integrations_edr_falcon: {
+    label: "Read CrowdStrike Falcon integration",
+    labelKey: "assistant.operation.get_api_integrations_edr_falcon",
+  },
+  get_api_integrations_edr_fleetdm: {
+    label: "Read FleetDM integration",
+    labelKey: "assistant.operation.get_api_integrations_edr_fleetdm",
+  },
+  get_api_integrations_edr_huntress: {
+    label: "Read Huntress integration",
+    labelKey: "assistant.operation.get_api_integrations_edr_huntress",
+  },
+  get_api_integrations_edr_intune: {
+    label: "Read Intune integration",
+    labelKey: "assistant.operation.get_api_integrations_edr_intune",
+  },
+  get_api_integrations_edr_sentinelone: {
+    label: "Read SentinelOne integration",
+    labelKey: "assistant.operation.get_api_integrations_edr_sentinelone",
+  },
+  get_api_peers_edr_bypassed: {
+    label: "Read EDR-bypassed peers",
+    labelKey: "assistant.operation.get_api_peers_edr_bypassed",
+  },
+  get_api_integrations_billing_subscription: {
+    label: "Read your subscription",
+    labelKey: "assistant.operation.get_api_integrations_billing_subscription",
+  },
+  get_api_integrations_billing_plans: {
+    label: "Read plans",
+    labelKey: "assistant.operation.get_api_integrations_billing_plans",
+  },
+  get_api_integrations_billing_usage: {
+    label: "Read billing usage",
+    labelKey: "assistant.operation.get_api_integrations_billing_usage",
+  },
+  get_api_integrations_billing_invoices: {
+    label: "Read invoices",
+    labelKey: "assistant.operation.get_api_integrations_billing_invoices",
+  },
+  get_api_integrations_msp_tenants: {
+    label: "Read tenants",
+    labelKey: "assistant.operation.get_api_integrations_msp_tenants",
+  },
+  get_api_instance_version: {
+    label: "Read the server version",
+    labelKey: "assistant.operation.get_api_instance_version",
+  },
 };
+
+const TOOL_LABEL_KEYS_BY_TEXT: Record<string, string> = Object.fromEntries(
+  Object.values(TOOL_MANIFEST)
+    .filter((entry): entry is ToolManifestEntry & { labelKey: string } => Boolean(entry.labelKey))
+    .map((entry) => [entry.label, entry.labelKey]),
+);
+
+function resolveLabel(
+  entry: { label: string; labelKey?: string } | undefined,
+  t?: AssistantTranslateFn,
+): string | undefined {
+  if (!entry) return undefined;
+  if (!t || !entry.labelKey) return entry.label;
+  const translated = t(entry.labelKey);
+  return translated === entry.labelKey ? entry.label : translated;
+}
+
+export function translateToolLabel(
+  name: string,
+  t?: AssistantTranslateFn,
+): string | undefined {
+  return resolveLabel(
+    Object.hasOwn(TOOL_MANIFEST, name) ? TOOL_MANIFEST[name] : undefined,
+    t,
+  );
+}
+
+export function translateOperationLabel(
+  operation: string,
+  t?: AssistantTranslateFn,
+): string | undefined {
+  return resolveLabel(
+    Object.hasOwn(OPERATION_LABELS, operation)
+      ? OPERATION_LABELS[operation]
+      : undefined,
+    t,
+  );
+}
+
+export function translateToolText(
+  label: string,
+  t?: AssistantTranslateFn,
+): string | undefined {
+  if (!t || !Object.hasOwn(TOOL_LABEL_KEYS_BY_TEXT, label)) return undefined;
+  const key = TOOL_LABEL_KEYS_BY_TEXT[label];
+  const translated = t(key);
+  return translated === key ? label : translated;
+}
+
+export function translateModelRefusal(
+  message: string,
+  t?: AssistantTranslateFn,
+): string {
+  if (!t || !Object.hasOwn(MODEL_REFUSAL_KEYS, message)) return message;
+  const key = MODEL_REFUSAL_KEYS[message];
+  const translated = t(key);
+  return translated === key ? message : translated;
+}
 
 export const rendersTrailRow = (name: string): boolean =>
   !Object.hasOwn(TOOL_MANIFEST, name) || TOOL_MANIFEST[name]?.row !== false;
@@ -356,7 +576,7 @@ export const SECRET_PATTERNS: readonly RegExp[] = [
   /\b(?:ssh-(?:rsa|ed25519|dss)|ecdsa-sha2-nistp\d{3})\s+[A-Za-z0-9+/]{40,}={0,3}/g,
   // JWTs.
   /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{6,}(?![A-Za-z0-9_-])/g,
-  // NetBird personal access tokens.
+  // Cloink personal access tokens.
   /\bnbp_[A-Za-z0-9]{8,}\b/g,
   // AWS, GitHub, GitLab, Slack, OpenAI, Google, Stripe, npm, PyPI, SendGrid, Twilio, Mailgun.
   /\b(?:AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|glpat-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|(?:sk|pk|rk)_(?:live|test)_[0-9a-zA-Z]{24,}|npm_[A-Za-z0-9]{36}|pypi-[A-Za-z0-9_-]{50,}|SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}|SK[a-f0-9]{32}|key-[a-f0-9]{32})\b/g,

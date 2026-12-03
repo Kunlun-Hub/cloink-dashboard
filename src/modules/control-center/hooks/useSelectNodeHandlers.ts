@@ -1,6 +1,7 @@
 import { Node, Rect, useReactFlow } from "@xyflow/react";
 import React, { useCallback, useEffect } from "react";
 import { useDialog } from "@/contexts/DialogProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Policy } from "@/interfaces/Policy";
 import { useCanvasState } from "@/modules/control-center/contexts/ControlCenterContext";
 import { useDestinationGroup } from "@/modules/control-center/contexts/ControlCenterContext";
@@ -98,6 +99,7 @@ export function useSelectNodeHandlers(params: UseSelectNodeHandlersParams) {
   } = useControlCenterPolicy();
   const { isDraft } = useDraftMode();
   const { confirm } = useDialog();
+  const { t } = useI18n();
 
   const {
     views: {
@@ -502,11 +504,12 @@ export function useSelectNodeHandlers(params: UseSelectNodeHandlersParams) {
         if (resource?.id && resNetworkId) {
           void (async () => {
             const choice = await confirm({
-              title: `Edit resource “${resource.name ?? "Resource"}”?`,
-              description:
-                "You are in live mode. Saving your changes will apply them to your account immediately.",
-              confirmText: "Edit",
-              cancelText: "Cancel",
+              title: t("controlCenter.live.editResourceTitle", {
+                name: resource.name ?? t("controlCenter.template.resource"),
+              }),
+              description: t("controlCenter.live.saveChangesDescription"),
+              confirmText: t("common.edit"),
+              cancelText: t("common.cancel"),
               type: "warning",
               dismissOnOutsideClick: true,
             });
@@ -548,6 +551,7 @@ export function useSelectNodeHandlers(params: UseSelectNodeHandlersParams) {
       setSelectedPeerPanel,
       setLiveResourceEditor,
       confirm,
+      t,
     ],
   );
 
