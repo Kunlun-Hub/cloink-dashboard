@@ -38,6 +38,7 @@ import { Network, NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
 import { Policy } from "@/interfaces/Policy";
 import { useI18n } from "@/i18n/I18nProvider";
+import { useUsers } from "@/contexts/UsersProvider";
 import { useAccount } from "@/modules/account/useAccount";
 import AIProviderLogo from "@/modules/agent-network/AIProviderLogo";
 import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
@@ -66,6 +67,10 @@ import {
 import { useDraftNodeCreation } from "@/modules/control-center/hooks/useDraftNodeCreation";
 import { DeviceCard } from "@/modules/control-center/nodes/DeviceCard";
 import { PeerPlaceholderKind } from "@/modules/control-center/nodes/PeerNode";
+import {
+  getPeerOwnerSearchText,
+  withPeerOwner,
+} from "@/modules/peers/peerOwner";
 import {
   getDraftResource,
   getGroupCountLabel,
@@ -497,6 +502,11 @@ const PanelContent = React.memo(
     );
 
     const { data: peers } = useFetchApi<Peer[]>("/peers");
+    const { users } = useUsers();
+    const peersWithUsers = useMemo(
+      () => peers?.map((peer) => withPeerOwner(peer, users)),
+      [peers, users],
+    );
     const { data: groups } = useFetchApi<Group[]>("/groups");
 
     // Structural only: position updates would re-render this list every drag tick.
@@ -576,16 +586,17 @@ const PanelContent = React.memo(
     const policiesCategory = categoryMatch(["policy", "policies", "access"]);
 
     const filteredPeers = useMemo(() => {
-      if (!peers) return [];
-      if (!query || peersCategory) return peers;
+      if (!peersWithUsers) return [];
+      if (!query || peersCategory) return peersWithUsers;
       const lower = query.toLowerCase();
-      return peers.filter(
+      return peersWithUsers.filter(
         (p) =>
           p.name?.toLowerCase().includes(lower) ||
           p.ip?.toLowerCase().includes(lower) ||
-          p.hostname?.toLowerCase().includes(lower),
+          p.hostname?.toLowerCase().includes(lower) ||
+          getPeerOwnerSearchText(p).toLowerCase().includes(lower),
       );
-    }, [peers, query, peersCategory]);
+    }, [peersWithUsers, query, peersCategory]);
 
     const filteredResources = useMemo(() => {
       if (!resources) return [];

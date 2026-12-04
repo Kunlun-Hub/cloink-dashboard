@@ -56,6 +56,7 @@ import { useServerPagination } from "@/contexts/ServerPaginationProvider";
 import { useUsers } from "@/contexts/UsersProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import { NetworkResource } from "@/interfaces/Network";
+import { getPeerOwnerLabel } from "@/modules/peers/peerOwner";
 
 export const getTrafficEventTypeText = (
   t: (key: string, values?: Record<string, unknown>) => string,
@@ -366,6 +367,7 @@ export default function TrafficEventsTable({
         id: p.id as string,
         name: p.name,
         sublabel: p.ip,
+        owner: getPeerOwnerLabel(p),
         kind: "peer" as const,
         connected: p.connected,
       }));

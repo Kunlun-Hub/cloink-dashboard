@@ -9,6 +9,7 @@ import { Network, NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
 import { Policy } from "@/interfaces/Policy";
 import { User } from "@/interfaces/User";
+import { withPeerOwner } from "@/modules/peers/peerOwner";
 
 export function useControlCenterData() {
   const { t } = useI18n();
@@ -31,6 +32,11 @@ export function useControlCenterData() {
   const { data: users, isLoading: isUsersLoading } = useFetchApi<User[]>(
     "/users?service_user=false",
     true,
+  );
+
+  const peersWithUsers = useMemo(
+    () => peers?.map((peer) => withPeerOwner(peer, users)),
+    [peers, users],
   );
 
   const isLoading =
@@ -71,7 +77,7 @@ export function useControlCenterData() {
 
   return {
     policies,
-    peers,
+    peers: peersWithUsers,
     networks,
     networkResources,
     groups,

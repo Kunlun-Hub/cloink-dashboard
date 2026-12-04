@@ -1458,6 +1458,7 @@ const en = {
   "table.status": "Status",
   "table.groups": "Groups",
   "table.user": "User",
+  "table.userName": "User Name",
   "table.lastLogin": "Last Login",
   "table.usage": "Usage",
   "table.lastUsed": "Last used",

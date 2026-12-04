@@ -17,11 +17,13 @@ import { sortBy } from "lodash";
 import { DownloadIcon, MonitorSmartphoneIcon } from "lucide-react";
 import * as React from "react";
 import { useI18n } from "@/i18n/I18nProvider";
+import { useUsers } from "@/contexts/UsersProvider";
 import { Peer } from "@/interfaces/Peer";
 import { useDraftMode } from "@/modules/control-center/draft/DraftModeContext";
 import { usePlaceholderUpgrade } from "@/modules/control-center/hooks/useDraftPeerUpgrade";
 import { useStructuralNodes } from "@/modules/control-center/utils/helpers";
 import { PeerOperatingSystemIcon } from "@/modules/peers/PeerOperatingSystemIcon";
+import { getPeerOwnerLabel, withPeerOwner } from "@/modules/peers/peerOwner";
 
 export const DraftUserDeviceModal = () => {
   const { userDeviceModal, setUserDeviceModal } = useDraftMode();
@@ -53,6 +55,7 @@ const StepperContent = ({
   const { t } = useI18n();
   const { setInstallModal } = useDraftMode();
   const { data: peers } = useFetchApi<Peer[]>("/peers");
+  const { users } = useUsers();
   const nodes = useStructuralNodes();
   const upgrade = usePlaceholderUpgrade();
   const [selected, setSelected] = React.useState("");
@@ -63,17 +66,31 @@ const StepperContent = ({
       sortBy(
         (peers ?? [])
           .filter((p) => !nodes.some((n) => n.id === `peer-${p.id}`))
-          .map(
-            (p) =>
-              ({
-                value: p.id,
-                label: p.name,
-                icon: () => <PeerOperatingSystemIcon os={p.os} />,
-              }) as SelectOption,
+          .map((peer) => withPeerOwner(peer, users)),
+        ["name", "id"],
+      ).map((p) => {
+        const owner = getPeerOwnerLabel(p);
+        return {
+          value: p.id,
+          label: (
+            <span className={"flex min-w-0 flex-col leading-tight"}>
+              <span className={"truncate text-nb-gray-200"}>{p.name}</span>
+              {owner && (
+                <span
+                  className={
+                    "truncate text-[10px] font-normal text-nb-gray-500"
+                  }
+                >
+                  {owner}
+                </span>
+              )}
+            </span>
           ),
-        ["label", "value"],
-      ),
-    [peers, nodes],
+          searchValue: `${p.name} ${p.ip} ${owner}`,
+          icon: () => <PeerOperatingSystemIcon os={p.os} />,
+        } as SelectOption;
+      }),
+    [peers, nodes, users],
   );
 
   const apply = () => {

@@ -20,11 +20,15 @@ import PeerAddressCell from "@/modules/peers/PeerAddressCell";
 import PeerLastSeenCell from "@/modules/peers/PeerLastSeenCell";
 import PeerNameCell from "@/modules/peers/PeerNameCell";
 import { PeerOSCell } from "@/modules/peers/PeerOSCell";
+import { PeerOwnerCell } from "@/modules/peers/PeerOwnerCell";
+import { getPeerOwnerSearchText } from "@/modules/peers/peerOwner";
 import { useI18n } from "@/i18n/I18nProvider";
 
 const GroupPeersTable = lazy(() => import("@/modules/peer/MinimalPeersTable"));
 
-const createGroupPeersTableColumns = (t: (key: any, ...args: any[]) => string): ColumnDef<Peer>[] => [
+const createGroupPeersTableColumns = (
+  t: (key: any, ...args: any[]) => string,
+): ColumnDef<Peer>[] => [
   {
     id: "select",
     header: ({ table }) => (
@@ -52,10 +56,24 @@ const createGroupPeersTableColumns = (t: (key: any, ...args: any[]) => string): 
   {
     accessorKey: "name",
     header: ({ column }) => {
-      return <DataTableHeader column={column}>{t("table.name")}</DataTableHeader>;
+      return (
+        <DataTableHeader column={column}>{t("table.name")}</DataTableHeader>
+      );
     },
     sortingFn: "text",
-    cell: ({ row }) => <PeerNameCell peer={row.original} />,
+    cell: ({ row }) => <PeerNameCell peer={row.original} showOwner={false} />,
+  },
+  {
+    id: "user_name",
+    meta: { minWidth: 220 },
+    accessorFn: (peer) => getPeerOwnerSearchText(peer),
+    header: ({ column }) => {
+      return (
+        <DataTableHeader column={column}>{t("table.userName")}</DataTableHeader>
+      );
+    },
+    sortingFn: "text",
+    cell: ({ row }) => <PeerOwnerCell peer={row.original} />,
   },
   {
     id: "connected",
@@ -67,24 +85,24 @@ const createGroupPeersTableColumns = (t: (key: any, ...args: any[]) => string): 
     sortingFn: "text",
   },
   {
-    id: "user_name",
-    accessorFn: (peer) => (peer.user ? peer.user?.name : "Unknown"),
-  },
-  {
     id: "user_email",
     accessorFn: (peer) => (peer.user ? peer.user?.email : "Unknown"),
   },
   {
     accessorKey: "dns_label",
     header: ({ column }) => {
-      return <DataTableHeader column={column}>{t("table.address")}</DataTableHeader>;
+      return (
+        <DataTableHeader column={column}>{t("table.address")}</DataTableHeader>
+      );
     },
     cell: ({ row }) => <PeerAddressCell peer={row.original} />,
   },
   {
     accessorKey: "last_seen",
     header: ({ column }) => {
-      return <DataTableHeader column={column}>{t("table.lastSeen")}</DataTableHeader>;
+      return (
+        <DataTableHeader column={column}>{t("table.lastSeen")}</DataTableHeader>
+      );
     },
     sortingFn: "datetime",
     cell: ({ row }) => <PeerLastSeenCell peer={row.original} />,
@@ -159,7 +177,9 @@ export const GroupPeersSection = ({ peers, isLoading = true }: Props) => {
                 <>
                   <FullTooltip
                     content={
-                      <span className={"text-xs"}>{t("groupPeers.removeFromGroup")}</span>
+                      <span className={"text-xs"}>
+                        {t("groupPeers.removeFromGroup")}
+                      </span>
                     }
                   >
                     <Button

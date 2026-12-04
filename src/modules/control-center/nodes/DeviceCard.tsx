@@ -9,6 +9,7 @@ import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import type { Peer } from "@/interfaces/Peer";
 import { PLACEHOLDER_ICONS } from "@/modules/peers/PeerOperatingSystemIcon";
 import { OSLogo } from "@/modules/peers/PeerOSCell";
+import { PeerOwnerName } from "@/modules/peers/PeerOwnerName";
 
 type DeviceCardSize = "default" | "small";
 
@@ -107,6 +108,15 @@ export const DeviceCard = ({
         >
           {device?.ip || resource?.address}
         </span>
+        {device && (
+          <PeerOwnerName
+            peer={device}
+            className={cn(
+              "max-w-full font-normal text-nb-gray-500",
+              isSmall ? "text-[0.68rem]" : "text-[0.72rem]",
+            )}
+          />
+        )}
       </div>
     </div>
   );

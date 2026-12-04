@@ -15,11 +15,13 @@ type Props = {
   peer: Peer;
   linkToPeer?: boolean;
   fluid?: boolean;
+  showOwner?: boolean;
 };
 export default function PeerNameCell({
   peer,
   linkToPeer = true,
   fluid = false,
+  showOwner = true,
 }: Props) {
   const { t } = useI18n();
   const { users } = useUsers();
@@ -66,10 +68,13 @@ export default function PeerNameCell({
             )
           }
         >
-          <div className={"text-nb-gray-400 font-light truncate"}>
-            {displayUserEmailOrName ||
-              (displayUserId && t("peerNameCell.userIdFallback", { id: displayUserId }))}
-          </div>
+          {showOwner && (
+            <div className={"text-nb-gray-400 font-light truncate"}>
+              {displayUserEmailOrName ||
+                (displayUserId &&
+                  t("peerNameCell.userIdFallback", { id: displayUserId }))}
+            </div>
+          )}
         </ActiveInactiveRow>
         {isOwnerOrAdmin && (!fluid || issueIcon) && (
           <div

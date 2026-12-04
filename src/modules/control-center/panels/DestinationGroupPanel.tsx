@@ -50,6 +50,7 @@ import {
 } from "@/modules/control-center/hooks/useDragToGroup";
 import { DeviceCard } from "@/modules/control-center/nodes/DeviceCard";
 import type { PeerPlaceholderKind } from "@/modules/control-center/nodes/PeerNode";
+import { getPeerOwnerSearchText } from "@/modules/peers/peerOwner";
 import {
   getGroupPeers,
   getGroupResources,
@@ -1135,7 +1136,8 @@ export const DestinationGroupPanel = ({
       (p) =>
         p.name?.toLowerCase().includes(query) ||
         p.ip?.toLowerCase().includes(query) ||
-        p.dns_label?.toLowerCase().includes(query),
+        p.dns_label?.toLowerCase().includes(query) ||
+        getPeerOwnerSearchText(p).toLowerCase().includes(query),
     );
   }, [peerCandidates, rowOrder, query]);
 

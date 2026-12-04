@@ -315,7 +315,14 @@ const PeerHeader = () => {
                     "hover:text-nb-gray-200 transition-all flex items-center gap-1"
                   }
                 >
-                  {user?.email || user?.id}
+                  <span className={"flex min-w-0 flex-col leading-tight"}>
+                    <span>{user?.name || user?.email || user?.id}</span>
+                    {user?.name && user?.email && (
+                      <span className={"text-xs text-nb-gray-500"}>
+                        {user.email}
+                      </span>
+                    )}
+                  </span>
                   <ArrowRightIcon size={14} />
                 </Link>
               </Paragraph>

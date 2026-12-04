@@ -13,15 +13,21 @@ import {
   Table,
 } from "@tanstack/react-table";
 import * as React from "react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import PeerIcon from "@/assets/icons/PeerIcon";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useUsers } from "@/contexts/UsersProvider";
 import { Peer } from "@/interfaces/Peer";
 import PeerAddressCell from "@/modules/peers/PeerAddressCell";
 import PeerLastSeenCell from "@/modules/peers/PeerLastSeenCell";
 import PeerNameCell from "@/modules/peers/PeerNameCell";
 import { PeerOSCell } from "@/modules/peers/PeerOSCell";
+import { PeerOwnerCell } from "@/modules/peers/PeerOwnerCell";
+import {
+  getPeerOwnerSearchText,
+  withPeerOwner,
+} from "@/modules/peers/peerOwner";
 import { useI18n } from "@/i18n/I18nProvider";
 
 type Props = {
@@ -37,15 +43,33 @@ type Props = {
   onRowClick?: (row: Row<Peer>) => void;
 };
 
-function getMinimalPeersTableColumns(t: (key: any, ...args: any[]) => string): ColumnDef<Peer>[] {
+function getMinimalPeersTableColumns(
+  t: (key: any, ...args: any[]) => string,
+): ColumnDef<Peer>[] {
   return [
     {
       accessorKey: "name",
       header: ({ column }) => {
-        return <DataTableHeader column={column}>{t("table.name")}</DataTableHeader>;
+        return (
+          <DataTableHeader column={column}>{t("table.name")}</DataTableHeader>
+        );
       },
       sortingFn: "text",
-      cell: ({ row }) => <PeerNameCell peer={row.original} />,
+      cell: ({ row }) => <PeerNameCell peer={row.original} showOwner={false} />,
+    },
+    {
+      id: "user_name",
+      meta: { minWidth: 220 },
+      accessorFn: (peer) => getPeerOwnerSearchText(peer),
+      header: ({ column }) => {
+        return (
+          <DataTableHeader column={column}>
+            {t("table.userName")}
+          </DataTableHeader>
+        );
+      },
+      sortingFn: "text",
+      cell: ({ row }) => <PeerOwnerCell peer={row.original} />,
     },
     {
       id: "connected",
@@ -57,24 +81,28 @@ function getMinimalPeersTableColumns(t: (key: any, ...args: any[]) => string): C
       sortingFn: "text",
     },
     {
-      id: "user_name",
-      accessorFn: (peer) => (peer.user ? peer.user?.name : "Unknown"),
-    },
-    {
       id: "user_email",
       accessorFn: (peer) => (peer.user ? peer.user?.email : "Unknown"),
     },
     {
       accessorKey: "dns_label",
       header: ({ column }) => {
-        return <DataTableHeader column={column}>{t("table.address")}</DataTableHeader>;
+        return (
+          <DataTableHeader column={column}>
+            {t("table.address")}
+          </DataTableHeader>
+        );
       },
       cell: ({ row }) => <PeerAddressCell peer={row.original} />,
     },
     {
       accessorKey: "last_seen",
       header: ({ column }) => {
-        return <DataTableHeader column={column}>{t("table.lastSeen")}</DataTableHeader>;
+        return (
+          <DataTableHeader column={column}>
+            {t("table.lastSeen")}
+          </DataTableHeader>
+        );
       },
       sortingFn: "datetime",
       cell: ({ row }) => <PeerLastSeenCell peer={row.original} />,
@@ -82,7 +110,9 @@ function getMinimalPeersTableColumns(t: (key: any, ...args: any[]) => string): C
     {
       accessorKey: "os",
       header: ({ column }) => {
-        return <DataTableHeader column={column}>{t("table.os")}</DataTableHeader>;
+        return (
+          <DataTableHeader column={column}>{t("table.os")}</DataTableHeader>
+        );
       },
       cell: ({ row }) => <PeerOSCell os={row.original.os} />,
     },
@@ -104,8 +134,13 @@ export default function MinimalPeersTable({
   const { t } = useI18n();
   const { mutate } = useSWRConfig();
   const { permission } = usePermissions();
+  const { users } = useUsers();
   const defaultColumns = getMinimalPeersTableColumns(t);
   const resolvedColumns = columns ?? defaultColumns;
+  const peersWithUsers = useMemo(
+    () => peers?.map((peer) => withPeerOwner(peer, users)),
+    [peers, users],
+  );
 
   // Default sorting state of the table
   const [sorting, setSorting] = useState<SortingState>([
@@ -141,7 +176,7 @@ export default function MinimalPeersTable({
       text={t("peers.title")}
       columns={resolvedColumns}
       keepStateInLocalStorage={false}
-      data={peers}
+      data={peersWithUsers}
       searchPlaceholder={t("minimalPeers.searchPlaceholder")}
       isLoading={isLoading}
       getStartedCard={
@@ -161,7 +196,6 @@ export default function MinimalPeersTable({
         select: permission?.groups?.update && permission?.peers?.update,
         connected: false,
         ip: false,
-        user_name: false,
         user_email: false,
       }}
       paginationPaddingClassName={"px-0 pt-8"}

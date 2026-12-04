@@ -7,6 +7,7 @@ import { NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { PeerOperatingSystemIcon } from "@/modules/peers/PeerOperatingSystemIcon";
+import { getPeerOwnerLabel } from "@/modules/peers/peerOwner";
 
 type Props = {
   resource?: NetworkResource;
@@ -28,6 +29,7 @@ export default function ResourceBadge({
 
   const isPeer = !!peer;
   const key = resource ? resource.id || resource?.name : peer?.id || peer?.name;
+  const owner = isPeer ? getPeerOwnerLabel(peer) : "";
 
   return (
     <Badge
@@ -49,6 +51,15 @@ export default function ResourceBadge({
         <>
           <PeerOperatingSystemIcon os={peer?.os} />
           <TruncatedText text={peer?.name || ""} maxChars={20} />
+          {owner && (
+            <span
+              className={
+                "max-w-[140px] truncate text-[10px] font-normal text-nb-gray-500"
+              }
+            >
+              {owner}
+            </span>
+          )}
         </>
       ) : (
         <>

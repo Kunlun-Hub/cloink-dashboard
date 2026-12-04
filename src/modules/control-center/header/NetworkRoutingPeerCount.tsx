@@ -11,6 +11,7 @@ import {
   sortRoutingPeerRows,
 } from "@/modules/control-center/panels/RoutingPeersBar";
 import { useDraftMode } from "@/modules/control-center/draft/DraftModeContext";
+import { getPeerOwnerLabel } from "@/modules/peers/peerOwner";
 
 type Props = {
   network: Network;
@@ -44,6 +45,7 @@ export const NetworkRoutingPeerCount = ({ network }: Props) => {
             peerOs: peer?.os,
             name:
               peer?.name ?? group?.name ?? t("controlCenter.entity.routingPeer"),
+            owner: peer ? getPeerOwnerLabel(peer) : undefined,
             isGroup: !r.peer,
             peersCount: !r.peer ? group?.peers_count ?? 0 : undefined,
             enabled: r.enabled,

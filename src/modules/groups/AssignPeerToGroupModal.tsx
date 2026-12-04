@@ -22,6 +22,8 @@ import { EditGroupNameModal } from "@/modules/groups/EditGroupNameModal";
 import PeerAddressCell from "@/modules/peers/PeerAddressCell";
 import PeerNameCell from "@/modules/peers/PeerNameCell";
 import { PeerOSCell } from "@/modules/peers/PeerOSCell";
+import { PeerOwnerCell } from "@/modules/peers/PeerOwnerCell";
+import { getPeerOwnerSearchText } from "@/modules/peers/peerOwner";
 import { useI18n } from "@/i18n/I18nProvider";
 
 type Props = {
@@ -183,7 +185,9 @@ export const AssignGroupToPeerModalContent = ({
     }
     notify({
       title: t("groups.savingChanges"),
-      description: t("groups.groupSaved", { name: group?.name || t("groups.group") }),
+      description: t("groups.groupSaved", {
+        name: group?.name || t("groups.group"),
+      }),
       promise: request()
         .then((g: Group) => {
           mutate("/groups");
@@ -288,7 +292,6 @@ export const AssignGroupToPeerModalContent = ({
             group_name_strings: false,
             group_names: false,
             ip: false,
-            user_name: false,
             user_email: false,
           }}
           getStartedCard={
@@ -339,7 +342,9 @@ export const AssignGroupToPeerModalContent = ({
   );
 };
 
-export const createPeersTableColumns = (t: (key: string) => string): ColumnDef<Peer>[] => [
+export const createPeersTableColumns = (
+  t: (key: string) => string,
+): ColumnDef<Peer>[] => [
   {
     id: "select",
     header: ({ table, column }) => (
@@ -369,10 +374,26 @@ export const createPeersTableColumns = (t: (key: string) => string): ColumnDef<P
   {
     accessorKey: "name",
     header: ({ column }) => {
-      return <DataTableHeader column={column}>{t("table.name")}</DataTableHeader>;
+      return (
+        <DataTableHeader column={column}>{t("table.name")}</DataTableHeader>
+      );
     },
     sortingFn: "text",
-    cell: ({ row }) => <PeerNameCell peer={row.original} linkToPeer={false} />,
+    cell: ({ row }) => (
+      <PeerNameCell peer={row.original} linkToPeer={false} showOwner={false} />
+    ),
+  },
+  {
+    id: "user_name",
+    meta: { minWidth: 220 },
+    accessorFn: (peer) => getPeerOwnerSearchText(peer),
+    header: ({ column }) => {
+      return (
+        <DataTableHeader column={column}>{t("table.userName")}</DataTableHeader>
+      );
+    },
+    sortingFn: "text",
+    cell: ({ row }) => <PeerOwnerCell peer={row.original} />,
   },
   {
     id: "approval_required",
@@ -390,17 +411,15 @@ export const createPeersTableColumns = (t: (key: string) => string): ColumnDef<P
     sortingFn: "text",
   },
   {
-    id: "user_name",
-    accessorFn: (peer) => (peer.user ? peer.user?.name : t("common.unknown")),
-  },
-  {
     id: "user_email",
     accessorFn: (peer) => (peer.user ? peer.user?.email : t("common.unknown")),
   },
   {
     accessorKey: "dns_label",
     header: ({ column }) => {
-      return <DataTableHeader column={column}>{t("table.address")}</DataTableHeader>;
+      return (
+        <DataTableHeader column={column}>{t("table.address")}</DataTableHeader>
+      );
     },
     cell: ({ row }) => <PeerAddressCell peer={row.original} />,
   },

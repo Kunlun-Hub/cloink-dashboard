@@ -33,6 +33,12 @@ export const TrafficEventsReporterCell = ({ event }: Props) => {
       </div>
     );
 
+  const ownerName =
+    reporter.user?.name?.trim() || reporter.user?.email?.trim() || "";
+  const subtitle = Array.from(
+    new Set([ownerName, event.user?.email].filter(Boolean)),
+  ).join(" · ");
+
   return (
     <div>
       <div
@@ -44,7 +50,7 @@ export const TrafficEventsReporterCell = ({ event }: Props) => {
       >
         <ActiveInactiveRow active={reporter.connected} text={reporter.name}>
           <div className={"text-nb-gray-400 font-light truncate"}>
-            {event?.user.email}
+            {subtitle}
           </div>
         </ActiveInactiveRow>
       </div>

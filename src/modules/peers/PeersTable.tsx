@@ -59,8 +59,10 @@ import PeerLastSeenCell from "@/modules/peers/PeerLastSeenCell";
 import { PeerMultiSelect } from "@/modules/peers/PeerMultiSelect";
 import PeerNameCell from "@/modules/peers/PeerNameCell";
 import { PeerOSCell } from "@/modules/peers/PeerOSCell";
+import { PeerOwnerCell } from "@/modules/peers/PeerOwnerCell";
 import PeerStatusCell from "@/modules/peers/PeerStatusCell";
 import PeerVersionCell from "@/modules/peers/PeerVersionCell";
+import { getPeerOwnerSearchText } from "@/modules/peers/peerOwner";
 import { removeAllSpaces } from "@utils/helpers";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -115,10 +117,28 @@ function getPeersTableColumns(t: any): ColumnDef<Peer>[] {
       meta: { minWidth: 280 },
       accessorFn: (peer) => `${peer?.name}${peer?.dns_label}`,
       header: ({ column }) => {
-        return <DataTableHeader column={column}>{t("table.name")}</DataTableHeader>;
+        return (
+          <DataTableHeader column={column}>{t("table.name")}</DataTableHeader>
+        );
       },
       sortingFn: "text",
-      cell: ({ row }) => <PeerNameCell peer={row.original} fluid={true} />,
+      cell: ({ row }) => (
+        <PeerNameCell peer={row.original} fluid={true} showOwner={false} />
+      ),
+    },
+    {
+      id: "user_name",
+      meta: { minWidth: 220 },
+      accessorFn: (peer) => getPeerOwnerSearchText(peer),
+      header: ({ column }) => {
+        return (
+          <DataTableHeader column={column}>
+            {t("table.userName")}
+          </DataTableHeader>
+        );
+      },
+      sortingFn: "text",
+      cell: ({ row }) => <PeerOwnerCell peer={row.original} />,
     },
     {
       id: "approval_required",
@@ -141,10 +161,6 @@ function getPeersTableColumns(t: any): ColumnDef<Peer>[] {
       sortingFn: "text",
     },
     {
-      id: "user_name",
-      accessorFn: (peer) => (peer.user ? peer.user?.name : "Unknown"),
-    },
-    {
       id: "user_email",
       accessorFn: (peer) => (peer.user ? peer.user?.email : "Unknown"),
       filterFn: "equalsString",
@@ -153,7 +169,11 @@ function getPeersTableColumns(t: any): ColumnDef<Peer>[] {
       id: "dns_label",
       accessorKey: "dns_label",
       header: ({ column }) => {
-        return <DataTableHeader column={column}>{t("table.address")}</DataTableHeader>;
+        return (
+          <DataTableHeader column={column}>
+            {t("table.address")}
+          </DataTableHeader>
+        );
       },
       // The cell content brings its own hover padding,
       // so the cell padding on the left is trimmed to give the columns more room.
@@ -175,7 +195,9 @@ function getPeersTableColumns(t: any): ColumnDef<Peer>[] {
       accessorFn: (peer) => peer.groups?.length,
       id: "groups",
       header: ({ column }) => {
-        return <DataTableHeader column={column}>{t("table.groups")}</DataTableHeader>;
+        return (
+          <DataTableHeader column={column}>{t("table.groups")}</DataTableHeader>
+        );
       },
       cell: ({ row }) => (
         <PeerProvider peer={row.original}>
@@ -205,7 +227,9 @@ function getPeersTableColumns(t: any): ColumnDef<Peer>[] {
       id: "os",
       accessorFn: (peer) => removeAllSpaces(peer?.os),
       header: ({ column }) => {
-        return <DataTableHeader column={column}>{t("table.os")}</DataTableHeader>;
+        return (
+          <DataTableHeader column={column}>{t("table.os")}</DataTableHeader>
+        );
       },
       cell: ({ row }) => (
         <PeerOSCell os={row.original.os} serial={row.original.serial_number} />
@@ -219,7 +243,11 @@ function getPeersTableColumns(t: any): ColumnDef<Peer>[] {
     {
       id: "serial",
       header: ({ column }) => {
-        return <DataTableHeader column={column}>{t("table.serialNumber")}</DataTableHeader>;
+        return (
+          <DataTableHeader column={column}>
+            {t("table.serialNumber")}
+          </DataTableHeader>
+        );
       },
       accessorFn: (peer) => peer.serial_number,
       sortingFn: "text",
@@ -228,7 +256,11 @@ function getPeersTableColumns(t: any): ColumnDef<Peer>[] {
       accessorKey: "version",
       meta: { minWidth: 150 },
       header: ({ column }) => {
-        return <DataTableHeader column={column}>{t("table.version")}</DataTableHeader>;
+        return (
+          <DataTableHeader column={column}>
+            {t("table.version")}
+          </DataTableHeader>
+        );
       },
       cell: ({ row }) => (
         <PeerVersionCell
@@ -520,7 +552,6 @@ export default function PeersTable({
           group_names: false,
           ip: false,
           serial: false,
-          user_name: false,
           user_email: false,
           actions: permission.peers.update,
           groups: permission.groups.read,
@@ -536,13 +567,9 @@ export default function PeersTable({
         // "Get Started" card. With no peers at all (kind unselected), the card
         // still shows.
         hasServerSideFilters={kind !== undefined && (peers?.length ?? 0) > 0}
-        getStartedCard={
-          <NoPeersGettingStarted showBackground={true} />
-        }
+        getStartedCard={<NoPeersGettingStarted showBackground={true} />}
         rightSide={() => (
-          <>
-            {peers && peers.length > 0 && <AddPeerDropdown />}
-          </>
+          <>{peers && peers.length > 0 && <AddPeerDropdown />}</>
         )}
         aboveTable={(table) => (
           <TableFilterChips table={table} filters={filterDefs} />

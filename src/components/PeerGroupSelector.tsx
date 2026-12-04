@@ -20,6 +20,7 @@ import useSortedDropdownOptions from "@hooks/useSortedDropdownOptions";
 import { IconArrowBack } from "@tabler/icons-react";
 import useFetchApi from "@utils/api";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useUsers } from "@/contexts/UsersProvider";
 import { cn } from "@utils/helpers";
 import { Command, CommandGroup, CommandInput, CommandList } from "cmdk";
 import { sortBy, trim, unionBy } from "lodash";
@@ -48,6 +49,11 @@ import type { Peer } from "@/interfaces/Peer";
 import { Policy, PolicyRuleResource } from "@/interfaces/Policy";
 import { User } from "@/interfaces/User";
 import { PeerOperatingSystemIcon } from "@/modules/peers/PeerOperatingSystemIcon";
+import {
+  getPeerOwnerLabel,
+  getPeerOwnerSearchText,
+  withPeerOwner,
+} from "@/modules/peers/peerOwner";
 import { useI18n } from "@/i18n/I18nProvider";
 import { HorizontalUsersStack } from "@/modules/users/HorizontalUsersStack";
 
@@ -210,6 +216,7 @@ export function PeerGroupSelector({
   // it (e.g. agent_network_admin opening the policy modal) get a plain
   // group selector instead of a 403.
   const { permission } = usePermissions();
+  const { users: allUsers } = useUsers();
   const { data: fetchedResources, isLoading: isResourcesLoading } = useFetchApi<
     NetworkResource[]
   >("/networks/resources", false, true, !!permission?.networks?.read);
@@ -226,12 +233,16 @@ export function PeerGroupSelector({
     useFetchApi<Peer[]>("/peers");
 
   const peers = useMemo(() => {
-    if (!additionalPeers?.length) return fetchedPeers;
+    if (!additionalPeers?.length) {
+      return fetchedPeers?.map((peer) => withPeerOwner(peer, allUsers));
+    }
     const additional = additionalPeers.filter(
       (ap) => !fetchedPeers?.some((p) => p.id === ap.id),
     );
-    return [...(fetchedPeers || []), ...additional];
-  }, [fetchedPeers, additionalPeers]);
+    return [...(fetchedPeers || []), ...additional].map((peer) =>
+      withPeerOwner(peer, allUsers),
+    );
+  }, [fetchedPeers, additionalPeers, allUsers]);
 
   const { groups, dropdownOptions, setDropdownOptions, addDropdownOptions } =
     useGroups();
@@ -1248,6 +1259,8 @@ const peersSearchPredicate = (item: Peer, query: string) => {
   const lowerCaseQuery = query.toLowerCase();
   if (item.name.toLowerCase().includes(lowerCaseQuery)) return true;
   if (item.ip.toLowerCase().includes(lowerCaseQuery)) return true;
+  if (getPeerOwnerSearchText(item).toLowerCase().includes(lowerCaseQuery))
+    return true;
   return item.ipv6?.toLowerCase().includes(lowerCaseQuery) ?? false;
 };
 
@@ -1312,10 +1325,11 @@ const PeersList = ({
       <VirtualScrollAreaList
         items={filteredItems}
         onSelect={onChange}
-        estimatedItemHeight={42}
+        estimatedItemHeight={52}
         itemClassName={"dark:aria-selected:bg-nb-gray-800/20"}
         renderItem={(res) => {
           if (!res?.id) return;
+          const owner = getPeerOwnerLabel(res);
 
           return (
             <Fragment key={res.id}>
@@ -1325,14 +1339,25 @@ const PeersList = ({
                   data-testid={"group-badge"}
                   variant={"gray-ghost"}
                   className={cn(
-                    "transition-all group whitespace-nowrap h-7 px-2",
+                    "transition-all group whitespace-nowrap min-h-7 h-auto py-1 px-2",
                   )}
                   onClick={(e) => {
                     e.preventDefault();
                   }}
                 >
                   <PeerOperatingSystemIcon os={res.os} />
-                  <TruncatedText text={res?.name || ""} maxWidth={"270px"} />
+                  <div className={"flex min-w-0 flex-col leading-tight"}>
+                    <TruncatedText text={res?.name || ""} maxWidth={"270px"} />
+                    {owner && (
+                      <span
+                        className={
+                          "max-w-[270px] truncate text-[10px] font-normal text-nb-gray-500"
+                        }
+                      >
+                        {owner}
+                      </span>
+                    )}
+                  </div>
                 </Badge>
               </div>
 

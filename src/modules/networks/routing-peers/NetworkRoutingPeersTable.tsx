@@ -34,8 +34,12 @@ import { RoutingPeersEnabledCell } from "@/modules/networks/routing-peers/Routin
 import { RoutingPeersMasqueradeCell } from "@/modules/networks/routing-peers/RoutingPeersMasqueradeCell";
 import RouteMetricCell from "@/modules/routes/RouteMetricCell";
 
+export type NetworkRoutingPeerRow = NetworkRouter & {
+  peer_user_name?: string;
+};
+
 type Props = {
-  routers?: NetworkRouter[];
+  routers?: NetworkRoutingPeerRow[];
   isLoading: boolean;
   headingTarget?: HTMLHeadingElement | null;
 };
@@ -49,7 +53,7 @@ export default function NetworkRoutingPeersTable({
   const { openAddRoutingPeerModal, network } = useNetworksContext();
   const { t } = useI18n();
 
-  const NetworkRouterColumns: ColumnDef<NetworkRouter>[] = useMemo(
+  const NetworkRouterColumns: ColumnDef<NetworkRoutingPeerRow>[] = useMemo(
     () => [
       {
         id: "name",
@@ -63,6 +67,27 @@ export default function NetworkRoutingPeersTable({
         },
         sortingFn: "text",
         cell: ({ row }) => <NetworkRoutingPeerName router={row.original} />,
+      },
+      {
+        id: "user_name",
+        accessorFn: (router) => router.peer_user_name || "",
+        header: ({ column }) => {
+          return (
+            <DataTableHeader column={column}>
+              {t("table.userName")}
+            </DataTableHeader>
+          );
+        },
+        sortingFn: "text",
+        meta: { minWidth: 140 },
+        cell: ({ row }) => (
+          <span
+            className={"block max-w-[200px] truncate text-nb-gray-300"}
+            title={row.original.peer_user_name || undefined}
+          >
+            {row.original.peer_user_name || "—"}
+          </span>
+        ),
       },
       {
         id: ENABLED_COLUMN_ID,

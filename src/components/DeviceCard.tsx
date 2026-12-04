@@ -7,6 +7,7 @@ import { PeerOSIcon } from "@/assets/icons/PeerOSIcon";
 import { ResourceIcon } from "@/assets/icons/ResourceIcon";
 import { NetworkResource } from "@/interfaces/Network";
 import type { Peer } from "@/interfaces/Peer";
+import { PeerOwnerName } from "@/modules/peers/PeerOwnerName";
 
 type DeviceCardProps = {
   device?: Peer;
@@ -88,6 +89,14 @@ export const DeviceCard = ({
           >
             <TruncatedText text={descriptionText} maxWidth={"160px"} />
           </span>
+        )}
+        {device && (
+          <PeerOwnerName
+            peer={device}
+            className={
+              "max-w-[160px] text-[0.7rem] font-normal text-nb-gray-500"
+            }
+          />
         )}
       </div>
     </div>

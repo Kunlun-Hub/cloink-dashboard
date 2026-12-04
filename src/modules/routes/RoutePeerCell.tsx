@@ -8,6 +8,7 @@ import { useGroups } from "@/contexts/GroupsProvider";
 import { usePeers } from "@/contexts/PeersProvider";
 import { Route } from "@/interfaces/Route";
 import ActiveInactiveRow from "@/modules/common-table-rows/ActiveInactiveRow";
+import { PeerOwnerName } from "@/modules/peers/PeerOwnerName";
 
 type Props = {
   route: Route;
@@ -38,6 +39,10 @@ export default function RoutePeerCell({ route }: Props) {
           inactiveDot={"gray"}
           text={peer.name}
         >
+          <PeerOwnerName
+            peer={peer}
+            className={"max-w-[260px] text-xs font-normal text-nb-gray-500"}
+          />
           <DescriptionWithTooltip className={"mt-1"} text={route.description} />
         </ActiveInactiveRow>
       )}

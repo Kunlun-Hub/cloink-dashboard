@@ -19,7 +19,13 @@ import {
   isPlaceholderPeer,
 } from "@/modules/control-center/utils/helpers";
 import { PeerOperatingSystemIcon } from "@/modules/peers/PeerOperatingSystemIcon";
+import {
+  getPeerOwnerLabel,
+  getPeerOwnerSearchText,
+  withPeerOwner,
+} from "@/modules/peers/peerOwner";
 import { useI18n } from "@/i18n/I18nProvider";
+import { useUsers } from "@/contexts/UsersProvider";
 
 const MapPinIcon = memo(() => <MapPin size={12} />);
 MapPinIcon.displayName = "MapPinIcon";
@@ -38,6 +44,8 @@ const searchPredicate = (item: Peer, query: string) => {
   const lowerCaseQuery = query.toLowerCase();
   if (item.name.toLowerCase().includes(lowerCaseQuery)) return true;
   if (item.hostname?.toLowerCase().includes(lowerCaseQuery)) return true;
+  if (getPeerOwnerSearchText(item).toLowerCase().includes(lowerCaseQuery))
+    return true;
   if (item.ip.toLowerCase().startsWith(lowerCaseQuery)) return true;
   return !!item.ipv6?.toLowerCase().startsWith(lowerCaseQuery);
 };
@@ -58,6 +66,7 @@ export function PeerSelector({
   additionalPeers,
 }: MultiSelectProps) {
   const { t } = useI18n();
+  const { users } = useUsers();
   const { data: peers } = useFetchApi<Peer[]>("/peers");
   const [inputRef, { width }] = useElementSize<HTMLButtonElement>();
 
@@ -74,7 +83,10 @@ export function PeerSelector({
   useEffect(() => {
     if (!peers && !additionalPeers?.length) return;
 
-    let options = sortBy([...(peers ?? [])], "name") as Peer[];
+    let options = sortBy(
+      (peers ?? []).map((peer) => withPeerOwner(peer, users)),
+      "name",
+    ) as Peer[];
 
     if (excludedPeers) {
       options = options.filter((peer) => {
@@ -84,10 +96,16 @@ export function PeerSelector({
     }
 
     setUnfilteredItems(
-      unionBy([...(additionalPeers ?? []), ...options], unfilteredItems, "id"),
+      unionBy(
+        [...(additionalPeers ?? []), ...options].map((peer) =>
+          withPeerOwner(peer, users),
+        ),
+        unfilteredItems,
+        "id",
+      ),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [peers, additionalKey]);
+  }, [peers, additionalKey, users]);
 
   const togglePeer = (peer: Peer) => {
     const isSelected = value && value.id == peer.id;
@@ -101,6 +119,9 @@ export function PeerSelector({
   };
 
   const [open, setOpen] = useState(false);
+  const selectedOwner = value
+    ? getPeerOwnerLabel(withPeerOwner(value, users))
+    : "";
 
   return (
     <Popover
@@ -136,8 +157,19 @@ export function PeerSelector({
                   "flex items-center justify-between text-sm text-nb-gray-100 dark:text-white w-full pr-4 pl-1"
                 }
               >
-                <div className={"flex items-center gap-2.5 text-sm"}>
-                  <TextWithTooltip text={value.name} maxChars={22} />
+                <div className={"flex min-w-0 items-center gap-2.5 text-sm"}>
+                  <div className={"flex min-w-0 flex-col leading-tight"}>
+                    <TextWithTooltip text={value.name} maxChars={22} />
+                    {selectedOwner && (
+                      <span
+                        className={
+                          "max-w-[260px] truncate text-[10px] font-normal text-nb-gray-500"
+                        }
+                      >
+                        {selectedOwner}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <div
@@ -190,7 +222,7 @@ export function PeerSelector({
           {filteredItems.length > 0 && (
             <VirtualScrollAreaList
               items={filteredItems}
-              estimatedItemHeight={37}
+              estimatedItemHeight={50}
               onSelect={(item) => {
                 const isSupported = supportsRouting(item);
                 if (
@@ -238,12 +270,26 @@ export function PeerSelector({
                         os={option.os}
                         className={isSupported ? "" : "opacity-50"}
                       />
-                      <div className={cn(!isSupported && "opacity-50")}>
+                      <div
+                        className={cn(
+                          "flex min-w-0 flex-col leading-tight",
+                          !isSupported && "opacity-50",
+                        )}
+                      >
                         <TextWithTooltip
                           text={option.name}
                           maxChars={22}
                           hideTooltip={!isSupported}
                         />
+                        {getPeerOwnerLabel(option) && (
+                          <span
+                            className={
+                              "max-w-[260px] truncate text-[10px] font-normal text-nb-gray-500"
+                            }
+                          >
+                            {getPeerOwnerLabel(option)}
+                          </span>
+                        )}
                       </div>
                       {!isSupported && (
                         <div className={"relative"}>

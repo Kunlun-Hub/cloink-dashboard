@@ -9,12 +9,14 @@ import { Handle, type Node, Position } from "@xyflow/react";
 import { sortBy } from "lodash";
 import { ChevronsUpDown } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeProvider";
+import { useUsers } from "@/contexts/UsersProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import * as React from "react";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import type { Peer } from "@/interfaces/Peer";
 import { useCloseOnCanvasClick } from "@/modules/control-center/hooks/useCloseOnCanvasClick";
 import { DeviceCard } from "@/modules/control-center/nodes/DeviceCard";
+import { getPeerOwnerLabel, withPeerOwner } from "@/modules/peers/peerOwner";
 import { OSLogo } from "@/modules/peers/PeerOSCell";
 
 type PeerNodeProps = Node<
@@ -32,39 +34,54 @@ export const SelectPeerNode = ({ data, id }: PeerNodeProps) => {
   const { t } = useI18n();
   const { data: peers, isLoading: isPeersLoading } =
     useFetchApi<Peer[]>("/peers");
+  const { users } = useUsers();
 
   const userId = data?.userId;
-
-  const peerSelectOptions: SelectOption[] = sortBy(
-    peers
-      ?.filter((p) => !userId || p.user_id === userId)
-      .map((p) => {
-        return {
-          value: p.id,
-          label: p.name,
-          icon: () => {
-            const os = getOperatingSystem(p.os);
-            return (
-              <div
-                className={cn(
-                  "flex items-center justify-center grayscale brightness-[100%] contrast-[40%]",
-                  "w-4 h-4 shrink-0",
-                  os === OperatingSystem.WINDOWS && "p-[2.5px]",
-                  os === OperatingSystem.APPLE && "p-[2.7px]",
-                  os === OperatingSystem.FREEBSD && "p-[1.5px]",
-                )}
-              >
-                <OSLogo os={p.os} />
-              </div>
-            );
-          },
-        } as SelectOption;
-      }) || [],
-    ["label", "value"],
-    "asc",
+  const peersWithUsers = React.useMemo(
+    () => peers?.map((peer) => withPeerOwner(peer, users)),
+    [peers, users],
   );
 
-  const peer = peers?.find((p) => p.id === data.currentPeer);
+  const peerSelectOptions: SelectOption[] = sortBy(
+    peersWithUsers?.filter((p) => !userId || p.user_id === userId),
+    ["name", "id"],
+  ).map((p) => {
+    const owner = getPeerOwnerLabel(p);
+    return {
+      value: p.id,
+      label: (
+        <span className={"flex min-w-0 flex-col leading-tight"}>
+          <span className={"truncate text-nb-gray-200"}>{p.name}</span>
+          {owner && (
+            <span
+              className={"truncate text-[10px] font-normal text-nb-gray-500"}
+            >
+              {owner}
+            </span>
+          )}
+        </span>
+      ),
+      searchValue: `${p.name} ${p.ip} ${owner}`,
+      icon: () => {
+        const os = getOperatingSystem(p.os);
+        return (
+          <div
+            className={cn(
+              "flex items-center justify-center grayscale brightness-[100%] contrast-[40%]",
+              "w-4 h-4 shrink-0",
+              os === OperatingSystem.WINDOWS && "p-[2.5px]",
+              os === OperatingSystem.APPLE && "p-[2.7px]",
+              os === OperatingSystem.FREEBSD && "p-[1.5px]",
+            )}
+          >
+            <OSLogo os={p.os} />
+          </div>
+        );
+      },
+    } as SelectOption;
+  });
+
+  const peer = peersWithUsers?.find((p) => p.id === data.currentPeer);
 
   const [open, setOpen] = React.useState(false);
   useCloseOnCanvasClick(open, () => setOpen(false));

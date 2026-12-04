@@ -10,6 +10,14 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Peer } from "@/interfaces/Peer";
 
+vi.stubGlobal(
+  "ResizeObserver",
+  class ResizeObserver {
+    observe() {}
+    disconnect() {}
+  },
+);
+
 // Both group peer tables promise "search by owner" through hidden columns that
 // read peer.user, but /peers only carries user_id. Each table is driven with
 // its real search here, so the tests fail if the owner is not resolved.
@@ -17,17 +25,19 @@ import { Peer } from "@/interfaces/Peer";
 const users = [
   { id: "u1", name: "Steve Jobs", email: "steve@example.com" },
   { id: "u2", name: "Ada Lovelace", email: "ada@example.com" },
+  { id: "u3", name: "王小明", email: "wang@example.com" },
 ];
 const peers = [
   { id: "p1", name: "macbook", user_id: "u1" },
   { id: "p2", name: "thinkpad", user_id: "u2" },
   { id: "p3", name: "server" },
+  { id: "p4", name: "desktop", user_id: "u3" },
 ];
 const responses: Record<string, unknown> = {
   "/groups/g1": {
     id: "g1",
     name: "Laptops",
-    peers: [{ id: "p1" }, { id: "p2" }, { id: "p3" }],
+    peers: [{ id: "p1" }, { id: "p2" }, { id: "p3" }, { id: "p4" }],
   },
   "/users?service_user=false": users,
   "/peers": peers,
@@ -100,12 +110,23 @@ describe("group peers table", () => {
 
   it("finds a peer by its owner's name", async () => {
     renderGroupPeers();
-    expect(await rowsAfterSearch("steve")).toEqual(["macbook"]);
+    expect(await rowsAfterSearch("steve")).toEqual([
+      "macbookSSteve Jobssteve@example.com",
+    ]);
   });
 
   it("finds a peer by its owner's email", async () => {
     renderGroupPeers();
-    expect(await rowsAfterSearch("ada@example.com")).toEqual(["thinkpad"]);
+    expect(await rowsAfterSearch("ada@example.com")).toEqual([
+      "thinkpadAAda Lovelaceada@example.com",
+    ]);
+  });
+
+  it("finds a peer by its Chinese owner name", async () => {
+    renderGroupPeers();
+    expect(await rowsAfterSearch("王小明")).toEqual([
+      "desktop王王小明wang@example.com",
+    ]);
   });
 });
 
@@ -121,17 +142,28 @@ describe("Assign Peers modal", () => {
       </TooltipProvider>,
     );
     await waitFor(() =>
-      expect(document.querySelectorAll("tbody tr")).toHaveLength(3),
+      expect(document.querySelectorAll("tbody tr")).toHaveLength(4),
     );
   };
 
   it("finds a peer by its owner's name", async () => {
     await renderModal();
-    expect(await rowsAfterSearch("steve")).toEqual(["macbook"]);
+    expect(await rowsAfterSearch("steve")).toEqual([
+      "macbookSSteve Jobssteve@example.com",
+    ]);
   });
 
   it("finds a peer by its owner's email", async () => {
     await renderModal();
-    expect(await rowsAfterSearch("ada@example.com")).toEqual(["thinkpad"]);
+    expect(await rowsAfterSearch("ada@example.com")).toEqual([
+      "thinkpadAAda Lovelaceada@example.com",
+    ]);
+  });
+
+  it("finds a peer by its Chinese owner name", async () => {
+    await renderModal();
+    expect(await rowsAfterSearch("王小明")).toEqual([
+      "desktop王王小明wang@example.com",
+    ]);
   });
 });

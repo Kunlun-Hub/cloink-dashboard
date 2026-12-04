@@ -32,6 +32,7 @@ export type PeerResourceOption = {
   id: string;
   name: string;
   sublabel?: string;
+  owner?: string;
   kind: "peer" | "resource" | "user";
   resourceType?: "domain" | "host" | "subnet";
   connected?: boolean;
@@ -53,7 +54,8 @@ const searchPredicate = (item: PeerResourceOption, query: string) => {
   const q = query.toLowerCase();
   return (
     item.name.toLowerCase().includes(q) ||
-    (item.sublabel?.toLowerCase().includes(q) ?? false)
+    (item.sublabel?.toLowerCase().includes(q) ?? false) ||
+    (item.owner?.toLowerCase().includes(q) ?? false)
   );
 };
 
@@ -137,7 +139,7 @@ function OptionList({
       {sortedOptions.length > 0 && (
         <VirtualScrollAreaList
           items={sortedOptions}
-          estimatedItemHeight={48}
+          estimatedItemHeight={58}
           maxHeight={280}
           scrollAreaClassName={"pt-0"}
           onSelect={onSelect}
@@ -163,6 +165,15 @@ function OptionList({
                   >
                     <TextWithTooltip text={item.name} maxChars={20} />
                   </span>
+                  {item.owner && (
+                    <span
+                      className={
+                        "text-nb-gray-500 font-light flex items-center gap-1"
+                      }
+                    >
+                      <TextWithTooltip text={item.owner} maxChars={20} />
+                    </span>
+                  )}
                   {item.sublabel && (
                     <span
                       className={

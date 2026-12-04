@@ -1362,6 +1362,7 @@ const zhCN = {
   "table.status": "状态",
   "table.groups": "分组",
   "table.user": "用户",
+  "table.userName": "用户名称",
   "table.lastLogin": "最近登录",
   "table.usage": "使用量",
   "table.lastUsed": "最近使用",

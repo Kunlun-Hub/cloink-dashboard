@@ -16,6 +16,7 @@ import {
   sortRoutingPeerRows,
 } from "@/modules/control-center/panels/RoutingPeersBar";
 import { isDraftPeerId } from "@/modules/control-center/utils/helpers";
+import { getPeerOwnerLabel } from "@/modules/peers/peerOwner";
 
 // `enabled` defers the routers fetch until a frame actually needs it.
 export function useFrameRouterRows(
@@ -84,6 +85,7 @@ export function useFrameRouterRows(
           (draftPeer ? pending?.peerName : undefined) ??
           group?.name ??
           t("controlCenter.entity.routingPeer"),
+        owner: peer ? getPeerOwnerLabel(peer) : undefined,
         isGroup: !peerId,
         peersCount: !peerId ? group?.peers_count ?? 0 : undefined,
         enabled,
@@ -106,6 +108,7 @@ export function useFrameRouterRows(
           c.peerName ??
           c.groupName ??
           t("controlCenter.entity.routingPeer"),
+        owner: peer ? getPeerOwnerLabel(peer) : undefined,
         isGroup: !c.peerId,
         peersCount: !c.peerId ? group?.peers_count ?? 0 : undefined,
         enabled: c.enabled ?? true,

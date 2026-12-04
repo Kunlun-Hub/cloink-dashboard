@@ -61,6 +61,7 @@ export type RoutingPeerRow = {
   key: string;
   peerOs?: string;
   name: string;
+  owner?: string;
   isGroup: boolean;
   peersCount?: number;
   enabled: boolean;
@@ -227,7 +228,7 @@ export const RoutingPeersBar = ({
               maxHeight={MAX_LIST_HEIGHT}
               // Must equal the real row height: the Virtuoso viewport is sized
               // from this estimate and overshooting leaves a dead strip.
-              estimatedItemHeight={32}
+              estimatedItemHeight={44}
               // The last row's own pb-2 already matches the top pt-2.
               heightAdjustment={0}
               onSelect={(row) => {
@@ -257,10 +258,23 @@ export const RoutingPeersBar = ({
                   ) : (
                     <PeerOperatingSystemIcon os={row.peerOs ?? ""} />
                   )}
-                  <span className={"truncate flex-1 min-w-0"}>
-                    {row.name}
-                    {row.peersCount !== undefined &&
-                      ` (${countLabel(t, row.peersCount, "counts.peer", "counts.peers")})`}
+                  <span
+                    className={"flex min-w-0 flex-1 flex-col leading-tight"}
+                  >
+                    <span className={"truncate"}>
+                      {row.name}
+                      {row.peersCount !== undefined &&
+                        ` (${countLabel(t, row.peersCount, "counts.peer", "counts.peers")})`}
+                    </span>
+                    {row.owner && (
+                      <span
+                        className={
+                          "truncate text-[10px] font-normal text-nb-gray-500"
+                        }
+                      >
+                        {row.owner}
+                      </span>
+                    )}
                   </span>
                   {row.pendingInstall && (
                     <span
