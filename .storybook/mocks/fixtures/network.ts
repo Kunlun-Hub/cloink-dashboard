@@ -244,6 +244,37 @@ export const policies: Policy[] = [
     ],
   },
   {
+    // CLOINK: user-acl — many groups + users so the table collapses badges
+    // into a +N summary instead of widening the row.
+    id: "pol-many-sources",
+    name: "Many Sources Collapsed",
+    description: "Seven users and three groups exercise badge collapsing",
+    enabled: true,
+    source_posture_checks: [],
+    rules: [
+      rule({
+        protocol: "tcp",
+        bidirectional: false,
+        ports: ["443"],
+        sources: [
+          group(GROUP.developers),
+          group(GROUP.devops),
+          group(GROUP.servers),
+        ],
+        sources_users: [
+          USER.owner,
+          USER.admin,
+          USER.developer,
+          USER.auditor,
+          USER.blocked,
+          USER.pending,
+          "user-invited",
+        ],
+        destinations: [group(GROUP.databases)],
+      }),
+    ],
+  },
+  {
     id: "pol-temporary",
     name: "Temporary access for the browser client",
     description: "Temporary policy for the browser client",

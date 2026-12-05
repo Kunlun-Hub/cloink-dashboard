@@ -11,6 +11,12 @@ export type UserBadgeUser = {
   email?: string;
 };
 
+// CLOINK: user-acl — label used by the badge and by collapsed-badge titles.
+export const userBadgeLabel = (
+  user?: UserBadgeUser,
+  fallbackId?: string,
+) => user?.name || user?.email || user?.id || fallbackId || "";
+
 type Props = {
   user?: UserBadgeUser;
   userId?: string;
@@ -31,7 +37,7 @@ export default function UserBadge({
   maxChars = 20,
 }: Readonly<Props>) {
   const id = user?.id ?? userId;
-  const label = user?.name || user?.email || id || "";
+  const label = userBadgeLabel(user, id);
 
   return (
     <Badge

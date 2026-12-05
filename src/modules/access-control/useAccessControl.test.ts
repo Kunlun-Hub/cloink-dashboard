@@ -66,6 +66,29 @@ const policyWithoutUsers: Policy = {
   }),
 };
 
+const sevenUsers = [
+  "user-owner",
+  "user-admin",
+  "user-developer",
+  "user-auditor",
+  "user-blocked",
+  "user-pending",
+  "user-invited",
+];
+
+const usersOnlyPolicy: Policy = {
+  ...policyWithUsers,
+  rules: [
+    {
+      ...policyWithUsers.rules[0],
+      sources: [],
+      destinations: [],
+      sources_users: sevenUsers,
+      destinations_users: undefined,
+    },
+  ],
+};
+
 describe("useAccessControl user based sides", () => {
   beforeEach(() => {
     mocks.post.mockClear();
@@ -156,5 +179,27 @@ describe("useAccessControl user based sides", () => {
     ];
     expect(payload.rules[0]).not.toHaveProperty("sources_users");
     expect(payload.rules[0]).not.toHaveProperty("destinations_users");
+  });
+
+  it("does not expand a users-only rule into groups or extra users", async () => {
+    const { result } = renderHook(() =>
+      useAccessControl({ policy: usersOnlyPolicy }),
+    );
+
+    // Opening the editor keeps exactly the stored users and no groups.
+    expect(result.current.sourceGroups).toEqual([]);
+    expect(result.current.sourceUsers).toEqual(sevenUsers);
+
+    await act(async () => {
+      await result.current.submit();
+    });
+
+    const [, payload] = mocks.updatePolicy.mock.calls[0] as [
+      Policy,
+      Policy,
+    ];
+    expect(payload.rules[0].sources).toEqual([]);
+    expect(payload.rules[0].sources_users).toEqual(sevenUsers);
+    expect(payload.rules[0].destinations_users).toEqual([]);
   });
 });

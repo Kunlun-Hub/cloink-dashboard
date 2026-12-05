@@ -1,13 +1,11 @@
-import MultipleGroups, {
-  TransparentEditIconButton,
-} from "@components/ui/MultipleGroups";
+import { TransparentEditIconButton } from "@components/ui/MultipleGroups";
 import { cn } from "@utils/helpers";
 import React, { useMemo } from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Group } from "@/interfaces/Group";
 import { Policy } from "@/interfaces/Policy";
 import { AccessControlResourceCell } from "@/modules/access-control/table/AccessControlResourceCell";
-import { AccessControlUserBadges } from "@/modules/access-control/table/AccessControlUserBadges";
+import { AccessControlSideBadges } from "@/modules/access-control/table/AccessControlSideBadges";
 import EmptyRow from "@/modules/common-table-rows/EmptyRow";
 
 type Props = {
@@ -38,10 +36,7 @@ export default function AccessControlDestinationsCell({
 
   return firstRule && !isEmpty ? (
     <div className={cn("flex items-center gap-1", canUpdate && "group")}>
-      {groups.length > 0 && (
-        <MultipleGroups groups={groups} countOnly />
-      )}
-      <AccessControlUserBadges userIds={users} />
+      <AccessControlSideBadges groups={groups} userIds={users} />
       {canUpdate && <TransparentEditIconButton />}
     </div>
   ) : (

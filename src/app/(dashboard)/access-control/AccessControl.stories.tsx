@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect } from "storybook/test";
 import AccessControlPage from "@/app/(dashboard)/access-control/page";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import {
@@ -106,6 +107,29 @@ export const UsersPickerOpen: Story = {
     await clickSelector("[data-testid='source-group-selector']");
     await clickTab(/Users/);
     await findText("Audrey Auditor");
+  },
+};
+
+export const ManySourceBadges: Story = {
+  play: async () => {
+    const row = await findRow("Many Sources Collapsed");
+    await expect(
+      row
+        .querySelector("[data-testid='collapsed-badges']")
+        ?.getAttribute("title"),
+    ).toContain("Dana Developer");
+  },
+};
+
+export const ManySourceBadgesEditor: Story = {
+  play: async () => {
+    await openPolicy("Many Sources Collapsed");
+    const badge = await findSelector(
+      "[data-testid='source-group-selector'] [data-testid='collapsed-badges']",
+    );
+    // Expanding shows the collapsed badges with their remove buttons.
+    await user.click(badge);
+    await findText("Dana Developer");
   },
 };
 

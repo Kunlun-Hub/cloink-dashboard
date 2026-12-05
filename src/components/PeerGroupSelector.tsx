@@ -9,12 +9,14 @@ import { Radio, RadioItem } from "@components/Radio";
 import { ScrollArea } from "@components/ScrollArea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/Tabs";
 import { AccessControlGroupCount } from "@components/ui/AccessControlGroupCount";
+import { CollapsedBadge } from "@components/ui/CollapsedBadge";
+import { collapseBadges } from "@components/ui/collapseBadges";
 import GroupBadge from "@components/ui/GroupBadge";
 import GroupBadgeWithEditPeers from "@components/ui/GroupBadgeWithEditPeers";
 import ResourceBadge from "@components/ui/ResourceBadge";
 import TextWithTooltip from "@components/ui/TextWithTooltip";
 import TruncatedText from "@components/ui/TruncatedText";
-import UserBadge from "@components/ui/UserBadge";
+import UserBadge, { userBadgeLabel } from "@components/ui/UserBadge";
 import { VirtualScrollAreaList } from "@components/VirtualScrollAreaList";
 import { useSearch } from "@hooks/useSearch";
 import useSortedDropdownOptions from "@hooks/useSortedDropdownOptions";
@@ -59,6 +61,7 @@ import {
 import { useI18n } from "@/i18n/I18nProvider";
 import { HorizontalUsersStack } from "@/modules/users/HorizontalUsersStack";
 import { SmallUserAvatar } from "@/modules/users/SmallUserAvatar";
+import { localizeGroupName } from "@/utils/serverLabels";
 
 export type PeerGroupSelectorTab =
   | "peers"
@@ -262,6 +265,31 @@ export function PeerGroupSelector({
       })),
     [selectedUserIds, allUsers],
   );
+
+  // CLOINK: user-acl — the trigger keeps at most 4 badges (2 groups + up to
+  // 3 users, capped at 4) and expands to the full, removable list on +N.
+  const [expandedSelection, setExpandedSelection] = useState(false);
+  const collapsibleUsers = showUsersTab ? selectedUserList : [];
+  const collapsedSelection = collapseBadges(values, collapsibleUsers);
+  const visibleGroups = expandedSelection
+    ? values
+    : collapsedSelection.visibleGroups;
+  const visibleUsers = expandedSelection
+    ? collapsibleUsers
+    : collapsedSelection.visibleUsers;
+  const hiddenSelectionCount = expandedSelection
+    ? 0
+    : collapsedSelection.hiddenCount;
+  const hiddenSelectionNames = expandedSelection
+    ? []
+    : [
+        ...collapsedSelection.hiddenGroups.map((group) =>
+          localizeGroupName(group.name, t),
+        ),
+        ...collapsedSelection.hiddenUsers.map(({ id, user }) =>
+          userBadgeLabel(user, id),
+        ),
+      ];
   const { data: fetchedResources, isLoading: isResourcesLoading } = useFetchApi<
     NetworkResource[]
   >("/networks/resources", false, true, !!permission?.networks?.read);
@@ -545,6 +573,8 @@ export function PeerGroupSelector({
           );
         }
         setOpen(isOpen);
+        // CLOINK: user-acl — collapse the selected badges again on close.
+        if (!isOpen) setExpandedSelection(false);
         if (!isOpen && search.length > 0) {
           setTimeout(() => {
             setSearch("");
@@ -622,7 +652,7 @@ export function PeerGroupSelector({
                   />
                 </Badge>
               )}
-              {values.map((group) => {
+              {visibleGroups.map((group) => {
                 return (
                   <div
                     key={group.name}
@@ -666,7 +696,7 @@ export function PeerGroupSelector({
               })}
 
               {showUsersTab &&
-                selectedUserList.map(({ id, user }) => (
+                visibleUsers.map(({ id, user }) => (
                   <UserBadge
                     key={id}
                     user={user}
@@ -682,6 +712,18 @@ export function PeerGroupSelector({
                     }}
                   />
                 ))}
+
+              {hiddenSelectionCount > 0 && (
+                <CollapsedBadge
+                  count={hiddenSelectionCount}
+                  names={hiddenSelectionNames}
+                  className={"py-[3px]"}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setExpandedSelection(true);
+                  }}
+                />
+              )}
 
               {values.length == 0 &&
                 selectedUserList.length == 0 &&
