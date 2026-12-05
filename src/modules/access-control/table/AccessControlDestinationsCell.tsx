@@ -7,6 +7,7 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Group } from "@/interfaces/Group";
 import { Policy } from "@/interfaces/Policy";
 import { AccessControlResourceCell } from "@/modules/access-control/table/AccessControlResourceCell";
+import { AccessControlUserBadges } from "@/modules/access-control/table/AccessControlUserBadges";
 import EmptyRow from "@/modules/common-table-rows/EmptyRow";
 
 type Props = {
@@ -30,9 +31,17 @@ export default function AccessControlDestinationsCell({
     );
   }
 
-  return firstRule ? (
+  const groups = (firstRule?.destinations ?? []) as Group[];
+  // CLOINK: user-acl — older servers do not send the field; treat it as empty.
+  const users = firstRule?.destinations_users ?? [];
+  const isEmpty = groups.length === 0 && users.length === 0;
+
+  return firstRule && !isEmpty ? (
     <div className={cn("flex items-center gap-1", canUpdate && "group")}>
-      <MultipleGroups groups={firstRule.destinations as Group[]} countOnly />
+      {groups.length > 0 && (
+        <MultipleGroups groups={groups} countOnly />
+      )}
+      <AccessControlUserBadges userIds={users} />
       {canUpdate && <TransparentEditIconButton />}
     </div>
   ) : (
