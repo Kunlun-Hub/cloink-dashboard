@@ -100,6 +100,15 @@ export const SourcePickerOpen: Story = {
   },
 };
 
+export const UsersPickerOpen: Story = {
+  play: async () => {
+    await openPolicy("Developers to Servers");
+    await clickSelector("[data-testid='source-group-selector']");
+    await clickTab(/Users/);
+    await findText("Audrey Auditor");
+  },
+};
+
 export const DestinationPickerOpen: Story = {
   play: async () => {
     await openPolicy("Developers to Servers");
