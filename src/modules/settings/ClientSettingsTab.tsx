@@ -1,6 +1,8 @@
 import Button from "@components/Button";
+import { Callout } from "@components/Callout";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import HelpText from "@components/HelpText";
+import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import { notify } from "@components/Notification";
@@ -16,8 +18,11 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { useApiCall } from "@utils/api";
 import { cn, validator } from "@utils/helpers";
 import {
+  AlertTriangle,
   ClockFadingIcon,
+  ExternalLinkIcon,
   RefreshCcw,
+  ShieldCheck,
   TagIcon,
 } from "lucide-react";
 import React, { useMemo, useState } from "react";
@@ -27,7 +32,7 @@ import ReverseProxyIcon from "@/assets/icons/ReverseProxyIcon";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useI18n } from "@/i18n/I18nProvider";
-import { Account } from "@/interfaces/Account";
+import { Account, PostQuantumMode } from "@/interfaces/Account";
 import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 
@@ -68,6 +73,21 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
     },
   ] as SelectOption[];
 
+  const postQuantumModes = [
+    {
+      label: t("clientSettings.postQuantumOff"),
+      value: "off",
+    },
+    {
+      label: t("clientSettings.postQuantumPermissive"),
+      value: "permissive",
+    },
+    {
+      label: t("clientSettings.postQuantumStrict"),
+      value: "strict",
+    },
+  ] as SelectOption[];
+
   const [lazyConnection, setLazyConnection] = useState(
     account.settings?.lazy_connection_enabled ?? false,
   );
@@ -92,6 +112,10 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
     isCustomVersion ? autoUpdateSetting : "",
   );
 
+  const [postQuantumMode, setPostQuantumMode] = useState<PostQuantumMode>(
+    account.settings?.pq_mlkem_mode ?? "off",
+  );
+
   const [peerExposeEnabled, setPeerExposeEnabled] = useState<boolean>(
     account?.settings?.peer_expose_enabled ?? false,
   );
@@ -107,6 +131,7 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
   const { hasChanges, updateRef } = useHasChanges([
     autoUpdateMethod,
     autoUpdateCustomVersion,
+    postQuantumMode,
     peerExposeEnabled,
     peerExposeGroupNames,
   ]);
@@ -164,6 +189,7 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
             ...account.settings,
             auto_update_version: autoUpdateCustomVersion || autoUpdateMethod,
             auto_update_always: false,
+            pq_mlkem_mode: postQuantumMode,
             peer_expose_enabled: peerExposeEnabled,
             peer_expose_groups: peerExposeGroupIds,
             lazy_connection_enabled: lazyConnection,
@@ -176,6 +202,7 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
           updateRef([
             autoUpdateMethod,
             autoUpdateCustomVersion,
+            postQuantumMode,
             peerExposeEnabled,
             peerExposeGroupNames,
           ]);
@@ -306,6 +333,59 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
                 }}
               />
             </div>
+          </div>
+
+          <div className={"flex flex-col relative"}>
+            <Label>
+              <ShieldCheck size={15} />
+              {t("clientSettings.postQuantumTitle")}
+              <SmallBadge
+                text={t("common.beta")}
+                variant={"sky"}
+                className={"text-[9px] leading-none py-[3px] px-[5px]"}
+                textClassName={"top-0"}
+              />
+            </Label>
+            <HelpText>
+              {t("clientSettings.postQuantumHelpPrefix")}{" "}
+              {t("clientSettings.requiresAtLeast")}{" "}
+              <span className={"text-nb-gray-100 dark:text-white font-medium"}>
+                v0.85.0
+              </span>
+              .{" "}
+              <InlineLink
+                href={
+                  "https://docs.netbird.io/client/post-quantum-cryptography#set-a-minimum-mode-for-the-account"
+                }
+                target={"_blank"}
+              >
+                {t("common.learnMore")}
+                <ExternalLinkIcon size={12} />
+              </InlineLink>
+            </HelpText>
+            <div className={"grid grid-cols-2"}>
+              <SelectDropdown
+                value={postQuantumMode}
+                onChange={(v) => setPostQuantumMode(v as PostQuantumMode)}
+                options={postQuantumModes}
+                disabled={!permission.settings.update}
+                data-testid="pq-mlkem-mode"
+              />
+            </div>
+            {postQuantumMode === "strict" && (
+              <Callout
+                className={"mt-3"}
+                variant={"warning"}
+                icon={
+                  <AlertTriangle
+                    size={14}
+                    className={"shrink-0 relative top-[3px]"}
+                  />
+                }
+              >
+                {t("clientSettings.postQuantumStrictWarning")}
+              </Callout>
+            )}
           </div>
 
           <div>

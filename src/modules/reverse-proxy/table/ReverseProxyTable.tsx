@@ -53,7 +53,10 @@ function getReverseProxyColumns(
       return <DataTableHeader column={column}>{t("reverseProxy.domain")}</DataTableHeader>;
     },
     sortingFn: "text",
-    cell: ({ row }) => <ReverseProxyNameCell reverseProxy={row.original} />,
+    meta: { minWidth: 270 },
+    cell: ({ row }) => (
+      <ReverseProxyNameCell reverseProxy={row.original} fluid={true} />
+    ),
   },
   {
     accessorKey: "mode",
@@ -90,6 +93,7 @@ function getReverseProxyColumns(
   {
     accessorKey: "id",
     header: "",
+    meta: { fit: true },
     cell: ({ row }) => <ReverseProxyActionCell reverseProxy={row.original} />,
   },
   {

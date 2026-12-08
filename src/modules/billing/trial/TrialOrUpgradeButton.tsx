@@ -131,7 +131,8 @@ export const TrialOrUpgradeButton = ({
     );
   };
 
-  if (!isNetBirdCloud()) return <SelfHostedUpgradeButton variant={variant} />;
+  if (!isNetBirdCloud())
+    return <SelfHostedUpgradeButton variant={variant} feature={feature} />;
   if (!isOwnerOrAdmin) return <RegularUserContent />;
   if (!isTrialAvailable) return <PlansAndBillingButton />;
   if (!offerTrial) return <PlansAndBillingButton />;
@@ -143,6 +144,7 @@ export const SelfHostedUpgradeButton = ({
   variant: _variant = "primary",
 }: {
   variant?: "primary" | "white";
+  feature?: keyof typeof PlanFeatures;
 }) => {
   return null;
 };
