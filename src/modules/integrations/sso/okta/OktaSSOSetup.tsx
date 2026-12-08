@@ -1,5 +1,4 @@
 import Button from "@components/Button";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Modal, ModalContent, ModalFooter } from "@components/modal/Modal";
 import { notify } from "@components/Notification";
@@ -20,8 +19,8 @@ import {
 } from "lucide-react";
 import React, { useState } from "react";
 import integrationImage from "@/assets/integrations/okta.png";
-import { DomainValidationStatus } from "@/interfaces/Account";
 import { useI18n } from "@/i18n/I18nProvider";
+import { DomainValidationStatus } from "@/interfaces/Account";
 import { EstimatedSetupTime } from "@/modules/integrations/EstimatedSetupTime";
 import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
 import { DomainVerificationModal } from "@/modules/integrations/sso/DomainVerificationModal";
@@ -201,14 +200,9 @@ export default function OktaSSOSetup({ open, onOpenChange }: Props) {
               <Steps>
                 <Steps.Step step={1}>
                   <p>
+                    {/* CLOINK: customization-audit — drop the NetBird Okta integration link; the instruction stays as text. */}
                     {t("okta.step1Navigate")}{" "}
-                    <InlineLink
-                      className={"inline"}
-                      target={"_blank"}
-                      href={"https://www.okta.com/integrations/netbird"}
-                    >
-                      {t("okta.step1Link")}
-                    </InlineLink>
+                    {t("okta.step1Link")}
                   </p>
                 </Steps.Step>
                 <Steps.Step step={2}>

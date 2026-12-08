@@ -31,7 +31,7 @@ test.describe.serial("Team - Users @team", () => {
     await expect(page.getByText("View all peers registered by this user.")).toBeVisible();
 
     await page.getByTestId("user-tab-access-tokens").click();
-    await expect(page.getByText("Access tokens give access to NetBird API.")).toBeVisible();
+    await expect(page.getByText("Access tokens give access to Cloink API.")).toBeVisible();
   });
 
   test("Should add an auto-assigned group, save, and verify persistence", async ({

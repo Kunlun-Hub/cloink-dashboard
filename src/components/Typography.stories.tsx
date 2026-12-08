@@ -28,7 +28,7 @@ export const Text: StoryObj = {
       </div>
       <Paragraph>
         Paragraph text with an <InlineLink href={"#"}>inline link</InlineLink>{" "}
-        in the middle of a sentence and a <Mark>netbird up</Mark> mark.
+        in the middle of a sentence and a <Mark>cloink up</Mark> mark.
       </Paragraph>
       <SmallParagraph>Small paragraph for secondary details.</SmallParagraph>
       <Separator />
@@ -60,9 +60,20 @@ export const Links: StoryObj = {
         <InlineButtonLink>Inline button link</InlineButtonLink>
       </Row>
       <Row label={"external link"}>
-        <ExternalLinkText href={"https://docs.netbird.io"}>
-          docs.netbird.io
+        <ExternalLinkText href={"https://docs.example.com"}>
+          docs.example.com
         </ExternalLinkText>
+      </Row>
+      <Row label={"external link, truncated"}>
+        <div className={"flex w-[160px]"}>
+          <ExternalLinkText
+            href={"https://docs.example.com"}
+            alwaysShowIcon
+            truncate
+          >
+            very-long-service-name.proxy.example.com
+          </ExternalLinkText>
+        </div>
       </Row>
       <Row label={"copy to clipboard"}>
         <CopyToClipboardText message={"Copied"}>
@@ -73,7 +84,7 @@ export const Links: StoryObj = {
           alwaysShowIcon
           iconAlignment={"left"}
         >
-          macbook-pro.netbird.cloud
+          macbook-pro.example.com
         </CopyToClipboardText>
       </Row>
     </Stack>

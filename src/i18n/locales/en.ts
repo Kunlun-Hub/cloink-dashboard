@@ -22,9 +22,12 @@ const en = {
   "common.thisPage": "this page",
   "common.installNetBird": "Install Cloink",
   "common.copiedToClipboard": "Copied to clipboard",
+  "common.copyToClipboard": "Copy to clipboard",
   "common.close": "Close",
   "common.delete": "Delete",
   "common.edit": "Edit",
+  "common.connect": "Connect",
+  "common.duplicate": "Duplicate",
   "common.disabled": "Disabled",
   "common.enabled": "Enabled",
   "common.active": "Active",
@@ -419,6 +422,34 @@ const en = {
   "serviceUsers.title": "Service Users",
   "serviceUsers.description":
     "Use service users to create API tokens and avoid losing automated access.",
+  "mcp.title": "MCP",
+  "mcp.description":
+    "Connect an AI assistant to manage your Cloink account.",
+  "mcp.disabled":
+    "MCP is disabled. Enable it on the container that runs management.",
+  "mcp.tokenOnly":
+    "MCP sign-in is unavailable. Clients need a personal access token.",
+  "mcp.modalTitle": "Connect Cloink with {client}",
+  "mcp.modalDescription":
+    "The client signs in as you and can only do what your role allows. Follow the steps below to get started.",
+  "mcp.connectingClient": "Connecting {client}",
+  "mcp.clientOther": "Other Clients",
+  "mcp.stepAddServer": "Open your terminal and add the Cloink MCP Server",
+  "mcp.stepClaudeCodeOpenMenu": "Start Claude Code and open the MCP menu",
+  "mcp.stepSelectServerSignIn": "Select `cloink` and sign in",
+  "mcp.stepClaudeCustomize":
+    "In Claude Desktop or claude.ai, open `Customize` > `Connectors` and add a custom connector",
+  "mcp.stepNamePasteUrl": "Name it ``Cloink`` and paste this URL",
+  "mcp.stepClickConnectSignIn": "Click `Connect` and sign in to Cloink",
+  "mcp.stepCodexSignIn":
+    "Sign in when Codex opens your browser, or start the sign-in yourself",
+  "mcp.stepAddCursorServer": "Add the Cloink server to ``~/.cursor/mcp.json``",
+  "mcp.stepCursorSignIn":
+    "Open the MCP settings in Cursor and sign in for `cloink`",
+  "mcp.stepVscodeSignIn":
+    "Start the `cloink` server in VS Code and sign in when it asks",
+  "mcp.stepGeminiSignIn": "In Gemini CLI, sign in to Cloink",
+  "mcp.stepOtherClients": "Add this URL as an HTTP MCP server in your client",
   "settings.title": "Settings",
   "settings.authentication": "Authentication",
   "settings.setupKeys": "Setup Keys",
@@ -428,6 +459,11 @@ const en = {
   "settings.networks": "Networks",
   "settings.clients": "Clients",
   "settings.metrics": "Metrics",
+  "settings.metricsDescription":
+    "Share client performance metrics to help us improve Cloink.",
+  "settings.setupKeysDescription":
+    "Setup keys are pre-authentication keys that allow to register new machines in your network.",
+  "settings.mcp": "MCP",
   "settings.email": "Email",
   "settings.branding": "Branding",
   "brandingSettings.logo": "Logo",
@@ -2111,17 +2147,17 @@ const en = {
   "activity.wasRemovedFromThe": "was removed from the",
   "activity.wasAddedToThe": "was added to the",
   "activity.wasUpdated": "was updated",
-  "activity.joinedNetBird": "joined NetBird",
+  "activity.joinedNetBird": "joined Cloink",
   "activity.wasInvited": "was invited.",
   "activity.wasCreatedBy": "was created by",
   "activity.wasAddedToUser": "was added to user",
   "activity.wasRemovedFromUser": "was removed from user",
   "activity.wasUpdatedOfUser": "was updated of user",
-  "activity.wasRemovedFromPeerWithIp": "was removed from the peer with the NetBird IP",
-  "activity.wasAddedToPeerWithIp": "was added to the peer with the NetBird IP",
+  "activity.wasRemovedFromPeerWithIp": "was removed from the peer with the Cloink IP",
+  "activity.wasAddedToPeerWithIp": "was added to the peer with the Cloink IP",
   "activity.expired": "expired",
   "activity.sshServerOfPeer": "SSH Server of peer",
-  "activity.peerWithNetBirdIp": "Peer with the NetBird IP",
+  "activity.peerWithNetBirdIp": "Peer with the Cloink IP",
   "activity.wasRenamedTo": "was renamed to",
   "activity.ipAddressUpdatedFrom": "IP address was updated from",
   "activity.accountNetworkRangeUpdatedFrom": "Account network range was updated from",
@@ -2130,7 +2166,7 @@ const en = {
   "activity.integrationUpdated": "integration updated",
   "activity.wasAddedToDisabledDnsGroup": "was added to disabled DNS group setting",
   "activity.wasRemovedFromDisabledDnsGroup": "was removed from disabled DNS group setting",
-  "activity.withTheNetBirdIp": "with the NetBird IP",
+  "activity.withTheNetBirdIp": "with the Cloink IP",
   "activity.exposedService": "exposed service",
   "activity.unexposedService": "unexposed service",
   "activity.createdForNetwork": "created for network",
@@ -2527,6 +2563,7 @@ const en = {
   "remoteAccess.sshConnectingTo": "Connecting to {target}...",
   "remoteAccess.sshDisconnectedFrom": "Disconnected from {target}",
   "remoteAccess.reconnect": "Reconnect",
+  "remoteAccess.tryAgain": "Try again",
   "remoteAccess.noAccessToken": "No access token available.",
   "remoteAccess.sshConnectionFailed":
     "SSH connection failed. Check the console for details.",
@@ -2872,6 +2909,10 @@ const en = {
     "An exit node is a network route that routes all your internet traffic through one of your peers.",
   "exitNodes.add": "Add Exit Node",
   "exitNodes.setup": "Set Up Exit Node",
+  "exitNodes.autoAppliedTooltip":
+    "This peer is an auto-applied exit node. Traffic from the configured distribution groups will be routed through this peer.",
+  "exitNodes.tooltip":
+    "This peer is an exit node. Traffic from the configured distribution groups will be routed through this peer.",
   "groupsRow.addGroups": "Add Groups",
   "groupsRow.saveGroups": "Save Groups",
   "peerApproval.confirmTitle": "Approve peer '{name}'?",
@@ -3622,6 +3663,14 @@ const en = {
   "clientSettings.automaticUpdatesHelpMiddle":
     "When enabled, users will be prompted to install the selected version.",
   "clientSettings.requiresAtLeast": "This requires at least Cloink",
+  "clientSettings.postQuantumTitle": "Post-Quantum Key Exchange",
+  "clientSettings.postQuantumHelpPrefix":
+    "Set the minimum ML-KEM mode for peer connections. Clients run the stricter of this and their local setting. Permissive uses ML-KEM where both peers support it; Strict requires it for every connection, so peers without ML-KEM can't connect.",
+  "clientSettings.postQuantumOff": "Off",
+  "clientSettings.postQuantumPermissive": "Permissive",
+  "clientSettings.postQuantumStrict": "Strict",
+  "clientSettings.postQuantumStrictWarning":
+    "In strict mode, peers cannot reach peers that do not run ML-KEM, including clients that do not support it yet. Make sure all clients support ML-KEM before enabling strict mode.",
   "clientSettings.version": "Version",
   "clientSettings.versionPlaceholder": "e.g., 0.52.2",
   "clientSettings.forceAutomaticUpdates": "Force Automatic Updates",
@@ -3959,7 +4008,7 @@ const en = {
     'Click on the "Connect" button in the middle of the screen',
   "setupModal.iosInstallTitle": "Install on iOS",
   "setupModal.iosStep1":
-    "Download and install the application on the App Store:",
+    "Download and install the application on the App Store.",
   "setupModal.appStoreAlt": "Download Cloink on the App Store",
   "setupModal.dockerInstallTitle": "Install with Docker",
   "setupModal.installDocker": "Install Docker",
@@ -4080,6 +4129,10 @@ const en = {
     "This group is currently in use and cannot be deleted.",
   "groups.actionDeleteDisabledIntegration":
     "This group is managed by an integration and cannot be deleted.",
+  "groups.actionDeleteDisabledAll":
+    "The 'All' group is required and cannot be deleted.",
+  "groups.actionDeleteDisabledDependencies":
+    "Remove dependencies to this group to delete it.",
   "policies.deleteTitle": "Delete '{name}'?",
   "policies.deleteDescription":
     "Are you sure you want to delete this access control policy? This action cannot be undone.",
@@ -5961,7 +6014,7 @@ const en = {
   "onboarding.agent.device.connected":
     "Your device is connected to the network.",
   "onboarding.agent.device.waiting": "Waiting for your device to connect…",
-  "onboarding.agent.device.installNetbird": "Install NetBird",
+  "onboarding.agent.device.installNetbird": "Install Cloink",
   "onboarding.agent.provider.title": "Connect a provider",
   "onboarding.agent.provider.description":
     "A provider is an upstream LLM service Cloink routes to, such as OpenAI, Anthropic, or an AI gateway. Cloink stores the API key securely and returns a tunnel-only endpoint.",
@@ -7312,9 +7365,10 @@ const en = {
   "msp.noCustomersMatching":
     "There are no customers matching your search. Try another search term.",
   "msp.noDnsAccessPrefix":
-    "If you do not have access to your DNS configuration, you can also verify your domain by sending us an email to",
+    "If you do not have access to your DNS configuration, you can also contact",
+  "msp.noDnsAccessMiddle": " your administrator",
   "msp.noDnsAccessSuffix":
-    ". The email should be sent from the domain you are trying to verify.",
+    " to verify your domain by email. The email should be sent from the domain you are trying to verify.",
   "msp.notifyDescription": "Successfully joined as an Managed Service Provider",
   "msp.notifyTitle": "Cloink Managed Service Provider",
   "msp.ownerMustLoginTooltip":
@@ -7517,6 +7571,9 @@ const en = {
   "reverseProxy.terminated": "Terminated",
   "reverseProxy.terminatedTooltip":
     "This service has been terminated by the Cloink team as it violates the Terms of Service. For questions, please contact",
+  "reverseProxy.terminatedContact": " your administrator.",
+  "routes.autoApplyEnabledToast": "Auto Apply was enabled for the route",
+  "routes.autoApplyDisabledToast": "Auto Apply was disabled for the route",
   "routes.lowerMetricPriority": "Lower metrics have higher priority.",
   "search.close": "Close",
   "search.navigate": "Navigate",
@@ -7675,7 +7732,7 @@ const en = {
   "setupNetbirdModal.clickConnectButton":
     'Click on the "Connect" button in the middle of the screen',
   "setupNetbirdModal.downloadFromAppStore":
-    "Download and install the application on the App Store:",
+    "Download and install the application on the App Store.",
   "setupNetbirdModal.downloadFromGooglePlay":
     "Download and install the application from Google Play Store:",
   "setupNetbirdModal.downloadNetBirdAppStore":

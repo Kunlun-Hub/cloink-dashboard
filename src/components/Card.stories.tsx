@@ -41,7 +41,7 @@ export const Lists: StoryObj = {
               label={
                 <>
                   <NetworkIcon size={16} />
-                  NetBird IP
+                  Cloink IP
                 </>
               }
               value={"100.92.14.3"}
@@ -157,6 +157,24 @@ export const Features: StoryObj = {
             Configure
           </Button>
         }
+      />
+      <FeatureCard
+        icon={<KeyRound size={16} />}
+        title={"Title only"}
+        onClick={() => {}}
+      />
+      <FeatureCard
+        variant={"option"}
+        icon={<KeyRound size={16} />}
+        title={"Option"}
+        onClick={() => {}}
+      />
+      <FeatureCard
+        variant={"option"}
+        icon={<KeyRound size={16} />}
+        title={"Disabled option"}
+        onClick={() => {}}
+        disabled={true}
       />
       <FeatureCard
         variant={"plain"}

@@ -1,5 +1,6 @@
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import { notify } from "@components/Notification";
+import Paragraph from "@components/Paragraph";
 import * as Tabs from "@radix-ui/react-tabs";
 import { useApiCall } from "@utils/api";
 import { ChartNoAxesCombined } from "lucide-react";
@@ -49,7 +50,11 @@ export default function MetricsTab({ account }: Readonly<Props>) {
     <Tabs.Content value={"metrics"}>
       <div className={"p-default py-6 max-w-2xl"}>
         <div>
-          <h1>{t("settings.metrics")}</h1>
+          <h1 className={"mt-0"}>{t("settings.metrics")}</h1>
+          {/* CLOINK: customization-audit — upstream linked the client-metrics guide on docs.netbird.io; the description stands alone. */}
+          <Paragraph className={"block"}>
+            {t("settings.metricsDescription")}
+          </Paragraph>
         </div>
 
         <FancyToggleSwitch

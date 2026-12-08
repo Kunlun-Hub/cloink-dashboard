@@ -49,6 +49,7 @@ function useClustersColumns(): ColumnDef<ReverseProxyCluster>[] {
         );
       },
       sortingFn: "text",
+      meta: { minWidth: 240 },
       cell: ({ row }) => <ClustersNameCell cluster={row.original} />,
     },
     {
@@ -71,6 +72,8 @@ function useClustersColumns(): ColumnDef<ReverseProxyCluster>[] {
         </span>
       ),
       enableSorting: false,
+      // The feature badges wrap onto more lines when the table runs out of room.
+      meta: { minWidth: 180 },
       cell: ({ row }) => <ClustersFeaturesCell cluster={row.original} />,
     },
     {
@@ -91,6 +94,7 @@ function useClustersColumns(): ColumnDef<ReverseProxyCluster>[] {
       id: "actions",
       accessorKey: "address",
       header: "",
+      meta: { fit: true },
       cell: ({ row }) => <ClustersActionCell cluster={row.original} />,
     },
   ];

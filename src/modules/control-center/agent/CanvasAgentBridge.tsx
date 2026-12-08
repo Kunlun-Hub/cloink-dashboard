@@ -1093,7 +1093,7 @@ async function addOne(
       }
       await settle();
       return ok(
-        `Connected the provider “${outcome.name}”. NetBird holds its API key; agents reach it over the account's endpoint, with no key of their own.`,
+        `Connected the provider “${outcome.name}”. Cloink holds its API key; agents reach it over the account's endpoint, with no key of their own.`,
         outcome.nodeId,
       );
     }

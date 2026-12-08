@@ -139,7 +139,7 @@ function BesideAssistant() {
     <>
       <aside
         data-assistant-panel="open"
-        aria-label="NetBird Assistant"
+        aria-label="Cloink Assistant"
         className="fixed right-0 top-0 flex h-screen w-[360px] flex-col gap-3 overflow-y-auto border-l border-nb-gray-800 bg-nb-gray-950 p-4 text-sm text-nb-gray-200"
       >
         {Array.from({ length: 30 }, (_, i) => (
@@ -175,7 +175,7 @@ export const SetupFooterNoSeparator: StoryObj = {
         <ModalHeader
           icon={<MonitorSmartphoneIcon size={18} />}
           color={"blue"}
-          title={"Install NetBird"}
+          title={"Install Cloink"}
           description={"Footer in the setup variant, without a separator."}
         />
         <FormBody />

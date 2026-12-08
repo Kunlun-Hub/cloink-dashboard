@@ -1,3 +1,4 @@
+import Paragraph from "@components/Paragraph";
 import SkeletonTable from "@components/skeletons/SkeletonTable";
 import { RestrictedAccess } from "@components/ui/RestrictedAccess";
 import * as Tabs from "@radix-ui/react-tabs";
@@ -36,7 +37,11 @@ export default function SetupKeysTab() {
   return (
     <Tabs.Content value={"setup-keys"} className={"w-full"}>
       <div className={"p-default py-6"}>
-        <h1>{t("setupKeys.title")}</h1>
+        <h1 className={"mt-0"}>{t("setupKeys.title")}</h1>
+        {/* CLOINK: customization-audit — upstream linked the setup-key guide on docs.netbird.io; the description stands alone. */}
+        <Paragraph>
+          {t("settings.setupKeysDescription")}
+        </Paragraph>
       </div>
       <RestrictedAccess
         page={t("settings.setupKeys")}

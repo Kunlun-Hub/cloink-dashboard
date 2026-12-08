@@ -46,6 +46,17 @@ export async function loginToApp(
 ) {
   const { username, password } = credentialsFor(user);
 
+  // The dashboard defaults to zh-CN, while the specs match English accessible
+  // names. Pin the stored locale before the app boots so a run is deterministic
+  // whichever locale the browser or storageState happens to carry.
+  await page.addInitScript(() => {
+    try {
+      window.localStorage.setItem("netbird-locale", JSON.stringify("en"));
+    } catch {
+      // about:blank and opaque origins have no localStorage.
+    }
+  });
+
   await page.goto("/");
 
   // The app either loads directly or redirects to the IdP.

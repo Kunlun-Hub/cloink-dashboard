@@ -94,7 +94,8 @@ const loadConfig = (): Config => {
     googleAnalyticsID: configJson?.googleAnalyticsID || undefined,
     googleTagManagerID: configJson?.googleTagManagerID || undefined,
     authServiceUrl: configJson?.authServiceUrl ?? undefined,
-    wasmPath: configJson?.wasmPath || "/netbird.wasm",
+    wasmPath:
+      configJson?.wasmPath || "https://pkgs.netbird.io/wasm/client/v0.85.0",
     wasmExecPath: configJson?.wasmExecPath || "/wasm_exec.js",
     releasesUrl: configJson?.releasesUrl || undefined,
     analyticsEnabled: configJson?.analyticsEnabled === "true",

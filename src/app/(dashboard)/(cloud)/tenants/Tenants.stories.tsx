@@ -55,7 +55,7 @@ export const Empty: Story = {
 export const TenantSwitcher: Story = {
   play: async () => {
     await loaded();
-    await click((await findText("NetBird Managed Services")).closest("button"));
+    await click((await findText("Cloink Managed Services")).closest("button"));
     await popover();
     await settle();
   },
