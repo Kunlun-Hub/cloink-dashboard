@@ -12,6 +12,7 @@ import {
   role,
   type Story,
   text,
+  until,
 } from "@/storybook/core";
 import { account } from "@/storybook/fixtures";
 
@@ -98,6 +99,18 @@ export const MCPTokenOnly: Story = {
 };
 
 export const DangerZone = shows("danger-zone", "Delete Cloink account");
+
+/* The account fixture has no custom icon, so the compact icon preview renders
+   the default brand mark. */
+export const Branding: Story = {
+  parameters: tab("branding"),
+  play: async () => {
+    await text("Branding");
+    await until(() =>
+      document.querySelector('[data-cy="branding-icon-preview"] svg'),
+    );
+  },
+};
 
 export const IdentityProviders: Story = {
   parameters: { ...tab("identity-providers"), api: embeddedApi },

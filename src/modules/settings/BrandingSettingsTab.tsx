@@ -21,6 +21,7 @@ import {
 import Image from "next/image";
 import React, { useMemo, useRef, useState } from "react";
 import { useSWRConfig } from "swr";
+import { BrandedLogoMark } from "@/assets/icons/BrandedLogo";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import { Account } from "@/interfaces/Account";
@@ -275,7 +276,7 @@ export default function BrandingSettingsTab({ account }: Readonly<Props>) {
             title={t("brandingSettings.icon")}
             helpText={t("brandingSettings.iconHelp")}
             value={iconDataURL}
-            fallback={<NetBirdLogo mobile={false} />}
+            fallback={<BrandedLogoMark size={30} />}
             inputRef={iconInputRef}
             disabled={!permission.settings.update}
             onUpload={(event) => handleLogoUpload(event, setIconDataURL)}
@@ -419,7 +420,7 @@ function BrandingImageField({
       <div className={"flex flex-col gap-3 w-full"}>
         <div
           className={cn(
-            "h-20 w-full rounded-md border border-neutral-200 bg-neutral-50 px-4 flex items-center dark:border-nb-gray-800 dark:bg-nb-gray-920",
+            "h-20 w-full rounded-md border border-neutral-200 bg-neutral-50 px-4 flex items-center overflow-hidden dark:border-nb-gray-800 dark:bg-nb-gray-920",
             compact && "w-24 justify-center px-3",
             previewClassName,
           )}
@@ -432,13 +433,20 @@ function BrandingImageField({
               height={compact ? 42 : 48}
               alt={previewAlt}
               className={cn(
-                "object-contain",
+                "max-h-full max-w-full object-contain",
                 compact ? "h-11 w-11" : "max-h-12 w-auto",
               )}
               unoptimized
             />
           ) : (
-            fallback
+            <div
+              className={cn(
+                "flex h-full w-full items-center overflow-hidden [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain [&_svg]:max-h-full [&_svg]:max-w-full",
+                compact ? "justify-center" : "justify-start",
+              )}
+            >
+              {fallback}
+            </div>
           )}
         </div>
         <div className={"flex flex-wrap gap-2"}>
