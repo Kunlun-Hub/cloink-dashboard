@@ -2,7 +2,6 @@ import Button from "@components/Button";
 import { Callout } from "@components/Callout";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import HelpText from "@components/HelpText";
-import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import { notify } from "@components/Notification";
@@ -20,7 +19,6 @@ import { cn, validator } from "@utils/helpers";
 import {
   AlertTriangle,
   ClockFadingIcon,
-  ExternalLinkIcon,
   RefreshCcw,
   ShieldCheck,
   TagIcon,
@@ -346,22 +344,14 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
                 textClassName={"top-0"}
               />
             </Label>
+            {/* CLOINK: customization-audit — upstream linked the post-quantum guide on docs.netbird.io; the help text stands alone. */}
             <HelpText>
               {t("clientSettings.postQuantumHelpPrefix")}{" "}
               {t("clientSettings.requiresAtLeast")}{" "}
               <span className={"text-nb-gray-100 dark:text-white font-medium"}>
                 v0.85.0
               </span>
-              .{" "}
-              <InlineLink
-                href={
-                  "https://docs.netbird.io/client/post-quantum-cryptography#set-a-minimum-mode-for-the-account"
-                }
-                target={"_blank"}
-              >
-                {t("common.learnMore")}
-                <ExternalLinkIcon size={12} />
-              </InlineLink>
+              .
             </HelpText>
             <div className={"grid grid-cols-2"}>
               <SelectDropdown

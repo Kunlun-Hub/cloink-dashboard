@@ -1,10 +1,9 @@
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
-import InlineLink from "@components/InlineLink";
 import { notify } from "@components/Notification";
 import Paragraph from "@components/Paragraph";
 import * as Tabs from "@radix-ui/react-tabs";
 import { useApiCall } from "@utils/api";
-import { ChartNoAxesCombined, ExternalLinkIcon } from "lucide-react";
+import { ChartNoAxesCombined } from "lucide-react";
 import React, { useState } from "react";
 import { useSWRConfig } from "swr";
 import { usePermissions } from "@/contexts/PermissionsProvider";
@@ -52,15 +51,9 @@ export default function MetricsTab({ account }: Readonly<Props>) {
       <div className={"p-default py-6 max-w-2xl"}>
         <div>
           <h1 className={"mt-0"}>{t("settings.metrics")}</h1>
+          {/* CLOINK: customization-audit — upstream linked the client-metrics guide on docs.netbird.io; the description stands alone. */}
           <Paragraph className={"block"}>
-            {t("settings.metricsDescription")}{" "}
-            <InlineLink
-              href={"https://docs.netbird.io/manage/client-metrics"}
-              target={"_blank"}
-            >
-              {t("common.learnMore")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
+            {t("settings.metricsDescription")}
           </Paragraph>
         </div>
 

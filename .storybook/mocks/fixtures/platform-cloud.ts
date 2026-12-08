@@ -23,7 +23,7 @@ export const plans = [
   {
     name: "Free",
     description:
-      "For individuals and small teams getting started with NetBird.",
+      "For individuals and small teams getting started with Cloink.",
     features: ["5 users", "100 machines", "Peer-to-peer connections"],
     prices: [
       { currency: "eur", price: 0, price_id: "price_free_eur", unit: "user" },
@@ -116,7 +116,7 @@ export const mspInfo = {
   id: "acc-storybook",
   activated_at: "2026-01-10T10:00:00Z",
   domain: "netbird.io",
-  name: "NetBird Managed Services",
+  name: "Cloink Managed Services",
   status: "active",
 };
 
@@ -277,7 +277,7 @@ const accountUsage: Record<string, object> = {
 export const distributorInfo = {
   activated_at: "2025-11-01T10:00:00Z",
   domain: "netbird.io",
-  name: "NetBird Distribution GmbH",
+  name: "Cloink Distribution GmbH",
   parent_owner_email: "owner@netbird.io",
   parent_owner_name: "Olivia Owner",
 };

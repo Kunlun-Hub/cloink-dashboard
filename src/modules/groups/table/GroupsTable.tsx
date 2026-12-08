@@ -33,6 +33,7 @@ import { AddGroupButton } from "@/components/ui/AddGroupButton";
 import { GroupProvider } from "@/contexts/GroupProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useI18n } from "@/i18n/I18nProvider";
 import { GroupsMultiSelect } from "@/modules/groups/GroupsMultiSelect";
 import GroupsActionCell from "@/modules/groups/table/GroupsActionCell";
 import GroupsCountCell from "@/modules/groups/table/GroupsCountCell";
@@ -43,7 +44,6 @@ import useGroupsUsage, {
   GroupUsage,
   isGroupInUse,
 } from "@/modules/groups/useGroupsUsage";
-import { useI18n } from "@/i18n/I18nProvider";
 
 export const GroupsTableColumns = (
   t: (...args: any[]) => string,
@@ -68,7 +68,7 @@ export const GroupsTableColumns = (
     ),
     cell: ({ row }) => {
       const canSelect = row.getCanSelect();
-      const disabledReason = groupDeleteDisabledReason(row.original);
+      const disabledReason = groupDeleteDisabledReason(row.original, t);
       return (
         <div className={"min-w-[20px] max-w-[20px]"}>
           <FullTooltip

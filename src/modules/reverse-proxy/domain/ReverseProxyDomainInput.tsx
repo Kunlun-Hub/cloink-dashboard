@@ -1,11 +1,10 @@
+import { Callout } from "@components/Callout";
 import HelpText from "@components/HelpText";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
-import { Callout } from "@components/Callout";
 import React from "react";
-import { CustomDomainSelector } from "./CustomDomainSelector";
-import { isNetBirdCloud } from "@utils/netbird";
 import { useI18n } from "@/i18n/I18nProvider";
+import { CustomDomainSelector } from "./CustomDomainSelector";
 
 type Props = {
   subdomain: string;
@@ -72,18 +71,14 @@ export default function ReverseProxyDomainInput({
         </div>
       </div>
 
-      {clusterOffline &&
-        (isNetBirdCloud() ? (
-          <Callout variant={"warning"} className={"mt-3"}>
-            Cluster {clusterOffline.clusterName} is offline. Please try again in
-            a few minutes. If the issue persists, check your reverse proxy
-            cluster status or contact your administrator.
-          </Callout>
-        ) : (
-          <Callout variant={"error"} className={"mt-3"}>
-            {t("reverseProxy.clusterOfflineSelfHosted").replace("{clusterName}", clusterOffline.clusterName)}
-          </Callout>
-        ))}
+      {/* CLOINK: customization-audit — the hosted branch hardcoded an English NetBird notice; use the translated copy for both editions. */}
+      {clusterOffline && (
+        <Callout variant={"error"} className={"mt-3"}>
+          {t("reverseProxy.clusterOfflineSelfHosted", {
+            clusterName: clusterOffline.clusterName,
+          })}
+        </Callout>
+      )}
     </div>
   );
 }

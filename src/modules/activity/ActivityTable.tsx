@@ -21,11 +21,11 @@ import dayjs from "dayjs";
 import { uniqBy } from "lodash";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React, { useMemo, useState } from "react";
-import { useI18n } from "@/i18n/I18nProvider";
 import { DateRange } from "react-day-picker";
 import { useSWRConfig } from "swr";
 import PeerIcon from "@/assets/icons/PeerIcon";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useI18n } from "@/i18n/I18nProvider";
 import { ActivityEvent } from "@/interfaces/ActivityEvent";
 import { ActivityEntryRow } from "@/modules/activity/ActivityEntryRow";
 import {
@@ -83,6 +83,7 @@ function getActivityColumns(t: (key: string) => string): ColumnDef<ActivityEvent
   },
   {
     id: "initiator_email",
+    // "NetBird" is the management server's system-user sentinel, not branding.
     accessorFn: (row) => row.initiator_email || "NetBird",
     filterFn: "exactMatch",
   },
@@ -147,6 +148,7 @@ export default function ActivityTable({
     return uniqueUsers.map((event) => ({
       name: event.initiator_name,
       id: event.initiator_id,
+      // "NetBird" is the management server's system-user sentinel, not branding.
       email: event.initiator_email || "NetBird",
       external: !!event?.meta?.external,
     }));

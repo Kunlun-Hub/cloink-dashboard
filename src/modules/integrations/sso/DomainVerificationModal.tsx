@@ -102,8 +102,8 @@ export const DomainVerificationModal = ({
               "bg-nb-gray-900/70 px-4 py-3 rounded-md border border-nb-gray-800/70 my-6 !text-nb-gray-300 text-sm"
             }
           >
-            {t("msp.noDnsAccessPrefix")}{" "}
-            <span className={"font-medium"}>your administrator</span>
+            {t("msp.noDnsAccessPrefix")}
+            <span className={"font-medium"}>{t("msp.noDnsAccessMiddle")}</span>
             {t("msp.noDnsAccessSuffix")}
           </div>
         </div>

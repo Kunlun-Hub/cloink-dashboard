@@ -37,9 +37,9 @@ describe("parseStepText", () => {
   });
 
   it("tells a copyable mark from a plain one", () => {
-    expect(parseStepText("Name it ``NetBird`` in `Settings`")).toEqual([
+    expect(parseStepText("Name it ``Cloink`` in `Settings`")).toEqual([
       { type: "text", value: "Name it " },
-      { type: "copy", value: "NetBird" },
+      { type: "copy", value: "Cloink" },
       { type: "text", value: " in " },
       { type: "mark", value: "Settings" },
     ]);

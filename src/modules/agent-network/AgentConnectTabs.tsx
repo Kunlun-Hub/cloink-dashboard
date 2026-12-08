@@ -9,13 +9,13 @@ import useCopyToClipboard from "@hooks/useCopyToClipboard";
 import { cn } from "@utils/helpers";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import * as React from "react";
-import { useI18n } from "@/i18n/I18nProvider";
 import ClaudeIcon from "@/assets/icons/ClaudeIcon";
 import KimiIcon from "@/assets/icons/KimiIcon";
 import OpenAIIcon from "@/assets/icons/OpenAIIcon";
 import OpenCodeIcon from "@/assets/icons/OpenCodeIcon";
 import PiIcon from "@/assets/icons/PiIcon";
 import ShellIcon from "@/assets/icons/ShellIcon";
+import { useI18n } from "@/i18n/I18nProvider";
 import AIProviderLogo from "@/modules/agent-network/AIProviderLogo";
 import {
   AIProvider,
@@ -290,7 +290,8 @@ function openCodeLines({ api, model }: ConnectExample, baseUrl: string) {
           api === "anthropic"
             ? "@ai-sdk/anthropic"
             : "@ai-sdk/openai-compatible",
-        name: "NetBird",
+        // CLOINK: customization-audit — display name in the generated config.
+        name: "Cloink",
         options: { baseURL: `${baseUrl}/v1`, apiKey: "not-needed" },
         models: { [model]: {} },
       },
@@ -659,7 +660,8 @@ export function AgentConnectTabs({
                     `model_provider = "netbird"`,
                     ``,
                     `[model_providers.netbird]`,
-                    `name = "NetBird"`,
+                    // CLOINK: customization-audit — display name in the Codex config snippet.
+                    `name = "Cloink"`,
                     `base_url = "${openaiBase}"`,
                     `wire_api = "responses"`,
                   ]}

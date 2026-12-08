@@ -3,6 +3,7 @@ import React, { useMemo } from "react";
 import { useSWRConfig } from "swr";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useRoutes } from "@/contexts/RoutesProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Route } from "@/interfaces/Route";
 
 type Props = {
@@ -12,6 +13,7 @@ type Props = {
 export default function RouteAutoApplyCell({ route }: Readonly<Props>) {
   const { permission } = usePermissions();
   const { updateRoute } = useRoutes();
+  const { t } = useI18n();
   const { mutate } = useSWRConfig();
 
   const isExitNode = useMemo(() => route.network === "0.0.0.0/0", [route]);
@@ -31,8 +33,8 @@ export default function RouteAutoApplyCell({ route }: Readonly<Props>) {
         mutate("/routes");
       },
       checked
-        ? "Auto Apply was enabled for the route"
-        : "Auto Apply was disabled for the route",
+        ? t("routes.autoApplyEnabledToast")
+        : t("routes.autoApplyDisabledToast"),
     );
   };
 
