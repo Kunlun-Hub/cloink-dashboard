@@ -191,6 +191,11 @@ export function AccessControlModalContent({
     destinationOnlyResources,
     setSourceGroups,
     setDestinationGroups,
+    // CLOINK: user-acl — optional user based sources/destinations.
+    sourceUsers,
+    setSourceUsers,
+    destinationUsers,
+    setDestinationUsers,
     setPorts,
     setDirection,
     setProtocol,
@@ -242,11 +247,21 @@ export function AccessControlModalContent({
   });
 
   const canContinueToPostureChecks = useMemo(() => {
-    const hasSource = sourceGroups.length > 0 || !!sourceResource;
+    const hasSource =
+      sourceGroups.length > 0 || sourceUsers.length > 0 || !!sourceResource;
     const hasDestination =
-      destinationGroups.length > 0 || !!destinationResource;
+      destinationGroups.length > 0 ||
+      destinationUsers.length > 0 ||
+      !!destinationResource;
     return hasSource && hasDestination;
-  }, [sourceGroups, destinationGroups, destinationResource, sourceResource]);
+  }, [
+    sourceGroups,
+    sourceUsers,
+    destinationGroups,
+    destinationUsers,
+    destinationResource,
+    sourceResource,
+  ]);
 
   const submitDisabled = useMemo(() => {
     if (name.length == 0) return true;
@@ -258,6 +273,12 @@ export function AccessControlModalContent({
     if (!hasPortSupport(p)) {
       setPorts([]);
       setPortRanges([]);
+    }
+    // CLOINK: user-acl — netbird-ssh rules have no users tab, so drop any
+    // user selection made under another protocol.
+    if (p === "netbird-ssh") {
+      setSourceUsers([]);
+      setDestinationUsers([]);
     }
   };
 
@@ -394,6 +415,9 @@ export function AccessControlModalContent({
                   values={sourceGroups}
                   onChange={setSourceGroups}
                   users={protocol === "netbird-ssh" ? users : undefined}
+                  showUsersTab={protocol !== "netbird-ssh"}
+                  selectedUsers={sourceUsers}
+                  onSelectedUsersChange={setSourceUsers}
                   resource={sourceResource}
                   onResourceChange={setSourceResource}
                   additionalPeers={additionalPeers}
@@ -434,6 +458,13 @@ export function AccessControlModalContent({
                   disableInlineRemoveGroup={false}
                   values={destinationGroups}
                   onChange={setDestinationGroups}
+                  showUsersTab={
+                    protocol !== "netbird-ssh" &&
+                    !destinationScope &&
+                    !disableDestinationSelector
+                  }
+                  selectedUsers={destinationUsers}
+                  onSelectedUsersChange={setDestinationUsers}
                   resource={destinationResource}
                   onResourceChange={setDestinationResource}
                   additionalPeers={additionalPeers}

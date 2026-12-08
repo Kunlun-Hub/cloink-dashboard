@@ -10,7 +10,7 @@ import type { Policy, PolicyRule } from "@/interfaces/Policy";
 import type { PostureCheck } from "@/interfaces/PostureCheck";
 import type { Route } from "@/interfaces/Route";
 import { groups as coreGroups } from "./core-data";
-import { GROUP, NETWORK, PEER, POLICY, POSTURE } from "./ids";
+import { GROUP, NETWORK, PEER, POLICY, POSTURE, USER } from "./ids";
 import type { Handler, HandlerContext } from "./index";
 
 /* The API embeds minimal group objects in policy rules and resources;
@@ -81,7 +81,11 @@ export const policies: Policy[] = [
         ports: ["22", "443", "8080"],
         port_ranges: [{ start: 3000, end: 3999 }],
         sources: [group(GROUP.developers)],
+        // CLOINK: user-acl — user based sides, resolved to owned peers by the
+        // server; drives the user badges in the table and the editor.
+        sources_users: [USER.developer],
         destinations: [group(GROUP.servers), group(GROUP.kubernetes)],
+        destinations_users: [USER.admin],
       }),
     ],
   },
@@ -236,6 +240,37 @@ export const policies: Policy[] = [
         ports: ["80", "443", "8443", "9090", "9443", "10250"],
         sources: [group(GROUP.contractors)],
         destinations: [group(GROUP.kubernetes), group(GROUP.empty)],
+      }),
+    ],
+  },
+  {
+    // CLOINK: user-acl — many groups + users so the table collapses badges
+    // into a +N summary instead of widening the row.
+    id: "pol-many-sources",
+    name: "Many Sources Collapsed",
+    description: "Seven users and three groups exercise badge collapsing",
+    enabled: true,
+    source_posture_checks: [],
+    rules: [
+      rule({
+        protocol: "tcp",
+        bidirectional: false,
+        ports: ["443"],
+        sources: [
+          group(GROUP.developers),
+          group(GROUP.devops),
+          group(GROUP.servers),
+        ],
+        sources_users: [
+          USER.owner,
+          USER.admin,
+          USER.developer,
+          USER.auditor,
+          USER.blocked,
+          USER.pending,
+          "user-invited",
+        ],
+        destinations: [group(GROUP.databases)],
       }),
     ],
   },

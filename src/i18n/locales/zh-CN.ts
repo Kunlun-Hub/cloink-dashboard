@@ -3847,6 +3847,7 @@ const zhCN = {
   "peerGroupSelector.searchGroups": '搜索分组或按 "Enter" 添加新分组...',
   "peerGroupSelector.searchResource": "搜索资源...",
   "peerGroupSelector.searchPeer": "搜索设备...",
+  "peerGroupSelector.searchUser": "搜索用户...",
   "peerGroupSelector.search": "搜索...",
   "peerGroupSelector.addGroupByPressingPrefix": "按",
   "peerGroupSelector.addGroupByPressingSuffix": "添加此分组",
@@ -3860,6 +3861,9 @@ const zhCN = {
   "peerGroupSelector.noMatchingPeers":
     "没有找到匹配的设备。请尝试不同的搜索条件。",
   "peerGroupSelector.noPeersAvailable": "暂无可用设备。",
+  "peerGroupSelector.noMatchingUsers":
+    "没有找到匹配的用户。请尝试不同的搜索条件。",
+  "peerGroupSelector.noUsersAvailable": "暂无可用用户。",
   "peerGroupSelector.resourceCount": "{count} 个资源",
   "peers.searchPlaceholder": "按名称、IP、MAC、所有者或分组搜索...",
   "peers.browserPeersTooltip":

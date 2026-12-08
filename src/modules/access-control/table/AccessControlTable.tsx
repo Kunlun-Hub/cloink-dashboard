@@ -108,7 +108,12 @@ export const getAccessControlTableColumns = (
     id: "sources",
     accessorFn: (row) => {
       try {
-        return row.rules[0].sources?.length || 0;
+        // CLOINK: user-acl — count user based sources too; absent on older
+        // servers, where the field is simply undefined.
+        return (
+          (row.rules[0].sources?.length || 0) +
+          (row.rules[0].sources_users?.length || 0)
+        );
       } catch (e) {
         console.log(e);
       }
@@ -142,7 +147,12 @@ export const getAccessControlTableColumns = (
     id: "destinations",
     accessorFn: (row) => {
       try {
-        return row.rules[0].destinations?.length || 0;
+        // CLOINK: user-acl — count user based destinations too; absent on
+        // older servers, where the field is simply undefined.
+        return (
+          (row.rules[0].destinations?.length || 0) +
+          (row.rules[0].destinations_users?.length || 0)
+        );
       } catch (e) {
         console.log(e);
       }

@@ -26,6 +26,18 @@ describe("getOpeningTab", () => {
     ).toBe("peers");
   });
 
+  it("keeps the user's last chosen tab across reopens", () => {
+    expect(
+      getOpeningTab({ ...base, currentTab: "users", showUsers: true }),
+    ).toBe("users");
+  });
+
+  it("leaves the users tab when it is not shown", () => {
+    expect(
+      getOpeningTab({ ...base, currentTab: "users", showUsers: false }),
+    ).toBe("groups");
+  });
+
   it("snaps to the peers tab when a peer resource is picked", () => {
     expect(
       getOpeningTab({
