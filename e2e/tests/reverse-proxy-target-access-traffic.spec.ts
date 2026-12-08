@@ -313,7 +313,7 @@ async function addClusterTarget(
   await expect(submitTarget).not.toBeVisible();
 
   const row = page
-    .getByText("HTTPS Targets")
+    .getByText("HTTP/S Targets")
     .locator("..")
     .locator("tr")
     .filter({ has: page.getByText(location, { exact: true }) });
@@ -327,7 +327,7 @@ async function setTargetAction(
   location: string,
   action: "Bypass authentication" | "Block access",
 ) {
-  const targets = page.getByText("HTTPS Targets").locator("..");
+  const targets = page.getByText("HTTP/S Targets").locator("..");
   await targets.getByText(location, { exact: true }).click({ force: true });
   await page.getByTestId("target-optional-settings").click();
   await page.getByTestId("target-access-action").click();
