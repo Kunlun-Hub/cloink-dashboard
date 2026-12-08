@@ -46,6 +46,7 @@ function getFlatTargetsColumns(t: (key: string) => string): ColumnDef<ReversePro
       <DataTableHeader column={column}>{t("table.url")}</DataTableHeader>
     ),
     sortingFn: "text",
+    meta: { minWidth: 200 },
     cell: ({ row }) => {
       const target = row.original;
       const path = target.path
@@ -63,6 +64,7 @@ function getFlatTargetsColumns(t: (key: string) => string): ColumnDef<ReversePro
             enabled={isEnabled}
             reverseProxy={row.original.proxy}
             showChevron={false}
+            fluid={true}
           />
         </div>
       );
@@ -71,6 +73,7 @@ function getFlatTargetsColumns(t: (key: string) => string): ColumnDef<ReversePro
   {
     accessorKey: "arrow",
     header: "",
+    meta: { fit: true },
     cell: ({ row }) => (
       <div data-proxy-id={row.original.proxy.id}>
         <ReverseProxyArrowCell disabled={row.original.enabled === false} />
@@ -125,6 +128,7 @@ function getFlatTargetsColumns(t: (key: string) => string): ColumnDef<ReversePro
   {
     accessorKey: "actions",
     header: "",
+    meta: { fit: true },
     cell: ({ row }) => (
       <ReverseProxyFlatTargetActionCell target={row.original} />
     ),

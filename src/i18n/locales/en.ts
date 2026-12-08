@@ -22,6 +22,7 @@ const en = {
   "common.thisPage": "this page",
   "common.installNetBird": "Install Cloink",
   "common.copiedToClipboard": "Copied to clipboard",
+  "common.copyToClipboard": "Copy to clipboard",
   "common.close": "Close",
   "common.delete": "Delete",
   "common.edit": "Edit",
@@ -419,6 +420,33 @@ const en = {
   "serviceUsers.title": "Service Users",
   "serviceUsers.description":
     "Use service users to create API tokens and avoid losing automated access.",
+  "mcp.title": "MCP",
+  "mcp.description":
+    "Connect an AI assistant to manage your Cloink account.",
+  "mcp.disabled":
+    "MCP is disabled. Enable it on the container that runs management.",
+  "mcp.tokenOnly":
+    "MCP sign-in is unavailable. Clients need a personal access token.",
+  "mcp.modalTitle": "Connect Cloink with {client}",
+  "mcp.modalDescription":
+    "The client signs in as you and can only do what your role allows. Follow the steps below to get started.",
+  "mcp.connectingClient": "Connecting {client}",
+  "mcp.clientOther": "Other Clients",
+  "mcp.stepAddServer": "Open your terminal and add the Cloink MCP Server",
+  "mcp.stepClaudeCodeOpenMenu": "Start Claude Code and open the MCP menu",
+  "mcp.stepSelectServerSignIn": "Select `netbird` and sign in",
+  "mcp.stepClaudeCustomize":
+    "In Claude Desktop or claude.ai, open `Customize` > `Connectors` and add a custom connector",
+  "mcp.stepNamePasteUrl": "Name it ``Cloink`` and paste this URL",
+  "mcp.stepClickConnectSignIn": "Click `Connect` and sign in to Cloink",
+  "mcp.stepCodexSignIn":
+    "Sign in when Codex opens your browser, or start the sign-in yourself",
+  "mcp.stepAddCursorServer": "Add the Cloink server to ``~/.cursor/mcp.json``",
+  "mcp.stepCursorSignIn":
+    "Open the MCP settings in Cursor and sign in for `netbird`",
+  "mcp.stepVscodeSignIn":
+    "Start the `netbird` server in VS Code and sign in when it asks",
+  "mcp.stepGeminiSignIn": "In Gemini CLI, sign in to Cloink",
   "settings.title": "Settings",
   "settings.authentication": "Authentication",
   "settings.setupKeys": "Setup Keys",
@@ -428,6 +456,11 @@ const en = {
   "settings.networks": "Networks",
   "settings.clients": "Clients",
   "settings.metrics": "Metrics",
+  "settings.metricsDescription":
+    "Share client performance metrics to help us improve Cloink.",
+  "settings.setupKeysDescription":
+    "Setup keys are pre-authentication keys that allow to register new machines in your network.",
+  "settings.mcp": "MCP",
   "settings.email": "Email",
   "settings.branding": "Branding",
   "brandingSettings.logo": "Logo",
@@ -2527,6 +2560,7 @@ const en = {
   "remoteAccess.sshConnectingTo": "Connecting to {target}...",
   "remoteAccess.sshDisconnectedFrom": "Disconnected from {target}",
   "remoteAccess.reconnect": "Reconnect",
+  "remoteAccess.tryAgain": "Try again",
   "remoteAccess.noAccessToken": "No access token available.",
   "remoteAccess.sshConnectionFailed":
     "SSH connection failed. Check the console for details.",
@@ -3622,6 +3656,14 @@ const en = {
   "clientSettings.automaticUpdatesHelpMiddle":
     "When enabled, users will be prompted to install the selected version.",
   "clientSettings.requiresAtLeast": "This requires at least Cloink",
+  "clientSettings.postQuantumTitle": "Post-Quantum Key Exchange",
+  "clientSettings.postQuantumHelpPrefix":
+    "Set the minimum ML-KEM mode for peer connections. Clients run the stricter of this and their local setting. Permissive uses ML-KEM where both peers support it; Strict requires it for every connection, so peers without ML-KEM can't connect.",
+  "clientSettings.postQuantumOff": "Off",
+  "clientSettings.postQuantumPermissive": "Permissive",
+  "clientSettings.postQuantumStrict": "Strict",
+  "clientSettings.postQuantumStrictWarning":
+    "In strict mode, peers cannot reach peers that do not run ML-KEM, including clients that do not support it yet. Make sure all clients support ML-KEM before enabling strict mode.",
   "clientSettings.version": "Version",
   "clientSettings.versionPlaceholder": "e.g., 0.52.2",
   "clientSettings.forceAutomaticUpdates": "Force Automatic Updates",

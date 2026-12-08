@@ -5,6 +5,7 @@ import { VerticalTabs } from "@components/VerticalTabs";
 import {
   AlertOctagonIcon,
   ChartNoAxesCombined,
+  CodeIcon,
   FingerprintIcon,
   FolderGit2Icon,
   KeyRound,
@@ -35,6 +36,7 @@ import DangerZoneTab from "@/modules/settings/DangerZoneTab";
 import EmailSettingsTab from "@/modules/settings/EmailSettingsTab";
 import GroupsSettings from "@/modules/settings/GroupsSettings";
 import IdentityProvidersTab from "@/modules/settings/IdentityProvidersTab";
+import MCPTab from "@/modules/settings/MCPTab";
 import MetricsTab from "@/modules/settings/MetricsTab";
 import NetworkSettingsTab from "@/modules/settings/NetworkSettingsTab";
 import PermissionsTab from "@/modules/settings/PermissionsTab";
@@ -134,6 +136,10 @@ export default function NetBirdSettings() {
                 <MailIcon size={14} />
                 {t("settings.email")}
               </VerticalTabs.Trigger>
+              <VerticalTabs.Trigger value="mcp" data-testid="settings-tab-mcp">
+                <CodeIcon size={14} />
+                {t("settings.mcp")}
+              </VerticalTabs.Trigger>
               {permission.version_releases.read && (
                 <VerticalTabs.Trigger value="version-releases">
                   <PackageIcon size={14} />
@@ -161,6 +167,7 @@ export default function NetBirdSettings() {
             {account && <MetricsTab account={account} />}
             {account && <BrandingSettingsTab account={account} />}
             {account && permission.settings.read && <EmailSettingsTab />}
+            {account && permission.settings.read && <MCPTab />}
             {account &&
               permission.settings.read &&
               permission.version_releases.read && <VersionReleasesTab />}
