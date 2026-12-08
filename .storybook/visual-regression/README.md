@@ -68,13 +68,8 @@ them at it. A prompt that works:
 
 ## In CI
 
-`.github/workflows/visual-regression.yml` runs on every pull request against
-the merge-base with the PR's target branch. A line such as
-`visual-regression-base: main` in the PR description compares against another
-branch instead. The job doesn't fail on differences: it writes `summary.md` to
-the job summary and uploads the report, summary and crops as the
-`visual-regression-report` artifact. Baseline screenshots are cached between
-runs with `actions/cache`.
+Visual regression is not run in CI. Run `npm run test:visual` locally before
+handing over a UI change, following `CLAUDE.md` in this folder.
 
 ## How it works
 

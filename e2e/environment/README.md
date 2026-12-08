@@ -80,9 +80,8 @@ tag for `ghcr.io/netbirdio/management`, `ghcr.io/netbirdio/reverse-proxy`, and
 Without that line, the tag defaults to `main`. Manual runs accept a
 `backend-tag` input. All three images must already be published, and management
 and proxy must include target access support. The job uses public images without
-registry credentials and disables geolocation for this focused test. The full
-**Playwright E2E Tests** workflow
-continues to use its cloud management image and run every spec with geolocation
+registry credentials and disables geolocation for this focused test. Run the
+full suite locally with `npm test`; it runs every spec with geolocation
 enabled.
 
 Run `bash clean-test-env.sh` from this directory to remove this Compose stack,
