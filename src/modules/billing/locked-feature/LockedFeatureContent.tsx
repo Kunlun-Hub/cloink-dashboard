@@ -12,12 +12,6 @@ import { PlanTier } from "@/interfaces/Subscription";
 import { LockedFeatureInfoCardProps } from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
 import { TrialOrUpgradeButton } from "@/modules/billing/trial/TrialOrUpgradeButton";
 
-export enum PLAN_TEXT {
-  TEAM = "Available on Team",
-  BUSINESS = "Available on Business",
-  ENTERPRISE = "Available with an Enterprise license",
-}
-
 export const LockedFeatureContent = ({
   feature,
   isTooltip = false,

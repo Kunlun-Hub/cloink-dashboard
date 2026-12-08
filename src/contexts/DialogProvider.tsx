@@ -8,6 +8,7 @@ import {
 import ModalHeader from "@components/modal/ModalHeader";
 import { AlertCircle, AlertTriangle } from "lucide-react";
 import React, { useCallback, useRef, useState } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 
 type Props = {
   children: React.ReactNode;
@@ -34,6 +35,7 @@ type DialogOptions = {
 };
 
 export default function DialogProvider({ children }: Props) {
+  const { t } = useI18n();
   const [state, setState] = useState({
     isOpen: false,
   });
@@ -81,13 +83,13 @@ export default function DialogProvider({ children }: Props) {
               center={dialogOptions.center ?? dialogOptions.type == "center"}
               title={
                 <span data-testid={"confirmation.title"}>
-                  {dialogOptions.title || "Confirmation"}
+                  {dialogOptions.title || t("dialog.confirmation")}
                 </span>
               }
               margin={"mt-1"}
               description={
                 dialogOptions.description ||
-                "Are you sure you want to continue? This action cannot be undone."
+                t("dialog.confirmationDescription")
               }
               icon={
                 dialogOptions.hideIcon

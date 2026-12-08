@@ -23,9 +23,9 @@ import TeamIcon from "@/assets/icons/TeamIcon";
 import { GroupProvider, useGroupContext } from "@/contexts/GroupProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import RoutesProvider from "@/contexts/RoutesProvider";
-import { Group, GROUP_TOOLTIP_TEXT } from "@/interfaces/Group";
-import PageContainer from "@/layouts/PageContainer";
 import { useI18n } from "@/i18n/I18nProvider";
+import { Group } from "@/interfaces/Group";
+import PageContainer from "@/layouts/PageContainer";
 import { GroupDNSZonesSection } from "@/modules/groups/details/GroupDNSZonesSection";
 import { GroupNameserversSection } from "@/modules/groups/details/GroupNameserversSection";
 import { GroupNetworkRoutesSection } from "@/modules/groups/details/GroupNetworkRoutesSection";
@@ -95,6 +95,7 @@ const GroupDetailsName = () => {
   const { group, isJWTGroup, isAllowedToRename, openGroupRenameModal } =
     useGroupContext();
   const { permission } = usePermissions();
+  const { t } = useI18n();
 
   return (
     <div className={"w-full"}>
@@ -107,8 +108,8 @@ const GroupDetailsName = () => {
               content={
                 <div className={"text-xs max-w-xs"}>
                   {isJWTGroup
-                    ? GROUP_TOOLTIP_TEXT.RENAME.JWT
-                    : GROUP_TOOLTIP_TEXT.RENAME.INTEGRATION}
+                    ? t("groups.actionRenameDisabledJwt")
+                    : t("groups.actionRenameDisabledIntegration")}
                 </div>
               }
               interactive={false}

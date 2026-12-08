@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import Badge from "@components/Badge";
 import FullTooltip from "@components/FullTooltip";
 import { AlertTriangle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -53,7 +53,8 @@ const TerminatedBadge = () => {
   <FullTooltip
     content={
       <div className={"text-xs max-w-xs"}>
-        {t("reverseProxy.terminatedTooltip")} your administrator.
+        {/* CLOINK: customization-audit — move the hardcoded "your administrator." into i18n. */}
+        {t("reverseProxy.terminatedTooltip")}{t("reverseProxy.terminatedContact")}
       </div>
     }
     interactive={true}

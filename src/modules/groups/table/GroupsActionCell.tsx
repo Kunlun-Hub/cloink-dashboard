@@ -13,9 +13,8 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import { useGroupContext } from "@/contexts/GroupProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { GROUP_TOOLTIP_TEXT } from "@/interfaces/Group";
-import { GroupUsage } from "@/modules/groups/useGroupsUsage";
 import { useI18n } from "@/i18n/I18nProvider";
+import { GroupUsage } from "@/modules/groups/useGroupsUsage";
 
 type Props = {
   group: GroupUsage;
@@ -77,8 +76,8 @@ export default function GroupsActionCell({ group, inUse }: Readonly<Props>) {
                   content={
                     <div className={"text-xs max-w-xs"}>
                       {isJWTGroup
-                        ? GROUP_TOOLTIP_TEXT.RENAME.JWT
-                        : GROUP_TOOLTIP_TEXT.RENAME.INTEGRATION}
+                        ? t("groups.actionRenameDisabledJwt")
+                        : t("groups.actionRenameDisabledIntegration")}
                     </div>
                   }
                   interactive={false}
@@ -103,8 +102,8 @@ export default function GroupsActionCell({ group, inUse }: Readonly<Props>) {
                 content={
                   <div className={"text-xs max-w-xs"}>
                     {isIntegrationGroup
-                      ? GROUP_TOOLTIP_TEXT.DELETE.INTEGRATION
-                      : GROUP_TOOLTIP_TEXT.IN_USE}
+                      ? t("groups.actionDeleteDisabledIntegration")
+                      : t("groups.actionDeleteDisabledDependencies")}
                   </div>
                 }
                 interactive={false}

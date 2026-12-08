@@ -1,7 +1,8 @@
 import useFetchApi from "@utils/api";
+import { TranslateFn } from "@utils/helpers";
 import { useMemo } from "react";
 import { DNSZone } from "@/interfaces/DNS";
-import { GROUP_TOOLTIP_TEXT, Group, GroupIssued } from "@/interfaces/Group";
+import { Group, GROUP_TOOLTIP_TEXT, GroupIssued } from "@/interfaces/Group";
 import { NameserverGroup } from "@/interfaces/Nameserver";
 import { Policy } from "@/interfaces/Policy";
 import { Route } from "@/interfaces/Route";
@@ -34,11 +35,20 @@ export const isGroupInUse = (group: GroupUsage) =>
  * rules the single-group action cell applies, so the bulk-select checkboxes and
  * the row menu can never disagree about what is deletable.
  */
-export const groupDeleteDisabledReason = (group: GroupUsage) => {
-  if (group.name === "All") return GROUP_TOOLTIP_TEXT.DELETE.ALL;
+export const groupDeleteDisabledReason = (
+  group: GroupUsage,
+  t?: TranslateFn,
+) => {
+  if (group.name === "All")
+    return t ? t("groups.actionDeleteDisabledAll") : GROUP_TOOLTIP_TEXT.DELETE.ALL;
   if (group.issued === GroupIssued.INTEGRATION)
-    return GROUP_TOOLTIP_TEXT.DELETE.INTEGRATION;
-  if (isGroupInUse(group)) return GROUP_TOOLTIP_TEXT.IN_USE;
+    return t
+      ? t("groups.actionDeleteDisabledIntegration")
+      : GROUP_TOOLTIP_TEXT.DELETE.INTEGRATION;
+  if (isGroupInUse(group))
+    return t
+      ? t("groups.actionDeleteDisabledDependencies")
+      : GROUP_TOOLTIP_TEXT.IN_USE;
   return undefined;
 };
 

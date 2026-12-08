@@ -39,6 +39,8 @@ const variants = cva(
 
 export type AnnouncementVariant = VariantProps<typeof variants>;
 
+// CLOINK: customization-audit — the upstream remote announcement feed is
+// disabled, so this renders only operator-configured and billing announcements.
 export const AnnouncementBanner = () => {
   const { t } = useI18n();
   const { closeAnnouncement, announcements, setBannerHeight } =

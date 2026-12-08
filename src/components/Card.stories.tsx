@@ -41,7 +41,7 @@ export const Lists: StoryObj = {
               label={
                 <>
                   <NetworkIcon size={16} />
-                  NetBird IP
+                  Cloink IP
                 </>
               }
               value={"100.92.14.3"}

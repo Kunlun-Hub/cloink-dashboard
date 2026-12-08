@@ -2,7 +2,6 @@ import Button from "@components/Button";
 import Code from "@components/Code";
 import InlineLink from "@components/InlineLink";
 import { Modal, ModalContent, ModalFooter } from "@components/modal/Modal";
-import Paragraph from "@components/Paragraph";
 import Steps from "@components/Steps";
 import { GradientFadedBackground } from "@components/ui/GradientFadedBackground";
 import { Mark } from "@components/ui/Mark";
@@ -11,7 +10,6 @@ import * as React from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
 import {
-  MCP_CLIENTS_DOCS_URL,
   McpClient,
   parseStepText,
 } from "@/modules/mcp/mcp";
@@ -75,19 +73,8 @@ export default function McpClientModal({ client, onClose }: Readonly<Props>) {
               ))}
             </Steps>
           </div>
+          {/* CLOINK: customization-audit — no external NetBird docs link in the footer. */}
           <ModalFooter className={"items-center"}>
-            <div className={"w-full"}>
-              <Paragraph className={"text-sm mt-auto whitespace-nowrap"}>
-                {t("common.learnMoreAbout")}{" "}
-                <InlineLink
-                  href={client.docsUrl ?? MCP_CLIENTS_DOCS_URL}
-                  target={"_blank"}
-                >
-                  {t("mcp.connectingClient", { client: client.name })}
-                  <ExternalLinkIcon size={12} />
-                </InlineLink>
-              </Paragraph>
-            </div>
             <div className={"flex gap-3 w-full justify-end"}>
               <Button variant={"primary"} onClick={onClose}>
                 {t("common.done")}

@@ -1,6 +1,7 @@
 import FullTooltip from "@components/FullTooltip";
 import { IconDirectionSign } from "@tabler/icons-react";
 import * as React from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Peer } from "@/interfaces/Peer";
 import { useHasExitNodes } from "@/modules/exit-node/useHasExitNodes";
 
@@ -9,14 +10,15 @@ type Props = {
 };
 export const ExitNodePeerIndicator = ({ peer }: Props) => {
   const exitNodeInfo = useHasExitNodes(peer);
+  const { t } = useI18n();
 
   if (!exitNodeInfo.hasExitNode) {
     return null;
   }
 
   const tooltipContent = exitNodeInfo.skipAutoApply === false
-    ? "This peer is an auto-applied exit node. Traffic from the configured distribution groups will be routed through this peer."
-    : "This peer is an exit node. Traffic from the configured distribution groups will be routed through this peer.";
+    ? t("exitNodes.autoAppliedTooltip")
+    : t("exitNodes.tooltip");
 
   return (
     <FullTooltip content={<div className={"text-xs max-w-xs"}>{tooltipContent}</div>}>

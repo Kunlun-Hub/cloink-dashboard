@@ -1,11 +1,9 @@
 import { Callout } from "@components/Callout";
 import FeatureCard from "@components/FeatureCard";
-import InlineLink from "@components/InlineLink";
 import Paragraph from "@components/Paragraph";
 import * as Tabs from "@radix-ui/react-tabs";
 import loadConfig from "@utils/config";
 import { isNetBirdCloud } from "@utils/netbird";
-import { ExternalLinkIcon } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import useSWR from "swr";
@@ -14,9 +12,6 @@ import {
   fetchMcpStatus,
   getMcpClients,
   getMcpServerUrl,
-  MCP_DOCS_URL,
-  MCP_SELF_HOSTED_DOCS_URL,
-  MCP_SIGN_IN_DOCS_URL,
   McpClient,
   resolveMcpStatus,
 } from "@/modules/mcp/mcp";
@@ -50,12 +45,9 @@ export default function MCPTab() {
     <Tabs.Content value={"mcp"}>
       <div className={"p-default py-6 max-w-2xl"}>
         <h1 className={"mt-0"}>{t("mcp.title")}</h1>
+        {/* CLOINK: customization-audit — upstream linked the MCP guides on docs.netbird.io; the copy stands alone. */}
         <Paragraph className={"block"}>
-          {t("mcp.description")}{" "}
-          <InlineLink href={MCP_DOCS_URL} target={"_blank"}>
-            {t("common.learnMore")}
-            <ExternalLinkIcon size={12} />
-          </InlineLink>
+          {t("mcp.description")}
         </Paragraph>
 
         {disabled && (
@@ -64,11 +56,7 @@ export default function MCPTab() {
             className={"mt-6"}
             data-testid={"mcp-disabled"}
           >
-            {t("mcp.disabled")}{" "}
-            <InlineLink href={MCP_SELF_HOSTED_DOCS_URL} target={"_blank"}>
-              {t("common.learnMore")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
+            {t("mcp.disabled")}
           </Callout>
         )}
         {status === "token-only" && (
@@ -77,11 +65,7 @@ export default function MCPTab() {
             className={"mt-6"}
             data-testid={"mcp-token-only"}
           >
-            {t("mcp.tokenOnly")}{" "}
-            <InlineLink href={MCP_SIGN_IN_DOCS_URL} target={"_blank"}>
-              {t("common.learnMore")}
-              <ExternalLinkIcon size={12} />
-            </InlineLink>
+            {t("mcp.tokenOnly")}
           </Callout>
         )}
 

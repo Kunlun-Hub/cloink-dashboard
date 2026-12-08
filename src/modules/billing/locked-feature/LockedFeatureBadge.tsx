@@ -7,7 +7,7 @@ import {
   PlanFeatureAvailability,
   useIsFeatureLocked,
 } from "@/cloud/cloud-hooks/useIsFeatureLocked";
-import { PLAN_TEXT } from "@/modules/billing/locked-feature/LockedFeatureContent";
+import { useI18n } from "@/i18n/I18nProvider";
 import { LockedFeatureInfoCardProps } from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
 import { LockedFeatureTooltip } from "@/modules/billing/locked-feature/LockedFeatureTooltip";
 
@@ -29,6 +29,7 @@ export const LockedFeatureBadge = ({
   center = false,
 }: Props) => {
   const isLocked = useIsFeatureLocked(feature);
+  const { t } = useI18n();
   if (disabled) return <>{children}</>;
   if (!isLocked) return <>{children}</>;
   const plan = PlanFeatureAvailability[feature];
@@ -64,9 +65,9 @@ export const LockedFeatureBadge = ({
             <LockIcon size={12} className={"relative -top-[1px]"} />
             {isNetBirdCloud()
               ? plan == "team"
-                ? PLAN_TEXT.TEAM
-                : PLAN_TEXT.BUSINESS
-              : PLAN_TEXT.ENTERPRISE}
+                ? t("billing.lockedFeature.availableOnTeam")
+                : t("billing.lockedFeature.availableOnBusiness")
+              : t("billing.lockedFeature.availableWithEnterprise")}
             <IconHelpCircle size={13} className={"relative -top-[1px]"} />
           </div>
         </LockedFeatureTooltip>

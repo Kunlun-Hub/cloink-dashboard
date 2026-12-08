@@ -97,7 +97,7 @@ export const MCPTokenOnly: Story = {
   play: async () => void (await text(/MCP sign-in is unavailable/)),
 };
 
-export const DangerZone = shows("danger-zone", "Delete NetBird account");
+export const DangerZone = shows("danger-zone", "Delete Cloink account");
 
 export const IdentityProviders: Story = {
   parameters: { ...tab("identity-providers"), api: embeddedApi },

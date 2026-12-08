@@ -21,8 +21,8 @@ import {
   Waypoints,
 } from "lucide-react";
 import React, { useMemo, useState } from "react";
-import { useLoggedInUser } from "@/contexts/UsersProvider";
 import { HubspotFormField } from "@/contexts/AnalyticsProvider";
+import { useLoggedInUser } from "@/contexts/UsersProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 
 type Props = {
@@ -92,7 +92,7 @@ export const referralSourceOptions = [
   {
     label: "Cloink YouTube Channel",
     labelKey: "onboarding.netbirdYouTubeChannel",
-    value: "NetBird YouTube Channel",
+    value: "Cloink YouTube Channel",
   },
   {
     label: "Other YouTube Channel",
@@ -102,7 +102,7 @@ export const referralSourceOptions = [
   {
     label: "Cloink SubReddit",
     labelKey: "onboarding.netbirdSubReddit",
-    value: "NetBird SubReddit",
+    value: "Cloink SubReddit",
   },
   {
     label: "Other Reddit Thread",

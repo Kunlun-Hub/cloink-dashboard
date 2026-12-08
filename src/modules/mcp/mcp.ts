@@ -1,9 +1,5 @@
-export const MCP_DOCS_URL = "https://docs.netbird.io/manage/mcp-server";
-export const MCP_CLIENTS_DOCS_URL =
-  "https://docs.netbird.io/manage/mcp-server/connect-clients";
-export const MCP_SELF_HOSTED_DOCS_URL =
-  "https://docs.netbird.io/selfhosted/maintenance/mcp-server";
-export const MCP_SIGN_IN_DOCS_URL = `${MCP_SELF_HOSTED_DOCS_URL}#troubleshooting`;
+// CLOINK: customization-audit — the upstream MCP guides live on docs.netbird.io
+// and are intentionally not linked from the Cloink dashboard.
 
 // "token-only" is a server that runs MCP without its OAuth sign-in, so clients
 // can connect with a personal access token only.
@@ -112,8 +108,6 @@ export type McpClient = {
   name: string;
   // Opens this page instead of the setup steps.
   href?: string;
-  // Where the setup modal's "Learn more" link goes.
-  docsUrl?: string;
   steps: McpClientStep[];
 };
 
@@ -122,15 +116,16 @@ export type McpTranslate = (
   values?: Record<string, unknown>,
 ) => string;
 
+// CLOINK: customization-audit — the MCP server alias is a local client label,
+// so the snippets register it as "cloink" instead of the upstream "netbird".
 export const getMcpClients = (url: string, t: McpTranslate): McpClient[] => [
   {
     id: "claude-code",
     name: "Claude Code",
-    docsUrl: `${MCP_CLIENTS_DOCS_URL}#claude-code`,
     steps: [
       {
         text: t("mcp.stepAddServer"),
-        code: `claude mcp add --transport http netbird "${url}"`,
+        code: `claude mcp add --transport http cloink "${url}"`,
       },
       { text: t("mcp.stepClaudeCodeOpenMenu"), code: "/mcp" },
       { text: t("mcp.stepSelectServerSignIn") },
@@ -139,7 +134,6 @@ export const getMcpClients = (url: string, t: McpTranslate): McpClient[] => [
   {
     id: "claude",
     name: "Claude",
-    docsUrl: `${MCP_CLIENTS_DOCS_URL}#claude-desktop-and-claude-ai`,
     steps: [
       {
         text: t("mcp.stepClaudeCustomize"),
@@ -151,26 +145,24 @@ export const getMcpClients = (url: string, t: McpTranslate): McpClient[] => [
   {
     id: "codex",
     name: "Codex",
-    docsUrl: `${MCP_CLIENTS_DOCS_URL}#codex`,
     steps: [
       {
         text: t("mcp.stepAddServer"),
-        code: `codex mcp add netbird --url "${url}"`,
+        code: `codex mcp add cloink --url "${url}"`,
       },
       {
         text: t("mcp.stepCodexSignIn"),
-        code: "codex mcp login netbird",
+        code: "codex mcp login cloink",
       },
     ],
   },
   {
     id: "cursor",
     name: "Cursor",
-    docsUrl: `${MCP_CLIENTS_DOCS_URL}#cursor`,
     steps: [
       {
         text: t("mcp.stepAddCursorServer"),
-        code: JSON.stringify({ mcpServers: { netbird: { url } } }, null, 2),
+        code: JSON.stringify({ mcpServers: { cloink: { url } } }, null, 2),
       },
       { text: t("mcp.stepCursorSignIn") },
     ],
@@ -178,12 +170,11 @@ export const getMcpClients = (url: string, t: McpTranslate): McpClient[] => [
   {
     id: "vscode",
     name: "VS Code",
-    docsUrl: `${MCP_CLIENTS_DOCS_URL}#vs-code`,
     steps: [
       {
         text: t("mcp.stepAddServer"),
         code: `code --add-mcp '${JSON.stringify({
-          name: "netbird",
+          name: "cloink",
           type: "http",
           url,
         })}'`,
@@ -196,19 +187,22 @@ export const getMcpClients = (url: string, t: McpTranslate): McpClient[] => [
   {
     id: "gemini",
     name: "Gemini CLI",
-    docsUrl: `${MCP_CLIENTS_DOCS_URL}#gemini-cli`,
     steps: [
       {
         text: t("mcp.stepAddServer"),
-        code: `gemini mcp add --scope user --transport http netbird "${url}"`,
+        code: `gemini mcp add --scope user --transport http cloink "${url}"`,
       },
-      { text: t("mcp.stepGeminiSignIn"), code: "/mcp auth netbird" },
+      { text: t("mcp.stepGeminiSignIn"), code: "/mcp auth cloink" },
     ],
   },
   {
     id: "other",
     name: t("mcp.clientOther"),
-    href: `${MCP_CLIENTS_DOCS_URL}#other-mcp-clients`,
-    steps: [],
+    steps: [
+      {
+        text: t("mcp.stepOtherClients"),
+        code: url,
+      },
+    ],
   },
 ];

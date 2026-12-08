@@ -1,17 +1,16 @@
 "use client";
 
 import Badge from "@components/Badge";
+import FullTooltip from "@components/FullTooltip";
 import { cn } from "@utils/helpers";
 import { AlertTriangle, Globe, Server } from "lucide-react";
 import React from "react";
 import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import {
   ReverseProxy,
   ReverseProxyDomainType,
 } from "@/interfaces/ReverseProxy";
-import FullTooltip from "@components/FullTooltip";
-import { isNetBirdCloud } from "@/utils/netbird";
-import { useI18n } from "@/i18n/I18nProvider";
 
 type Props = {
   reverseProxy: ReverseProxy;
@@ -92,17 +91,12 @@ export default function ReverseProxyClusterCell({
   return (
     <FullTooltip
       content={
-        isNetBirdCloud() ? (
-          <div className={"text-xs max-w-xs"}>
-            Cluster {reverseProxy.proxy_cluster} is offline. Please try again in
-            a few minutes. If the issue persists, check your reverse proxy
-            cluster status or contact your administrator.
-          </div>
-        ) : (
-          <div className={"flex flex-col gap-1 text-xs max-w-xs"}>
-            {t("reverseProxy.clusterOfflineSelfHosted", { clusterName: reverseProxy.proxy_cluster })}
-          </div>
-        )
+        // CLOINK: customization-audit — no hardcoded English NetBird notice; use the translated copy.
+        <div className={"flex flex-col gap-1 text-xs max-w-xs"}>
+          {t("reverseProxy.clusterOfflineSelfHosted", {
+            clusterName: reverseProxy.proxy_cluster,
+          })}
+        </div>
       }
       align={"center"}
       alignOffset={0}

@@ -11,8 +11,8 @@ import { MoreVertical, Power, SquarePenIcon, Trash2 } from "lucide-react";
 import * as React from "react";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 import { useI18n } from "@/i18n/I18nProvider";
+import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 import { AIProvider } from "@/modules/agent-network/data/mockData";
 
 type Props = {
@@ -75,7 +75,7 @@ export default function AgentProviderActionCell({ provider }: Readonly<Props>) {
             >
               <div className={"flex gap-3 items-center"}>
                 <SquarePenIcon size={14} className={"shrink-0"} />
-                Edit
+                {t("common.edit")}
               </div>
             </DropdownMenuItem>
           )}
