@@ -4040,6 +4040,7 @@ const en = {
   "accessControl.searchUsersOrGroups": "Search users or user groups...",
   "accessControl.users": "Users",
   "accessControl.userGroups": "User Groups",
+  "accessControl.assignedUsers": "Assigned Users",
   "accessControl.noMatchingUserGroups":
     "There are no user groups matching your search.",
   "accessControl.resourceWarning":

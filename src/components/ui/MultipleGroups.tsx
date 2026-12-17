@@ -37,7 +37,79 @@ type Props = {
   // Default 1 means "collapse when length > 1". A threshold of 2
   // shows up to 2 groups inline and only collapses when there are 3+.
   countThreshold?: number;
+  // CLOINK: user-acl — render only the inline badges, without the built-in
+  // hover card, so a caller can wrap them in its own combined hover card.
+  disableHoverCard?: boolean;
 };
+
+// CLOINK: user-acl — shared group ordering: "All" last, then by number of
+// peers descending, then alphabetically.
+export function sortGroupsForDisplay(groups: Group[]) {
+  return [...groups].sort((a, b) => {
+    if (a.name === "All") return 1;
+    if (b.name === "All") return -1;
+    const aPeerCount = a.peers_count ?? 0;
+    const bPeerCount = b.peers_count ?? 0;
+    if (aPeerCount !== bPeerCount) return bPeerCount - aPeerCount;
+    return a.name.localeCompare(b.name);
+  });
+}
+
+type RowsProps = {
+  groups: Group[];
+  showResources?: boolean;
+  showUsers?: boolean;
+  disableRedirect?: boolean;
+  redirectGroupTab?: string;
+};
+
+// CLOINK: user-acl — group rows of the hover card, shared with the policy
+// table's combined group/user hover card.
+export function MultipleGroupsRows({
+  groups,
+  showResources = false,
+  showUsers = false,
+  disableRedirect = false,
+  redirectGroupTab,
+}: Readonly<RowsProps>) {
+  return (
+    <div className={"flex flex-col gap-2 items-start mb-2 last:pb-2"}>
+      {groups.map((group) => {
+        return (
+          group && (
+            <div
+              key={group?.id || group?.name}
+              className={"flex gap-2 items-center justify-between w-full"}
+            >
+              <GroupBadge
+                group={group}
+                className={"py-0"}
+                textClassName={"py-1.5"}
+                showNewBadge={true}
+                redirectToGroupPage={!disableRedirect}
+                redirectGroupTab={redirectGroupTab}
+              ></GroupBadge>
+              <ArrowRightIcon size={14} />
+              {showResources ? (
+                <ResourceCountBadge
+                  group={group}
+                  disableRedirect={disableRedirect}
+                />
+              ) : showUsers ? (
+                <UserCountStack group={group} />
+              ) : (
+                <PeerCountBadge
+                  group={group}
+                  disableRedirect={disableRedirect}
+                />
+              )}
+            </div>
+          )
+        );
+      })}
+    </div>
+  );
+}
 
 export default function MultipleGroups({
   groups,
@@ -51,6 +123,7 @@ export default function MultipleGroups({
   disableRedirect = false,
   countOnly = false,
   countThreshold = 1,
+  disableHoverCard = false,
 }: Readonly<Props>) {
   const { permission } = usePermissions();
   const { t } = useI18n();
@@ -58,87 +131,86 @@ export default function MultipleGroups({
   const resolvedDescription = description ?? t("groups.useGroupsToControl");
 
   if (!groups || groups?.length === 0) return <EmptyRow />;
-  const orderedGroups = [...groups].sort((a, b) => {
-    if (a.name === "All") return 1;
-    if (b.name === "All") return -1;
-    const aPeerCount = a.peers_count ?? 0;
-    const bPeerCount = b.peers_count ?? 0;
-    if (aPeerCount !== bPeerCount) return bPeerCount - aPeerCount;
-    return a.name.localeCompare(b.name);
-  });
+  const orderedGroups = sortGroupsForDisplay(groups);
   const firstGroup = orderedGroups.length > 0 ? orderedGroups[0] : undefined;
   const otherGroups = orderedGroups.length > 0 ? orderedGroups.slice(1) : [];
+
+  const trigger = (
+    <div
+      className={cn("inline-flex items-center gap-2 z-0", className)}
+      data-testid={"multiple-groups"}
+      onClick={onClick}
+    >
+      {countOnly && orderedGroups.length > countThreshold ? (
+        <Badge
+          variant={"gray-ghost"}
+          useHover={true}
+          className={cn(
+            "px-3 gap-2 whitespace-nowrap",
+            permission.groups.update
+              ? "group-hover:bg-gray-100 dark:group-hover:bg-nb-gray-800"
+              : "",
+          )}
+        >
+          {t("groups.groupCount", {
+            count: orderedGroups.length,
+          })}
+        </Badge>
+      ) : countOnly ? (
+        <div className={"inline-flex items-center gap-2"}>
+          {orderedGroups.map((group) => (
+            <GroupBadge
+              key={group?.id || group?.name}
+              group={group}
+              showNewBadge={true}
+              className={
+                permission.groups.update
+                  ? "group-hover:bg-gray-100 dark:group-hover:bg-nb-gray-800"
+                  : ""
+              }
+            />
+          ))}
+        </div>
+      ) : (
+        <>
+          {firstGroup && (
+            <GroupBadge
+              group={firstGroup}
+              showNewBadge={true}
+              className={
+                permission.groups.update
+                  ? "group-hover:bg-gray-100 dark:group-hover:bg-nb-gray-800"
+                  : ""
+              }
+            />
+          )}
+          {otherGroups && otherGroups.length > 0 && (
+            <Badge
+              variant={"gray-ghost"}
+              useHover={true}
+              className={cn(
+                "px-3 gap-2 whitespace-nowrap",
+                permission.groups.update
+                  ? "group-hover:bg-gray-100 dark:group-hover:bg-nb-gray-800"
+                  : "",
+              )}
+            >
+              + {otherGroups.length}
+            </Badge>
+          )}
+        </>
+      )}
+    </div>
+  );
+
+  if (disableHoverCard) {
+    return <div className={"flex"}>{trigger}</div>;
+  }
 
   return (
     <div className={"flex"}>
       <HoverCard openDelay={200} closeDelay={100}>
-        <HoverCardTrigger>
-          <div
-            className={cn("inline-flex items-center gap-2 z-0", className)}
-            data-testid={"multiple-groups"}
-            onClick={onClick}
-          >
-            {countOnly && orderedGroups.length > countThreshold ? (
-              <Badge
-                variant={"gray-ghost"}
-                useHover={true}
-                className={cn(
-                  "px-3 gap-2 whitespace-nowrap",
-                  permission.groups.update
-                    ? "group-hover:bg-gray-100 dark:group-hover:bg-nb-gray-800"
-                    : "",
-                )}
-              >
-                {t("groups.groupCount", {
-                  count: orderedGroups.length,
-                })}
-              </Badge>
-            ) : countOnly ? (
-              <div className={"inline-flex items-center gap-2"}>
-                {orderedGroups.map((group) => (
-                  <GroupBadge
-                    key={group?.id || group?.name}
-                    group={group}
-                    showNewBadge={true}
-                    className={
-                      permission.groups.update
-                        ? "group-hover:bg-gray-100 dark:group-hover:bg-nb-gray-800"
-                        : ""
-                    }
-                  />
-                ))}
-              </div>
-            ) : (
-              <>
-                {firstGroup && (
-                  <GroupBadge
-                    group={firstGroup}
-                    showNewBadge={true}
-                    className={
-                      permission.groups.update
-                        ? "group-hover:bg-gray-100 dark:group-hover:bg-nb-gray-800"
-                        : ""
-                    }
-                  />
-                )}
-                {otherGroups && otherGroups.length > 0 && (
-                  <Badge
-                    variant={"gray-ghost"}
-                    useHover={true}
-                    className={cn(
-                      "px-3 gap-2 whitespace-nowrap",
-                      permission.groups.update
-                        ? "group-hover:bg-gray-100 dark:group-hover:bg-nb-gray-800"
-                        : "",
-                    )}
-                  >
-                    + {otherGroups.length}
-                  </Badge>
-                )}
-              </>
-            )}
-          </div>
-        </HoverCardTrigger>
+        <HoverCardTrigger>{trigger}</HoverCardTrigger>
         {orderedGroups && orderedGroups.length > 0 && (
           <HoverCardContent
             className={"p-0"}
@@ -152,43 +224,13 @@ export default function MultipleGroups({
                 "max-h-[285px] overflow-y-auto flex flex-col px-5 pt-3"
               }
             >
-              <div className={"flex flex-col gap-2 items-start mb-2 last:pb-2"}>
-                {orderedGroups.map((group) => {
-                  return (
-                    group && (
-                      <div
-                        key={group?.id || group?.name}
-                        className={
-                          "flex gap-2 items-center justify-between w-full"
-                        }
-                      >
-                        <GroupBadge
-                          group={group}
-                          className={"py-0"}
-                          textClassName={"py-1.5"}
-                          showNewBadge={true}
-                          redirectToGroupPage={!disableRedirect}
-                          redirectGroupTab={redirectGroupTab}
-                        ></GroupBadge>
-                        <ArrowRightIcon size={14} />
-                        {showResources ? (
-                          <ResourceCountBadge
-                            group={group}
-                            disableRedirect={disableRedirect}
-                          />
-                        ) : showUsers ? (
-                          <UserCountStack group={group} />
-                        ) : (
-                          <PeerCountBadge
-                            group={group}
-                            disableRedirect={disableRedirect}
-                          />
-                        )}
-                      </div>
-                    )
-                  );
-                })}
-              </div>
+              <MultipleGroupsRows
+                groups={orderedGroups}
+                showResources={showResources}
+                showUsers={showUsers}
+                disableRedirect={disableRedirect}
+                redirectGroupTab={redirectGroupTab}
+              />
             </ScrollArea>
           </HoverCardContent>
         )}

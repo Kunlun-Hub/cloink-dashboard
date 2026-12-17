@@ -3736,6 +3736,7 @@ const zhCN = {
   "accessControl.searchUsersOrGroups": "搜索用户或用户组...",
   "accessControl.users": "用户",
   "accessControl.userGroups": "用户组",
+  "accessControl.assignedUsers": "已分配用户",
   "accessControl.noMatchingUserGroups": "没有匹配搜索条件的用户组。",
   "accessControl.resourceWarning":
     "部分目标分组包含资源。资源仅支持入站流量，不能主动发起连接。",
