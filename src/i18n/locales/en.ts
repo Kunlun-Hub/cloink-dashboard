@@ -4163,6 +4163,7 @@ const en = {
     'Search groups or add new group by pressing "Enter"...',
   "peerGroupSelector.searchResource": "Search resource...",
   "peerGroupSelector.searchPeer": "Search peer...",
+  "peerGroupSelector.searchUser": "Search user...",
   "peerGroupSelector.search": "Search...",
   "peerGroupSelector.addGroupByPressingPrefix": "Add this group by pressing",
   "peerGroupSelector.addGroupByPressingSuffix": "to add this group",
@@ -4177,6 +4178,9 @@ const en = {
   "peerGroupSelector.noMatchingPeers":
     "There are no peers matching your search. Please try a different search term.",
   "peerGroupSelector.noPeersAvailable": "There are no peers available yet.",
+  "peerGroupSelector.noMatchingUsers":
+    "There are no users matching your search. Please try a different search term.",
+  "peerGroupSelector.noUsersAvailable": "There are no users available yet.",
   "peerGroupSelector.resourceCount": "{count} Resource(s)",
   "peers.searchPlaceholder": "Search by name, IP, MAC, owner or group...",
   "peers.browserPeersTooltip":

@@ -145,8 +145,21 @@ export default function PoliciesProvider({ children }: Props) {
             return group.id ?? d;
           }) as string[])
         : [];
-      if (rule.destinationResource) rule.destinations = null;
-      if (rule.sourceResource) rule.sources = null;
+      // CLOINK: user-acl — a peer device may combine with groups; only a
+      // non-peer resource (or a peer with no groups) replaces the group list.
+      if (
+        rule.destinationResource &&
+        (rule.destinationResource.type !== "peer" ||
+          !rule.destinations?.length)
+      ) {
+        rule.destinations = null;
+      }
+      if (
+        rule.sourceResource &&
+        (rule.sourceResource.type !== "peer" || !rule.sources?.length)
+      ) {
+        rule.sources = null;
+      }
     });
     return rules;
   };
