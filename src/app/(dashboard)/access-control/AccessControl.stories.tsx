@@ -121,6 +121,20 @@ export const ManySourceBadges: Story = {
   },
 };
 
+export const ManySourceBadgesHover: Story = {
+  play: async () => {
+    const row = await findRow("Many Sources Collapsed");
+    const badge = row.querySelector<HTMLElement>(
+      "[data-testid='collapsed-badges']",
+    );
+    await user.hover(badge!);
+    await findText("Assigned Groups");
+    await findText("Assigned Users");
+    await findText("Dana Developer");
+    await findText("Ivan Invited");
+  },
+};
+
 export const ManySourceBadgesEditor: Story = {
   play: async () => {
     await openPolicy("Many Sources Collapsed");
