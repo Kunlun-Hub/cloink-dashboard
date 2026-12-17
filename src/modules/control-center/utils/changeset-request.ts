@@ -120,6 +120,26 @@ export function policyRequestBody(
           },
         );
       }
+      // CLOINK: user-acl — a peer device combines with groups; a network
+      // resource replaces the group list. Users stay only on non-SSH rules.
+      const includeSourceGroups =
+        !rule.sourceResource ||
+        (rule.sourceResource.type === "peer" &&
+          (rule.sources?.length ?? 0) > 0);
+      const includeDestinationGroups =
+        !rule.destinationResource ||
+        (rule.destinationResource.type === "peer" &&
+          (rule.destinations?.length ?? 0) > 0);
+      const userFields = isSsh
+        ? {}
+        : {
+            ...(rule.sources_users !== undefined
+              ? { sources_users: [...rule.sources_users] }
+              : {}),
+            ...(rule.destinations_users !== undefined
+              ? { destinations_users: [...rule.destinations_users] }
+              : {}),
+          };
       return {
         name: policy.name,
         description: policy.description ?? "",
@@ -127,17 +147,18 @@ export function policyRequestBody(
         action: rule.action ?? "accept",
         protocol: rule.protocol,
         enabled: rule.enabled,
-        sources: rule.sourceResource
-          ? undefined
-          : r.resolveGroupIds(rule.sources as Group[]),
-        destinations: rule.destinationResource
-          ? undefined
-          : r.resolveGroupIds(rule.destinations as Group[]),
+        sources: includeSourceGroups
+          ? r.resolveGroupIds(rule.sources as Group[])
+          : undefined,
+        destinations: includeDestinationGroups
+          ? r.resolveGroupIds(rule.destinations as Group[])
+          : undefined,
         sourceResource: r.resolveResource(rule.sourceResource),
         destinationResource: r.resolveResource(rule.destinationResource),
         ports: isSsh ? ["22"] : rule.ports,
         port_ranges: isSsh ? [] : rule.port_ranges,
         authorized_groups: isSsh ? authorizedGroups : undefined,
+        ...userFields,
       };
     }),
   };

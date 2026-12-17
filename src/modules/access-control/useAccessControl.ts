@@ -16,6 +16,7 @@ import {
   Protocol,
 } from "@/interfaces/Policy";
 import { PostureCheck } from "@/interfaces/PostureCheck";
+import { buildPolicyUserFields } from "@/modules/access-control/policyUsers";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { usePostureCheck } from "@/modules/posture-checks/usePostureCheck";
 
@@ -148,6 +149,19 @@ export const useAccessControl = ({
       : initialDestinationGroups ?? [],
   });
 
+  // CLOINK: user-acl — selected users are kept as ids on the rule; the server
+  // resolves them to their peers. Absent fields mean an older server.
+  const [sourceUsers, setSourceUsers] = useState<string[]>(
+    () => firstRule?.sources_users ?? [],
+  );
+  const [destinationUsers, setDestinationUsers] = useState<string[]>(
+    () => firstRule?.destinations_users ?? [],
+  );
+  const hadUserFields =
+    firstRule != null &&
+    (firstRule.sources_users !== undefined ||
+      firstRule.destinations_users !== undefined);
+
   const [sourceResource, setSourceResource] = useState(
     firstRule?.sourceResource ?? initialSourceResource,
   );
@@ -194,6 +208,18 @@ export const useAccessControl = ({
       portRanges,
     );
 
+    // CLOINK: user-acl — drafts keep the selected users so the final save
+    // still knows about them; netbird-ssh rules never carry users.
+    const userFields =
+      protocol === "netbird-ssh"
+        ? {}
+        : buildPolicyUserFields({
+            sourceUsers,
+            destinationUsers,
+            direction,
+            includeEmpty: hadUserFields,
+          });
+
     return {
       name,
       description,
@@ -204,8 +230,10 @@ export const useAccessControl = ({
           bidirectional: direction == "bi",
           description,
           name,
-          sources: sourceResource ? undefined : sources,
-          destinations: destinationResource ? undefined : destinations,
+          // CLOINK: user-acl — a peer device combines with groups, so groups
+          // stay in the payload; a network resource replaces them.
+          sources: groupsForPayload(sourceResource, sources),
+          destinations: groupsForPayload(destinationResource, destinations),
           sourceResource: sourceResource || undefined,
           destinationResource: destinationResource || undefined,
           action: "accept",
@@ -214,6 +242,7 @@ export const useAccessControl = ({
           ports: newPorts,
           port_ranges: newPortRanges,
           authorized_groups: sshAuthorizedGroups,
+          ...userFields,
         },
       ],
     } as Policy;
@@ -291,6 +320,19 @@ export const useAccessControl = ({
       }
     }
 
+    // CLOINK: user-acl — when the stored rule already had user fields, send
+    // the possibly empty arrays so removing a user clears it server-side.
+    // Rules that never had the fields keep today's payload untouched.
+    const userFields =
+      protocol === "netbird-ssh"
+        ? {}
+        : buildPolicyUserFields({
+            sourceUsers,
+            destinationUsers,
+            direction,
+            includeEmpty: hadUserFields,
+          });
+
     const policyObj = {
       name,
       description,
@@ -306,14 +348,17 @@ export const useAccessControl = ({
           action: "accept",
           protocol,
           enabled,
-          sources: sourceResource ? undefined : sources,
-          destinations: destinationResource ? undefined : destinations,
+          // CLOINK: user-acl — a peer device combines with groups, so groups
+          // stay in the payload; a network resource replaces them.
+          sources: groupsForPayload(sourceResource, sources),
+          destinations: groupsForPayload(destinationResource, destinations),
           sourceResource: sourceResource || undefined,
           destinationResource: destinationResource || undefined,
           ports: newPorts,
           port_ranges: newPortRanges,
           authorized_groups:
             protocol === "netbird-ssh" ? authorizedGroups : undefined,
+          ...userFields,
         },
       ],
     } as Policy;
@@ -411,6 +456,11 @@ export const useAccessControl = ({
     setSourceGroups,
     destinationGroups,
     setDestinationGroups,
+    // CLOINK: user-acl — user ids selected for each side of the rule.
+    sourceUsers,
+    setSourceUsers,
+    destinationUsers,
+    setDestinationUsers,
     postureChecks,
     setPostureChecks,
     submit,
@@ -429,6 +479,17 @@ export const useAccessControl = ({
     sshAuthorizedGroups,
     setSshAuthorizedGroups,
   } as const;
+};
+
+// CLOINK: user-acl — groups travel alongside a peer resource but not alongside
+// a non-peer network resource, which replaces the group list.
+const groupsForPayload = <T,>(
+  resource: PolicyRuleResource | undefined,
+  groups: T[],
+): T[] | undefined => {
+  if (!resource) return groups;
+  if (resource.type !== "peer") return undefined;
+  return groups.length > 0 ? groups : undefined;
 };
 
 const parseAccessControlPorts = (ports: number[], portRanges: PortRange[]) => {

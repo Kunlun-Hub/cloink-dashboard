@@ -30,9 +30,15 @@ export const isNoopGroupUpdate = (change: UpdateGroupChange) =>
 export const isEmptiedPolicy = (policy: Policy) => {
   const rule = policy.rules?.[0];
   if (!rule) return false;
-  const hasSource = (rule.sources?.length ?? 0) > 0 || !!rule.sourceResource;
+  // CLOINK: user-acl — a side with selected users is still populated.
+  const hasSource =
+    (rule.sources?.length ?? 0) > 0 ||
+    (rule.sources_users?.length ?? 0) > 0 ||
+    !!rule.sourceResource;
   const hasDestination =
-    (rule.destinations?.length ?? 0) > 0 || !!rule.destinationResource;
+    (rule.destinations?.length ?? 0) > 0 ||
+    (rule.destinations_users?.length ?? 0) > 0 ||
+    !!rule.destinationResource;
   return !hasSource || !hasDestination;
 };
 
@@ -331,11 +337,13 @@ const isTrackablePolicyChange = (c: DraftChange): boolean => {
   if (c.type !== "create-policy" && c.type !== "update-policy") return true;
   const r = c.policy.rules?.[0];
   if (!r) return false;
-  const hasSide = (side: unknown, resource: unknown) =>
-    (Array.isArray(side) && side.length > 0) || !!resource;
+  const hasSide = (side: unknown, users: unknown, resource: unknown) =>
+    (Array.isArray(side) && side.length > 0) ||
+    (Array.isArray(users) && users.length > 0) ||
+    !!resource;
   return (
-    hasSide(r.sources, r.sourceResource) &&
-    hasSide(r.destinations, r.destinationResource)
+    hasSide(r.sources, r.sources_users, r.sourceResource) &&
+    hasSide(r.destinations, r.destinations_users, r.destinationResource)
   );
 };
 

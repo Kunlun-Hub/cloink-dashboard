@@ -7,7 +7,8 @@ vi.mock("@utils/config", () => ({
   default: () => ({ apiOrigin: "http://localhost", redirectURI: "/" }),
 }));
 
-const { getOpeningTab } = await import("./PeerGroupSelector");
+const { getOpeningTab, getSelectableUsers, usersSearchPredicate } =
+  await import("./PeerGroupSelector");
 
 const base = {
   currentTab: "groups" as const,
@@ -24,6 +25,18 @@ describe("getOpeningTab", () => {
     expect(
       getOpeningTab({ ...base, currentTab: "peers", showPeers: true }),
     ).toBe("peers");
+  });
+
+  it("keeps the users tab across reopens when it is shown", () => {
+    expect(
+      getOpeningTab({ ...base, currentTab: "users", showUsers: true }),
+    ).toBe("users");
+  });
+
+  it("leaves the users tab when it is not shown", () => {
+    expect(
+      getOpeningTab({ ...base, currentTab: "users", showUsers: false }),
+    ).toBe("groups");
   });
 
   it("snaps to the peers tab when a peer resource is picked", () => {
@@ -99,5 +112,34 @@ describe("getOpeningTab", () => {
 
   it("uses the values-independent default on first open", () => {
     expect(getOpeningTab({ ...base, currentTab: "groups" })).toBe("groups");
+  });
+});
+
+describe("user tab helpers", () => {
+  const user = (over: Record<string, unknown> = {}) =>
+    ({
+      id: "user-1",
+      name: "Dana Developer",
+      email: "dana@example.com",
+      is_service_user: false,
+      ...over,
+    }) as any;
+
+  it("offers regular users and hides service users, sorted by name", () => {
+    const selectable = getSelectableUsers([
+      user({ id: "u2", name: "Zoe" }),
+      user({ id: "service", name: "CI", is_service_user: true }),
+      user({ id: "u1", name: "Adam" }),
+    ]);
+
+    expect(selectable.map((u) => u.id)).toEqual(["u1", "u2"]);
+  });
+
+  it("matches users by name or email", () => {
+    const dana = user();
+
+    expect(usersSearchPredicate(dana, "dana")).toBe(true);
+    expect(usersSearchPredicate(dana, "example.com")).toBe(true);
+    expect(usersSearchPredicate(dana, "no-match")).toBe(false);
   });
 });
