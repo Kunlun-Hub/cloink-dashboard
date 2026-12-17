@@ -25,6 +25,8 @@ const policy: Policy = {
       protocol: "tcp",
       ports: ["22", "443"],
       port_ranges: [{ start: 8000, end: 8080 }],
+      sources_users: ["user-1"],
+      destinations_users: ["user-2"],
       authorized_groups: { "g-devs": ["root"] },
     },
   ],
@@ -64,5 +66,14 @@ describe("duplicatePolicy", () => {
     expect(policy.id).toBe("pol-1");
     expect(policy.name).toBe("Devs to Servers");
     expect(policy.rules[0].id).toBe("rule-1");
+  });
+});
+
+describe("duplicatePolicy with user-based sides", () => {
+  it("carries sources_users and destinations_users onto the copy", () => {
+    const duplicate = duplicatePolicy(policy, []);
+
+    expect(duplicate.rules[0].sources_users).toEqual(["user-1"]);
+    expect(duplicate.rules[0].destinations_users).toEqual(["user-2"]);
   });
 });

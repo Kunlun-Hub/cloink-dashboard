@@ -425,6 +425,31 @@ describe("isDeployablePolicy — only real policies enter the changeset", () => 
   });
 });
 
+describe("user-based policy sides", () => {
+  it("counts selected users toward a deployable side", () => {
+    const usersOnly = makePolicy("p-users", {
+      sources_users: ["u1"],
+      destinations_users: ["u2"],
+    });
+    expect(isTrackablePolicy(usersOnly)).toBe(true);
+    expect(isDeployablePolicy(usersOnly)).toBe(true);
+    expect(isEmptiedPolicy(usersOnly)).toBe(false);
+  });
+
+  it("still treats a policy missing every side dimension as emptied", () => {
+    expect(
+      isEmptiedPolicy(
+        makePolicy("p-empty", {
+          sources: [],
+          sources_users: [],
+          destinations: [],
+          destinations_users: [],
+        }),
+      ),
+    ).toBe(true);
+  });
+});
+
 describe("isTrackablePolicy — both-sides policies enter the changeset even with an uninstalled peer", () => {
   it("a one-sided policy is not trackable (visibly unfinished)", () => {
     expect(

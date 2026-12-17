@@ -65,6 +65,47 @@ describe("buildChangeRequest", () => {
     expect(body.rules[0].ports).toEqual(["443"]);
   });
 
+  it("carries user-based sides and groups alongside a peer resource", () => {
+    const userPolicy = policy();
+    userPolicy.rules[0] = {
+      ...userPolicy.rules[0],
+      sourceResource: { id: "peer-1", type: "peer" },
+      sources_users: ["u1"],
+      destinations_users: ["u2"],
+    };
+    const change: CreatePolicyChange = {
+      id: "c-users",
+      type: "create-policy",
+      clientId: "new-users",
+      name: "P",
+      policy: userPolicy,
+    };
+    const body = buildChangeRequest(change)?.body as any;
+    expect(body.rules[0].sources).toEqual(["g1"]);
+    expect(body.rules[0].sourceResource).toEqual({ id: "peer-1", type: "peer" });
+    expect(body.rules[0].sources_users).toEqual(["u1"]);
+    expect(body.rules[0].destinations_users).toEqual(["u2"]);
+  });
+
+  it("omits user fields for a netbird-ssh rule", () => {
+    const sshPolicy = policy();
+    sshPolicy.rules[0] = {
+      ...sshPolicy.rules[0],
+      protocol: "netbird-ssh",
+      sources_users: ["u1"],
+    };
+    const change: CreatePolicyChange = {
+      id: "c-ssh-users",
+      type: "create-policy",
+      clientId: "new-ssh-users",
+      name: "SSH",
+      policy: sshPolicy,
+    };
+    const body = buildChangeRequest(change)?.body as any;
+    expect(body.rules[0]).not.toHaveProperty("sources_users");
+    expect(body.rules[0]).not.toHaveProperty("destinations_users");
+  });
+
   it("create-group → POST /groups filters draft-only members", () => {
     const change: CreateGroupChange = {
       id: "c2",

@@ -9,11 +9,14 @@ import { Radio, RadioItem } from "@components/Radio";
 import { ScrollArea } from "@components/ScrollArea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/Tabs";
 import { AccessControlGroupCount } from "@components/ui/AccessControlGroupCount";
+import { CollapsedBadge } from "@components/ui/CollapsedBadge";
+import { collapseBadges } from "@components/ui/collapseBadges";
 import GroupBadge from "@components/ui/GroupBadge";
 import GroupBadgeWithEditPeers from "@components/ui/GroupBadgeWithEditPeers";
 import ResourceBadge from "@components/ui/ResourceBadge";
 import TextWithTooltip from "@components/ui/TextWithTooltip";
 import TruncatedText from "@components/ui/TruncatedText";
+import UserBadge, { userBadgeLabel } from "@components/ui/UserBadge";
 import { VirtualScrollAreaList } from "@components/VirtualScrollAreaList";
 import { useSearch } from "@hooks/useSearch";
 import useSortedDropdownOptions from "@hooks/useSortedDropdownOptions";
@@ -23,7 +26,7 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useUsers } from "@/contexts/UsersProvider";
 import { cn } from "@utils/helpers";
 import { Command, CommandGroup, CommandInput, CommandList } from "cmdk";
-import { sortBy, trim, unionBy } from "lodash";
+import { orderBy, sortBy, trim, unionBy } from "lodash";
 import {
   ChevronsUpDown,
   FolderGit2,
@@ -35,6 +38,7 @@ import {
   SearchIcon,
   ServerIcon,
   ShieldCheck,
+  UsersIcon,
   WorkflowIcon,
   XIcon,
 } from "lucide-react";
@@ -56,12 +60,16 @@ import {
 } from "@/modules/peers/peerOwner";
 import { useI18n } from "@/i18n/I18nProvider";
 import { HorizontalUsersStack } from "@/modules/users/HorizontalUsersStack";
+import { SmallUserAvatar } from "@/modules/users/SmallUserAvatar";
+import { localizeGroupName } from "@/utils/serverLabels";
 
 export type PeerGroupSelectorTab =
   | "peers"
   | "groups"
   | "resources"
-  | "clusters";
+  | "clusters"
+  // CLOINK: user-acl — user ids are a fourth kind of selectable side.
+  | "users";
 
 export const getOpeningTab = (params: {
   currentTab: PeerGroupSelectorTab;
@@ -72,6 +80,7 @@ export const getOpeningTab = (params: {
   showPeers: boolean;
   showResources: boolean;
   hideGroupsTab: boolean;
+  showUsers?: boolean;
   tabOrder?: PeerGroupSelectorTab[];
   initialTab?: PeerGroupSelectorTab;
 }): PeerGroupSelectorTab => {
@@ -84,6 +93,7 @@ export const getOpeningTab = (params: {
     showPeers,
     showResources,
     hideGroupsTab,
+    showUsers = false,
     tabOrder,
     initialTab,
   } = params;
@@ -93,13 +103,21 @@ export const getOpeningTab = (params: {
     if (tab === "groups") return !hideGroupsTab;
     if (tab === "peers") return showPeers;
     if (tab === "resources") return showResources;
+    if (tab === "users") return showUsers;
     return showClusters;
   };
 
   const defaultTab = (): PeerGroupSelectorTab => {
     if (initialTab) return initialTab;
     if (tabOrder?.[0]) return tabOrder[0];
-    if (hideGroupsTab) return showPeers ? "peers" : "resources";
+    if (hideGroupsTab)
+      return showPeers
+        ? "peers"
+        : showResources
+          ? "resources"
+          : showUsers
+            ? "users"
+            : "resources";
     return "groups";
   };
 
@@ -124,6 +142,20 @@ const groupsSearchPredicate = (item: Group, query: string) => {
   const lowerCaseQuery = query.toLowerCase();
   if (item.name.toLowerCase().includes(lowerCaseQuery)) return true;
   return item?.id?.toLowerCase().includes(lowerCaseQuery) ?? false;
+};
+
+// CLOINK: user-acl — service users own no personal peers, so they are not
+// offered as policy sources/destinations.
+export const getSelectableUsers = (users?: User[]) =>
+  orderBy(
+    (users ?? []).filter((user) => !user.is_service_user),
+    ["name"],
+  );
+
+export const usersSearchPredicate = (item: User, query: string) => {
+  const lowerCaseQuery = query.toLowerCase();
+  if (item.name?.toLowerCase().includes(lowerCaseQuery)) return true;
+  return item.email?.toLowerCase().includes(lowerCaseQuery) ?? false;
 };
 
 interface MultiSelectProps {
@@ -161,6 +193,11 @@ interface MultiSelectProps {
   align?: "start" | "end";
   side?: "top" | "bottom";
   users?: User[];
+  // CLOINK: user-acl — adds a Users tab that stores user ids separately from
+  // groups, so the server can resolve them to their peers.
+  showUsersTab?: boolean;
+  selectedUsers?: string[];
+  onSelectedUsersChange?: React.Dispatch<React.SetStateAction<string[]>>;
   placeholderForSearch?: string;
   resourceIds?: string[];
   // Limit the Groups tab to these ids (names for draft groups). Also
@@ -200,6 +237,9 @@ export function PeerGroupSelector({
   align = "start",
   side = "bottom",
   users,
+  showUsersTab = false,
+  selectedUsers,
+  onSelectedUsersChange,
   placeholderForSearch,
   resourceIds,
   groupIds,
@@ -216,7 +256,48 @@ export function PeerGroupSelector({
   // it (e.g. agent_network_admin opening the policy modal) get a plain
   // group selector instead of a 403.
   const { permission } = usePermissions();
-  const { users: allUsers } = useUsers();
+  const { users: allUsers, isLoading: isUsersLoading } = useUsers();
+  const selectableUsers = useMemo(
+    () => getSelectableUsers(allUsers),
+    [allUsers],
+  );
+  const selectedUserIds = useMemo(
+    () => selectedUsers ?? [],
+    [selectedUsers],
+  );
+  const selectedUserList = useMemo(
+    () =>
+      selectedUserIds.map((id) => ({
+        id,
+        user: allUsers?.find((user) => user.id === id),
+      })),
+    [selectedUserIds, allUsers],
+  );
+
+  // CLOINK: user-acl — the trigger keeps at most 4 badges (2 groups + up to
+  // 3 users, capped at 4) and expands to the full, removable list on +N.
+  const [expandedSelection, setExpandedSelection] = useState(false);
+  const collapsibleUsers = showUsersTab ? selectedUserList : [];
+  const collapsedSelection = collapseBadges(values, collapsibleUsers);
+  const visibleGroups = expandedSelection
+    ? values
+    : collapsedSelection.visibleGroups;
+  const visibleUsers = expandedSelection
+    ? collapsibleUsers
+    : collapsedSelection.visibleUsers;
+  const hiddenSelectionCount = expandedSelection
+    ? 0
+    : collapsedSelection.hiddenCount;
+  const hiddenSelectionNames = expandedSelection
+    ? []
+    : [
+        ...collapsedSelection.hiddenGroups.map((group) =>
+          localizeGroupName(group.name, t),
+        ),
+        ...collapsedSelection.hiddenUsers.map(({ id, user }) =>
+          userBadgeLabel(user, id),
+        ),
+      ];
   const { data: fetchedResources, isLoading: isResourcesLoading } = useFetchApi<
     NetworkResource[]
   >("/networks/resources", false, true, !!permission?.networks?.read);
@@ -301,7 +382,11 @@ export function PeerGroupSelector({
   };
 
   const selectGroup = (name: string) => {
-    onResourceChange?.(undefined);
+    // CLOINK: user-acl — groups coexist with users and a single peer device;
+    // only a non-peer network resource replaces the selected groups.
+    if (resource && resource.type !== "peer") {
+      onResourceChange?.(undefined);
+    }
     const group = groups?.find((group) => group.name == name);
     const option = dropdownOptions.find((option) => option.name == name);
     const groupPeers: GroupPeer[] | undefined =
@@ -368,7 +453,14 @@ export function PeerGroupSelector({
   const getDefaultTab = (): PeerGroupSelectorTab => {
     if (initialTab) return initialTab;
     if (tabOrder?.[0]) return tabOrder[0];
-    if (hideGroupsTab) return showPeers ? "peers" : "resources";
+    if (hideGroupsTab)
+      return showPeers
+        ? "peers"
+        : showResources
+          ? "resources"
+          : showUsersTab
+            ? "users"
+            : "resources";
     return "groups";
   };
 
@@ -402,6 +494,7 @@ export function PeerGroupSelector({
       return placeholderForSearch ?? t("peerGroupSelector.searchGroups");
     if (tab === "resources") return t("peerGroupSelector.searchResource");
     if (tab === "peers") return t("peerGroupSelector.searchPeer");
+    if (tab === "users") return t("peerGroupSelector.searchUser");
     if (tab === "clusters") return t("peerGroupSelector.searchCluster");
     return t("peerGroupSelector.search");
   }, [tab, placeholderForSearch, t]);
@@ -420,21 +513,28 @@ export function PeerGroupSelector({
   const selectCluster = (cluster?: ClusterOption) => {
     onClusterChange?.(cluster?.domain);
     onChange([]);
+    // CLOINK: user-acl — a cluster replaces whatever side was selected.
+    onSelectedUsersChange?.([]);
     if (closeOnSelect) {
       setOpen(false);
     }
   };
 
-  const selectResource = (resource?: NetworkResource) => {
+  const selectResource = (networkResource?: NetworkResource) => {
     onResourceChange?.(
-      resource
+      networkResource
         ? ({
-            id: resource?.id,
-            type: resource?.type,
+            id: networkResource?.id,
+            type: networkResource?.type,
           } as PolicyRuleResource)
         : undefined,
     );
-    onChange([]);
+    // CLOINK: user-acl — a non-peer network resource replaces groups/users.
+    // Removing a resource badge only clears the resource so groups/users stay.
+    if (networkResource) {
+      onChange([]);
+      onSelectedUsersChange?.([]);
+    }
     if (closeOnSelect) {
       setOpen(false);
     }
@@ -446,10 +546,27 @@ export function PeerGroupSelector({
       id: peer.id,
       type: "peer",
     });
-    onChange([]);
+    // CLOINK: user-acl — a device peer combines with groups and users instead
+    // of replacing them.
     if (closeOnSelect) {
       setOpen(false);
     }
+  };
+
+  const toggleUser = (user: User) => {
+    if (!user.id || !onSelectedUsersChange) return;
+    const id = user.id;
+    const isSelected = selectedUserIds.includes(id);
+    // CLOINK: user-acl — users coexist with groups and a single peer device;
+    // only a non-peer network resource is exclusive with them.
+    if (!isSelected && resource && resource.type !== "peer") {
+      onResourceChange?.(undefined);
+    }
+    onSelectedUsersChange((previous) =>
+      previous.includes(id)
+        ? previous.filter((userId) => userId !== id)
+        : [...previous, id],
+    );
   };
 
   return (
@@ -466,6 +583,7 @@ export function PeerGroupSelector({
               showClusters,
               showPeers,
               showResources,
+              showUsers: showUsersTab,
               hideGroupsTab,
               tabOrder,
               initialTab,
@@ -473,6 +591,8 @@ export function PeerGroupSelector({
           );
         }
         setOpen(isOpen);
+        // CLOINK: user-acl — collapse the selected badges again on close.
+        if (!isOpen) setExpandedSelection(false);
         if (!isOpen && search.length > 0) {
           setTimeout(() => {
             setSearch("");
@@ -550,7 +670,7 @@ export function PeerGroupSelector({
                   />
                 </Badge>
               )}
-              {values.map((group) => {
+              {visibleGroups.map((group) => {
                 return (
                   <div
                     key={group.name}
@@ -593,11 +713,46 @@ export function PeerGroupSelector({
                 );
               })}
 
-              {values.length == 0 && !resource && !selectedCluster && (
-                <span className={cn(typeof placeholder === "string" && "pl-1")}>
-                  {placeholder ?? t("peerGroupSelector.addOrSelectGroups")}
-                </span>
+              {showUsersTab &&
+                visibleUsers.map(({ id, user }) => (
+                  <UserBadge
+                    key={id}
+                    user={user}
+                    userId={id}
+                    className={"py-[3px]"}
+                    showX={!disableInlineRemoveGroup}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (disableInlineRemoveGroup) return;
+                      onSelectedUsersChange?.((previous) =>
+                        previous.filter((userId) => userId !== id),
+                      );
+                    }}
+                  />
+                ))}
+
+              {hiddenSelectionCount > 0 && (
+                <CollapsedBadge
+                  count={hiddenSelectionCount}
+                  names={hiddenSelectionNames}
+                  className={"py-[3px]"}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setExpandedSelection(true);
+                  }}
+                />
               )}
+
+              {values.length == 0 &&
+                collapsibleUsers.length == 0 &&
+                !resource &&
+                !selectedCluster && (
+                  <span
+                    className={cn(typeof placeholder === "string" && "pl-1")}
+                  >
+                    {placeholder ?? t("peerGroupSelector.addOrSelectGroups")}
+                  </span>
+                )}
             </div>
 
             <div className={"pl-2"} data-testid={`${dataTestId}-open-close`}>
@@ -663,7 +818,15 @@ export function PeerGroupSelector({
             <Tabs
               defaultValue={
                 tabOrder?.[0] ??
-                (hideGroupsTab ? (showPeers ? "peers" : "resources") : "groups")
+                (hideGroupsTab
+                  ? showPeers
+                    ? "peers"
+                    : showResources
+                      ? "resources"
+                      : showUsersTab
+                        ? "users"
+                        : "resources"
+                  : "groups")
               }
               value={tab}
               onValueChange={(v) => setTab(v as PeerGroupSelectorTab)}
@@ -673,6 +836,7 @@ export function PeerGroupSelector({
                 showPeers={showPeers}
                 showResources={showResources}
                 showClusters={showClusters}
+                showUsers={showUsersTab}
                 hideGroupsTab={hideGroupsTab}
                 tabOrder={tabOrder}
               />
@@ -832,6 +996,17 @@ export function PeerGroupSelector({
                   />
                 </TabsContent>
               )}
+              {showUsersTab && (
+                <TabsContent value={"users"} className={"p-0 my-0"}>
+                  <UsersList
+                    search={search}
+                    users={selectableUsers}
+                    isLoading={isUsersLoading}
+                    selected={selectedUserIds}
+                    onChange={toggleUser}
+                  />
+                </TabsContent>
+              )}
               {showClusters && (
                 <TabsContent value={"clusters"} className={"p-0 my-0"}>
                   <ClustersList
@@ -854,6 +1029,7 @@ const TabTriggers = ({
   showResources = false,
   showPeers = false,
   showClusters = false,
+  showUsers = false,
   hideGroupsTab = false,
   tabOrder,
 }: {
@@ -861,6 +1037,7 @@ const TabTriggers = ({
   showResources?: boolean;
   showPeers?: boolean;
   showClusters?: boolean;
+  showUsers?: boolean;
   hideGroupsTab?: boolean;
   tabOrder?: PeerGroupSelectorTab[];
 }) => {
@@ -869,6 +1046,7 @@ const TabTriggers = ({
     (!hideGroupsTab ? 1 : 0) +
     (showResources ? 1 : 0) +
     (showPeers ? 1 : 0) +
+    (showUsers ? 1 : 0) +
     (showClusters ? 1 : 0);
   if (tabCount <= 1) return null;
 
@@ -923,6 +1101,25 @@ const TabTriggers = ({
     </TabsTrigger>
   );
 
+  // CLOINK: user-acl — the Users tab stores user ids on the rule instead of
+  // groups.
+  const usersTab = showUsers && (
+    <TabsTrigger
+      key="users"
+      value={"users"}
+      className={"text-[.8rem] font-normal"}
+      onClick={() => searchRef.current?.focus()}
+    >
+      <UsersIcon
+        className={
+          "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
+        }
+        size={14}
+      />
+      {t("users.title")}
+    </TabsTrigger>
+  );
+
   const clustersTab = showClusters && (
     <TabsTrigger
       key="clusters"
@@ -945,6 +1142,7 @@ const TabTriggers = ({
     peers: peersTab,
     resources: resourcesTab,
     clusters: clustersTab,
+    users: usersTab,
   };
 
   if (tabOrder) {
@@ -960,6 +1158,7 @@ const TabTriggers = ({
       {groupsTab}
       {resourcesTab}
       {peersTab}
+      {usersTab}
       {clustersTab}
     </TabsList>
   );
@@ -1376,5 +1575,111 @@ const PeersList = ({
         }}
       />
     </Radio>
+  );
+};
+
+// CLOINK: user-acl — users are toggled like groups: the selection is a list
+// of ids stored on the rule, shown with a checkbox and a removable badge.
+const UsersList = ({
+  search,
+  users,
+  isLoading,
+  selected,
+  onChange,
+}: {
+  search: string;
+  users: User[];
+  isLoading: boolean;
+  selected: string[];
+  onChange: (user: User) => void;
+}) => {
+  const { t } = useI18n();
+  const [filteredItems, _, setSearch] = useSearch(
+    users,
+    usersSearchPredicate,
+    { filter: true, debounce: 150 },
+  );
+
+  useEffect(() => {
+    setSearch(search);
+  }, [search, setSearch]);
+
+  if (isLoading) {
+    return (
+      <div className={"max-h-[195px] flex flex-col gap-1 py-2 px-2"}>
+        <Skeleton height={42} className={"rounded-md"} />
+        <Skeleton height={42} className={"rounded-md"} />
+        <Skeleton height={42} className={"rounded-md"} />
+        <Skeleton height={42} className={"rounded-md"} />
+      </div>
+    );
+  }
+
+  if (search != "" && filteredItems.length == 0) {
+    return (
+      <DropdownInfoText className={"mt-5 max-w-sm mx-auto"}>
+        {t("peerGroupSelector.noMatchingUsers")}
+      </DropdownInfoText>
+    );
+  }
+
+  if (search == "" && filteredItems.length == 0) {
+    return (
+      <DropdownInfoText className={"mt-5 max-w-sm mx-auto"}>
+        {t("peerGroupSelector.noUsersAvailable")}
+      </DropdownInfoText>
+    );
+  }
+
+  return (
+    <CommandGroup>
+      <ScrollArea
+        className={"max-h-[195px] flex flex-col gap-1 pl-2 py-2 pr-3"}
+      >
+        {filteredItems.map((user) => {
+          const isSelected = selected.includes(user.id);
+          return (
+            <CommandItem
+              key={user.id}
+              value={`${user.id} ${user.name ?? ""} ${user.email ?? ""}`}
+              onSelect={() => onChange(user)}
+              onClick={(e) => e.preventDefault()}
+            >
+              <div className={"flex items-center gap-2 min-w-0"}>
+                <SmallUserAvatar
+                  size={"sm"}
+                  name={user.name}
+                  email={user.email}
+                  id={user.id}
+                />
+                <div
+                  className={
+                    "flex min-w-0 flex-col leading-tight text-neutral-500 dark:text-nb-gray-300"
+                  }
+                >
+                  <TruncatedText
+                    text={user.name || user.id}
+                    maxWidth={"270px"}
+                  />
+                  {user.email && (
+                    <span
+                      className={
+                        "max-w-[270px] truncate text-[10px] font-normal text-nb-gray-500"
+                      }
+                    >
+                      {user.email}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className={"flex items-center gap-4"}>
+                <Checkbox checked={isSelected} />
+              </div>
+            </CommandItem>
+          );
+        })}
+      </ScrollArea>
+    </CommandGroup>
   );
 };

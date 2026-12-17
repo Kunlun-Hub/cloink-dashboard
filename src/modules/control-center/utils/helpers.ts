@@ -496,9 +496,15 @@ const policyComplete = (
 ) => {
   const rule = policy.rules?.[0];
   if (!rule) return false;
-  const hasSource = (rule.sources?.length ?? 0) > 0 || !!rule.sourceResource;
+  // CLOINK: user-acl — count user-based sides toward policy completeness.
+  const hasSource =
+    (rule.sources?.length ?? 0) > 0 ||
+    (rule.sources_users?.length ?? 0) > 0 ||
+    !!rule.sourceResource;
   const hasDestination =
-    (rule.destinations?.length ?? 0) > 0 || !!rule.destinationResource;
+    (rule.destinations?.length ?? 0) > 0 ||
+    (rule.destinations_users?.length ?? 0) > 0 ||
+    !!rule.destinationResource;
   const isOkResource = (r?: { id: string }) => {
     if (!r?.id) return true;
     if (r.id.startsWith("draft-")) return !peerMustBeInstalled;

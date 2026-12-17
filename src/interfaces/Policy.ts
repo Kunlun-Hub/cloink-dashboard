@@ -18,6 +18,11 @@ export interface PolicyRule {
   enabled: boolean;
   sources: Group[] | string[] | null;
   destinations: Group[] | string[] | null;
+  // CLOINK: user-acl — optional user ids the server resolves to the peers
+  // owned by those users when it builds the network map. Absent on older
+  // servers, which means "no user based sources/destinations".
+  sources_users?: string[];
+  destinations_users?: string[];
   bidirectional: boolean;
   action: string;
   protocol: Protocol;
