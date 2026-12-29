@@ -143,7 +143,11 @@ export const GroupSelectorResourcesTabOpen: StoryObj = {
   ),
 };
 
-const DestinationTargetsSelector = () => {
+const DestinationTargetsSelector = ({
+  initialTab,
+}: {
+  initialTab?: "networks";
+}) => {
   const [selectedResources, setSelectedResources] = useState<
     PolicyRuleResource[]
   >([
@@ -162,6 +166,7 @@ const DestinationTargetsSelector = () => {
       showResources
       showNetworks
       showPeers
+      initialTab={initialTab}
       selectedResources={selectedResources}
       onSelectedResourcesChange={setSelectedResources}
       selectedNetworks={selectedNetworks}
@@ -181,7 +186,7 @@ export const DestinationTargets: StoryObj = {
 export const DestinationTargetsOpen: StoryObj = {
   render: () => (
     <div className={"w-[560px]"}>
-      <DestinationTargetsSelector />
+      <DestinationTargetsSelector initialTab={"networks"} />
     </div>
   ),
   play: clickOpen(
