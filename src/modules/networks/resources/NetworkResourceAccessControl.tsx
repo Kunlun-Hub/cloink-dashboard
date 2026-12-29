@@ -1,27 +1,28 @@
 import Button from "@components/Button";
-import HelpText from "@components/HelpText";
-import { Label } from "@components/Label";
-import { Modal } from "@components/modal/Modal";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@components/DropdownMenu";
+import HelpText from "@components/HelpText";
+import { Label } from "@components/Label";
+import { Modal } from "@components/modal/Modal";
+import TruncatedText from "@components/ui/TruncatedText";
+import { cn } from "@utils/helpers";
 import { Edit2, MoreVertical, PlusIcon, Trash2 } from "lucide-react";
 import React, { useMemo, useState } from "react";
+import CircleIcon from "@/assets/icons/CircleIcon";
+import { usePolicies } from "@/contexts/PoliciesProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { NetworkResource } from "@/interfaces/Network";
 import { Policy, PolicyRuleResource } from "@/interfaces/Policy";
-import { cn } from "@utils/helpers";
-import { usePolicies } from "@/contexts/PoliciesProvider";
+import { AccessControlModalContent } from "@/modules/access-control/AccessControlModal";
+import { NEW_RESOURCE_PLACEHOLDER_ID } from "@/modules/access-control/policyTargets";
+import AccessControlPortsCell from "@/modules/access-control/table/AccessControlPortsCell";
+import AccessControlProtocolCell from "@/modules/access-control/table/AccessControlProtocolCell";
 import AccessControlSourcesCell from "@/modules/access-control/table/AccessControlSourcesCell";
 import { useNetworksContext } from "@/modules/networks/NetworkProvider";
-import { AccessControlModalContent } from "@/modules/access-control/AccessControlModal";
-import CircleIcon from "@/assets/icons/CircleIcon";
-import AccessControlProtocolCell from "@/modules/access-control/table/AccessControlProtocolCell";
-import AccessControlPortsCell from "@/modules/access-control/table/AccessControlPortsCell";
-import TruncatedText from "@components/ui/TruncatedText";
-import { useI18n } from "@/i18n/I18nProvider";
 
 type Props = {
   existingPolicies: Policy[];
@@ -61,22 +62,26 @@ export default function NetworkResourceAccessControl({
     [existingPolicies, newPolicies],
   );
 
+  // CLOINK: policy-network-dest — a new resource gets a stable placeholder id
+  // (its name/address can change before the resource is created), so the
+  // pending policy target survives an edit and is remapped on save.
+  const targetId = resourceId || NEW_RESOURCE_PLACEHOLDER_ID;
   const destinationResource: PolicyRuleResource = useMemo(() => {
     return {
-      id: resourceId || resourceName || address,
+      id: targetId,
       type: getResourceType(address),
     };
-  }, [address, resourceName, resourceId]);
+  }, [address, targetId]);
 
   const currentResource = useMemo<NetworkResource>(() => {
     return {
-      id: resourceId || resourceName || address,
+      id: targetId,
       name: resourceName || address,
       address,
       type: getResourceType(address),
       enabled: true,
     };
-  }, [resourceId, resourceName, address]);
+  }, [targetId, resourceName, address]);
 
   const openAddPolicy = () => {
     setEditingPolicyIndex(null);

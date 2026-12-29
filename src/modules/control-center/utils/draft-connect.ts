@@ -372,11 +372,22 @@ export function handleDraftConnect(
     };
     // Keep the legacy single-resource field for the first target (existing
     // behaviour), and append further targets to destination_resources.
+    // CLOINK: policy-network-dest — a non-peer resource target replaces
+    // destination users just like destination groups (which are refused above).
+    const clearDestinationUsers =
+      rule.destinations_users !== undefined
+        ? { destinations_users: [] }
+        : {};
     const nextRule =
       existingResources.length === 0
-        ? { ...rule, destinationResource: nextResource }
+        ? {
+            ...rule,
+            ...clearDestinationUsers,
+            destinationResource: nextResource,
+          }
         : {
             ...rule,
+            ...clearDestinationUsers,
             destination_resources: [
               ...(rule.destination_resources ?? []).filter(
                 (target) => target.id !== resource.id,

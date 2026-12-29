@@ -912,3 +912,66 @@ describe("policy-network-dest request bodies", () => {
     ]);
   });
 });
+
+describe("policy-network-dest destination users exclusivity", () => {
+  it("omits destinations_users when a non-peer destination target is present", () => {
+    const change: UpdatePolicyChange = {
+      id: "c-users-res",
+      type: "update-policy",
+      policyId: "p1",
+      name: "P",
+      origin: "edit",
+      policy: policy({
+        rules: [
+          {
+            name: "P",
+            description: "",
+            enabled: true,
+            sources: [{ id: "g1", name: "Servers" }],
+            destinations: [],
+            destinations_users: ["u2"],
+            destination_resources: [{ id: "res-1", type: "host" }],
+            bidirectional: false,
+            action: "accept",
+            protocol: "tcp",
+            ports: ["443"],
+          },
+        ],
+      }),
+    };
+    const body = buildChangeRequest(change)?.body as any;
+    expect(body.rules[0]).not.toHaveProperty("destinations_users");
+    expect(body.rules[0].destination_resources).toEqual([
+      { id: "res-1", type: "host" },
+    ]);
+  });
+
+  it("keeps destinations_users when only a peer target is present", () => {
+    const change: UpdatePolicyChange = {
+      id: "c-users-peer",
+      type: "update-policy",
+      policyId: "p1",
+      name: "P",
+      origin: "edit",
+      policy: policy({
+        rules: [
+          {
+            name: "P",
+            description: "",
+            enabled: true,
+            sources: [{ id: "g1", name: "Servers" }],
+            destinations: [{ id: "g2", name: "Admins" }],
+            destinations_users: ["u2"],
+            destinationResource: { id: "peer-1", type: "peer" },
+            bidirectional: false,
+            action: "accept",
+            protocol: "tcp",
+            ports: ["443"],
+          },
+        ],
+      }),
+    };
+    const body = buildChangeRequest(change)?.body as any;
+    expect(body.rules[0].destinations_users).toEqual(["u2"]);
+  });
+});

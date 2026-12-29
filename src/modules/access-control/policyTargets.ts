@@ -1,4 +1,9 @@
-import { PolicyRule, PolicyRuleResource } from "@/interfaces/Policy";
+import { normalizeHostCIDR } from "@utils/ip";
+import { Policy, PolicyRule, PolicyRuleResource } from "@/interfaces/Policy";
+
+// CLOINK: policy-network-dest — stable placeholder used while a new network
+// resource has no API id yet (its name/address can still change before save).
+export const NEW_RESOURCE_PLACEHOLDER_ID = "__pending_resource__";
 
 export const isPeerRuleResource = (
   resource?: PolicyRuleResource,
@@ -62,3 +67,98 @@ export const mergePolicyRuleResources = (
   }
   return resources;
 };
+
+export const isPlaceholderResourceTarget = (
+  target: PolicyRuleResource,
+  resource: {
+    id: string;
+    name?: string;
+    address?: string;
+  },
+): boolean =>
+  target.id === NEW_RESOURCE_PLACEHOLDER_ID ||
+  target.id === resource.name ||
+  target.id === resource.address ||
+  (!!resource.address && normalizeHostCIDR(target.id) === resource.address);
+
+export const remapCreatedResourceTargets = <
+  T extends PolicyRuleResource,
+>(
+  targets: T[],
+  resource: {
+    id: string;
+    name?: string;
+    address?: string;
+    type?: PolicyRuleResource["type"];
+  },
+): PolicyRuleResource[] =>
+  targets.map((target) =>
+    isPlaceholderResourceTarget(target, resource)
+      ? { id: resource.id, type: resource.type ?? target.type }
+      : target,
+  );
+
+// Removes deleted network/resource references from every rule of a policy.
+// Returns the same policy object when nothing matched so callers can skip it.
+export const stripPolicyTargets = (
+  policy: Policy,
+  strip: { networkIds?: string[]; resourceIds?: string[] },
+): Policy => {
+  const networkIds = new Set(strip.networkIds ?? []);
+  const resourceIds = new Set(strip.resourceIds ?? []);
+  if (networkIds.size === 0 && resourceIds.size === 0) return policy;
+
+  let changed = false;
+  const rules = policy.rules?.map((rule) => {
+    let next = rule;
+    let ruleChanged = false;
+
+    if (
+      networkIds.size > 0 &&
+      (rule.destination_networks ?? []).some((id) => networkIds.has(id))
+    ) {
+      ruleChanged = true;
+      next = {
+        ...next,
+        destination_networks: (rule.destination_networks ?? []).filter(
+          (id) => !networkIds.has(id),
+        ),
+      };
+    }
+
+    const sourceHit =
+      !!rule.sourceResource && resourceIds.has(rule.sourceResource.id);
+    const legacyDestHit =
+      !!rule.destinationResource && resourceIds.has(rule.destinationResource.id);
+    const listDestHit =
+      rule.destination_resources?.some((target) =>
+        resourceIds.has(target.id),
+      ) ?? false;
+    if (sourceHit || legacyDestHit || listDestHit) {
+      ruleChanged = true;
+      next = {
+        ...next,
+        ...(sourceHit ? { sourceResource: undefined } : {}),
+        ...(legacyDestHit ? { destinationResource: undefined } : {}),
+        ...(rule.destination_resources !== undefined && listDestHit
+          ? {
+              destination_resources: rule.destination_resources.filter(
+                (target) => !resourceIds.has(target.id),
+              ),
+            }
+          : {}),
+      };
+    }
+
+    if (!ruleChanged) return rule;
+    changed = true;
+    return next;
+  });
+
+  return changed ? { ...policy, rules } : policy;
+};
+
+export const stripNetworkTargetsFromPolicy = (
+  policy: Policy,
+  networkIds: string[],
+): Policy => stripPolicyTargets(policy, { networkIds });

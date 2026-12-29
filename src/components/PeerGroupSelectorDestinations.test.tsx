@@ -325,4 +325,24 @@ describe("PeerGroupSelector destination multi-select and networks", () => {
     ) => PolicyRuleResource[];
     expect(updater([{ id: "res-1", type: "host" }])).toEqual([]);
   });
+
+  it("hides networks pending deletion from the networks tab", async () => {
+    render(
+      <PeerGroupSelector
+        data-testid={"selector"}
+        values={[]}
+        onChange={vi.fn()}
+        showNetworks
+        hiddenNetworkIds={["net-1"]}
+        selectedNetworks={[]}
+        onSelectedNetworksChange={vi.fn()}
+      />,
+    );
+    await openSelector();
+    await openTab("networks.title");
+    await waitFor(() =>
+      expect(screen.getByTestId("vsl-net-2")).toBeTruthy(),
+    );
+    expect(screen.queryByTestId("vsl-net-1")).toBeNull();
+  });
 });

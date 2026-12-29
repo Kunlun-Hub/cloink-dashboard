@@ -72,6 +72,7 @@ type UpdateModalProps = {
   allowEditPeers?: boolean;
   additionalPeers?: Peer[];
   additionalResources?: NetworkResource[];
+  hiddenNetworkIds?: string[];
 };
 
 export default function AccessControlModal({ children }: Readonly<Props>) {
@@ -97,6 +98,7 @@ export function AccessControlUpdateModal({
   allowEditPeers,
   additionalPeers,
   additionalResources,
+  hiddenNetworkIds,
 }: Readonly<UpdateModalProps>) {
   return (
     <Modal open={open} onOpenChange={onOpenChange} key={open ? 1 : 0}>
@@ -114,6 +116,7 @@ export function AccessControlUpdateModal({
           allowEditPeers={allowEditPeers}
           additionalPeers={additionalPeers}
           additionalResources={additionalResources}
+          hiddenNetworkIds={hiddenNetworkIds}
         />
       )}
     </Modal>
@@ -137,6 +140,7 @@ type ModalProps = {
   initialPorts?: number[];
   initialSourceResource?: PolicyRuleResource;
   initialDestinationResource?: PolicyRuleResource;
+  hiddenNetworkIds?: string[];
   initialTab?: string;
   disableDestinationSelector?: boolean;
   additionalResources?: NetworkResource[];
@@ -170,6 +174,7 @@ export function AccessControlModalContent({
   initialPorts,
   initialSourceResource,
   initialDestinationResource,
+  hiddenNetworkIds,
   initialTab,
   disableDestinationSelector = false,
   additionalResources,
@@ -482,6 +487,7 @@ export function AccessControlModalContent({
                   onSelectedResourcesChange={setDestinationResources}
                   selectedNetworks={destinationNetworks}
                   onSelectedNetworksChange={setDestinationNetworks}
+                  hiddenNetworkIds={hiddenNetworkIds}
                   additionalPeers={additionalPeers}
                   saveGroupAssignments={useSave}
                   additionalResources={additionalResources}

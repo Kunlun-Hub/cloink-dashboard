@@ -211,6 +211,9 @@ interface MultiSelectProps {
   selectedNetworks?: string[];
   onSelectedNetworksChange?: React.Dispatch<React.SetStateAction<string[]>>;
   showNetworks?: boolean;
+  // CLOINK: policy-network-dest — networks pending deletion (control center
+  // draft) stay hidden from the picker until the changeset is deployed/discarded.
+  hiddenNetworkIds?: string[];
   placeholder?: React.ReactNode | string;
   customTrigger?: React.ReactNode;
   align?: "start" | "end";
@@ -260,6 +263,7 @@ export function PeerGroupSelector({
   selectedNetworks,
   onSelectedNetworksChange,
   showNetworks = false,
+  hiddenNetworkIds,
   placeholder,
   customTrigger,
   align = "start",
@@ -336,6 +340,14 @@ export function PeerGroupSelector({
     false,
     true,
     !!permission?.networks?.read && showNetworks,
+  );
+  const availableNetworks = useMemo(
+    () =>
+      fetchedNetworks?.filter(
+        (network) =>
+          !hiddenNetworkIds?.includes(network.id),
+      ),
+    [fetchedNetworks, hiddenNetworkIds],
   );
 
   const multiResourceMode = onSelectedResourcesChange != null;
@@ -1213,7 +1225,7 @@ export function PeerGroupSelector({
                 <TabsContent value={"networks"} className={"p-0 my-0"}>
                   <NetworksList
                     search={search}
-                    networks={fetchedNetworks}
+                    networks={availableNetworks}
                     isLoading={isNetworksLoading}
                     selected={selectedNetworkIds}
                     onChange={toggleNetwork}

@@ -472,9 +472,16 @@ export const useAccessControl = ({
   const hasNonPeerDestinationTarget =
     destinationNetworks.length > 0 ||
     destinationResources.some((resource) => resource.type !== "peer");
+  const hasPeerDestinationTarget = destinationResources.some(
+    (resource) => resource.type === "peer",
+  );
 
   const destinationHasResources = useMemo(() => {
     if (hasNonPeerDestinationTarget) return true;
+    // CLOINK: policy-network-dest — a peer destination keeps the legacy peer
+    // behaviour: it may coexist with groups, so group resource counts do not
+    // force the one-way resource restriction.
+    if (hasPeerDestinationTarget) return false;
 
     return destinationGroups.some((group) => {
       if (group.resources_count !== undefined) {
@@ -485,10 +492,11 @@ export const useAccessControl = ({
       }
       return false;
     });
-  }, [destinationGroups, hasNonPeerDestinationTarget]);
+  }, [destinationGroups, hasNonPeerDestinationTarget, hasPeerDestinationTarget]);
 
   const destinationOnlyResources = useMemo(() => {
     if (hasNonPeerDestinationTarget) return true;
+    if (hasPeerDestinationTarget) return false;
 
     return (
       destinationGroups.length > 0 &&
@@ -509,7 +517,7 @@ export const useAccessControl = ({
         return hasResources && !hasPeers;
       })
     );
-  }, [destinationGroups, hasNonPeerDestinationTarget]);
+  }, [destinationGroups, hasNonPeerDestinationTarget, hasPeerDestinationTarget]);
 
   useEffect(() => {
     if (destinationOnlyResources && direction !== "in") {

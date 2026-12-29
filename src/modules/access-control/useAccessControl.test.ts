@@ -480,3 +480,77 @@ describe("useAccessControl destination networks and resources", () => {
     expect(result.current.destinationOnlyResources).toBe(true);
   });
 });
+
+describe("useAccessControl peer destinations coexist with group targets", () => {
+  beforeEach(() => {
+    mocks.post.mockClear();
+    mocks.updatePolicy.mockClear();
+  });
+  afterEach(cleanup);
+
+  const peerPlusResourceGroupPolicy: Policy = {
+    ...policyWithUsers,
+    rules: [
+      {
+        ...policyWithUsers.rules[0],
+        bidirectional: true,
+        sources: [{ id: "grp-devs", name: "Developers" } as Group],
+        destinations: [
+          {
+            id: "grp-resources",
+            name: "Resources only",
+            peers_count: 0,
+            resources_count: 2,
+          } as Group,
+        ],
+        destinationResource: { id: "peer-1", type: "peer" },
+      },
+    ],
+  };
+
+  it("does not treat a resource-only group as exclusive when a peer target exists", async () => {
+    const { result } = renderHook(() =>
+      useAccessControl({ policy: peerPlusResourceGroupPolicy }),
+    );
+
+    expect(result.current.destinationHasResources).toBe(false);
+    expect(result.current.destinationOnlyResources).toBe(false);
+    expect(result.current.direction).toBe("bi");
+
+    await act(async () => {
+      await result.current.submit();
+    });
+
+    const [, payload] = mocks.updatePolicy.mock.calls[0] as [Policy, Policy];
+    expect(payload.rules[0].bidirectional).toBe(true);
+    expect(payload.rules[0].destinations).toEqual(["grp-resources"]);
+  });
+
+  it("does not force inbound for a peer in destination_resources plus groups", async () => {
+    const policy: Policy = {
+      ...policyWithUsers,
+      rules: [
+        {
+          ...policyWithUsers.rules[0],
+          bidirectional: true,
+          sources: [{ id: "grp-devs", name: "Developers" } as Group],
+          destinations: [
+            {
+              id: "grp-resources",
+              name: "Resources only",
+              peers_count: 0,
+              resources_count: 1,
+            } as Group,
+          ],
+          destination_resources: [{ id: "peer-2", type: "peer" }],
+        },
+      ],
+    };
+    const { result } = renderHook(() =>
+      useAccessControl({ policy }),
+    );
+
+    expect(result.current.destinationOnlyResources).toBe(false);
+    expect(result.current.direction).toBe("bi");
+  });
+});

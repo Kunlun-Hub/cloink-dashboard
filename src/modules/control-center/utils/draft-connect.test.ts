@@ -814,3 +814,28 @@ describe("handleDraftConnect — agent network", () => {
     expect(deps.updateDraftAgentPolicy).not.toHaveBeenCalled();
   });
 });
+
+describe("policy-network-dest — resources replace destination users", () => {
+  const draftResourceNode = node("resource-new-r1", "resourceNode", {
+    resource: { name: "DB", address: "10.0.0.5" },
+  });
+
+  it("clears destinations_users when a resource is added to a users-only destination", () => {
+    const policy = makePolicy("new-u", {
+      sources: [groupDev],
+      destinations: [],
+      destinations_users: ["user-1"],
+    });
+    const deps = makeDeps([
+      draftResourceNode,
+      node("policy-new-u", "policyNode", { policy }),
+    ]);
+    handleDraftConnect(connect("policy-new-u", "resource-new-r1", "sr"), deps);
+    const updated = deps.updateDraftPolicy.mock.calls[0][0] as Policy;
+    expect(updated.rules[0].destinations_users).toEqual([]);
+    expect(updated.rules[0].destinationResource).toEqual({
+      id: "new-r1",
+      type: "host",
+    });
+  });
+});

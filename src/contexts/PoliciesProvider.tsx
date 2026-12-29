@@ -15,8 +15,8 @@ import { duplicatePolicy } from "@/modules/access-control/policyDuplicate";
 import {
   getRuleDestinationResources,
   hasNonPeerDestinationTarget,
+  remapCreatedResourceTargets,
 } from "@/modules/access-control/policyTargets";
-import { normalizeHostCIDR } from "@/utils/ip";
 
 type Props = {
   children: React.ReactNode;
@@ -101,15 +101,14 @@ export default function PoliciesProvider({ children }: Props) {
         ).then((ids) => ids.filter(Boolean) as string[]);
 
     const destinationResource = rule.destinationResource
-      ? { id: resource.id, type: resource.type }
+      ? {
+          id: resource.id,
+          type: resource.type ?? rule.destinationResource.type,
+        }
       : undefined;
-    const destinationResources = rule.destination_resources?.map((target) =>
-      target.id === resource.name ||
-      target.id === resource.address ||
-      normalizeHostCIDR(target.id) === resource.address
-        ? { id: resource.id, type: resource.type }
-        : target,
-    );
+    const destinationResources = rule.destination_resources
+      ? remapCreatedResourceTargets(rule.destination_resources, resource)
+      : undefined;
 
     return createPolicy({
       ...policy,

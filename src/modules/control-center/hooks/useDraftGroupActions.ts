@@ -5,7 +5,10 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { Group, GroupIssued } from "@/interfaces/Group";
 import { NetworkResource } from "@/interfaces/Network";
 import { Policy } from "@/interfaces/Policy";
-import { getRuleDestinationResources } from "@/modules/access-control/policyTargets";
+import {
+  getRuleDestinationResources,
+  stripPolicyTargets,
+} from "@/modules/access-control/policyTargets";
 import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 import type { AgentPolicy } from "@/modules/agent-network/data/mockData";
 import { useCanvasState } from "@/modules/control-center/contexts/ControlCenterContext";
@@ -15,6 +18,7 @@ import { useControlCenterData } from "@/modules/control-center/hooks/useControlC
 import { usePlaceholderArtifacts } from "@/modules/control-center/hooks/usePlaceholderArtifacts";
 import {
   deletedGroupRefs,
+  isEmptiedPolicy,
   isPendingPolicyWrite,
   pendingPolicyView,
 } from "@/modules/control-center/utils/change-cascade";
@@ -519,15 +523,35 @@ export function useDraftGroupActions() {
       if (isFrameNode(removedNode)) {
         const isDraftNetwork = isDraftNetworkNode(removedNode);
         const clientId = nodeId.replace("network-", "");
-        const realNetworkId = (
-          removedNode?.data as { network?: { id?: string } }
-        )?.network?.id;
+        const removedNetwork = (
+          removedNode?.data as {
+            network?: { id?: string; resources?: string[] };
+          }
+        )?.network;
+        const realNetworkId = removedNetwork?.id;
         if (isDraftNetwork) untrackNetwork(clientId);
 
         const allNodes = reactFlow.getNodes();
-        const containedResourceIds = allNodes
-          .filter((n) => n.parentId === nodeId)
-          .map((n) => n.id);
+        const containedNodes = allNodes.filter((n) => n.parentId === nodeId);
+        const containedResourceIds = containedNodes.map((n) => n.id);
+        const removedNetworkTargetIds = [
+          ...(realNetworkId ? [realNetworkId] : []),
+          ...(isDraftNetwork && clientId ? [clientId] : []),
+        ];
+        const removedResourceEntityIds = new Set<string>();
+        containedNodes.forEach((n) => {
+          const resource = (n.data as { resource?: { id?: string } })?.resource;
+          const resourceId =
+            resource?.id ??
+            (n.id.startsWith("resource-")
+              ? n.id.slice("resource-".length)
+              : undefined);
+          if (resourceId) removedResourceEntityIds.add(resourceId);
+        });
+        removedNetwork?.resources?.forEach((resourceId) =>
+          removedResourceEntityIds.add(resourceId),
+        );
+
         // Recursion reuses the policy and changeset sweeps per node.
         containedResourceIds.forEach((cascadeId) =>
           removeNodeWithEdges(cascadeId),
@@ -551,6 +575,73 @@ export function useDraftGroupActions() {
             return { ...n, data: { ...n.data, draftNetwork: undefined } };
           }),
         );
+
+        // CLOINK: policy-network-dest — the API refuses to delete a network
+        // still named by any policy rule (destination_networks, or its
+        // resources directly). Strip those references before the DELETE can
+        // run; policies left authorizing nothing become deletions.
+        const networkIds = removedNetworkTargetIds;
+        const resourceIds = Array.from(removedResourceEntityIds);
+        if (networkIds.length > 0 || resourceIds.length > 0) {
+          setTimeout(() => {
+            const currentNodes = reactFlow.getNodes();
+            const canvasPolicyIds = new Set<string>();
+            const strippedCanvasPolicies = new Map<string, Policy>();
+            currentNodes.forEach((n) => {
+              const policy = (n.data as { policy?: Policy })?.policy;
+              if (!policy?.id || !policy.rules) return;
+              canvasPolicyIds.add(policy.id);
+              const pendingDelete = changes.some(
+                (c) =>
+                  c.type === "delete-policy" && c.policyId === policy.id,
+              );
+              if (pendingDelete) return;
+              const stripped = stripPolicyTargets(policy, {
+                networkIds,
+                resourceIds,
+              });
+              if (stripped !== policy) {
+                strippedCanvasPolicies.set(policy.id, stripped);
+              }
+            });
+
+            strippedCanvasPolicies.forEach((policy) => {
+              // An emptied rule cannot be PUT (the API requires both sides);
+              // record it as a deletion rather than an invalid update.
+              if (isEmptiedPolicy(policy)) {
+                trackUpdatePolicy({ policyId: policy.id!, policy });
+              }
+              updateDraftPolicy(policy);
+            });
+
+            // A live policy not drawn on this canvas (another view was
+            // drafted from) still blocks the network DELETE until stripped.
+            (policies ?? []).forEach((livePolicy) => {
+              if (
+                !livePolicy.id ||
+                canvasPolicyIds.has(livePolicy.id) ||
+                strippedCanvasPolicies.has(livePolicy.id)
+              )
+                return;
+              const pending = changes.find(
+                (c) =>
+                  isPendingPolicyWrite(c) &&
+                  c.policyId === livePolicy.id,
+              );
+              if (pending?.type === "delete-policy") return;
+              const base = pendingPolicyView(pending) ?? livePolicy;
+              const stripped = stripPolicyTargets(base, {
+                networkIds,
+                resourceIds,
+              });
+              if (stripped === base) return;
+              trackUpdatePolicy({
+                policyId: livePolicy.id,
+                policy: stripped,
+              });
+            });
+          }, 0);
+        }
       }
 
       if (nodeId.startsWith("resource-new-")) {
@@ -648,6 +739,9 @@ export function useDraftGroupActions() {
       trackRemoveGroupMembers,
       registerArtifacts,
       revokeSetupKey,
+      changes,
+      policies,
+      trackUpdatePolicy,
     ],
   );
 

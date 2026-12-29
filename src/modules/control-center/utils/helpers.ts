@@ -475,7 +475,25 @@ export const getPlaceholderHostname = (
   return result;
 };
 
-// A grouped entity's node leaves the canvas, so a policy naming it alone points at the group.
+const appendGroupToSide = (
+  side: Group[] | string[] | null | undefined,
+  group: Group,
+): Group[] => {
+  const existing = Array.isArray(side) ? (side as (Group | string)[]) : [];
+  const present = existing.some((entry) => {
+    if (typeof entry === "string") {
+      return entry === (group.id ?? group.name) || entry === group.name;
+    }
+    if (group.id && entry.id) return entry.id === group.id;
+    return entry.name === group.name;
+  });
+  return (present ? [...existing] : [...existing, group]) as Group[];
+};
+
+// A grouped entity's node leaves the canvas, so a policy naming it alone points
+// at the group. Grouping must stay representable: non-peer resources/networks
+// cannot coexist with destination groups, so when any of those remain we keep
+// the grouped target as a direct resource instead of dropping coverage.
 export const getPolicyRegroupUpdates = (
   nodes: CanvasNode[],
   groupedIds: Set<string>,
@@ -486,35 +504,61 @@ export const getPolicyRegroupUpdates = (
     const policy = (n.data as { policy?: Policy })?.policy;
     const rule = policy?.rules?.[0];
     if (!policy || !rule) return;
+
     const sourceGrouped =
       !!rule.sourceResource && groupedIds.has(rule.sourceResource.id);
-    const destinationTargets = getRuleDestinationResources(rule);
-    const destGrouped = destinationTargets.some((resource) =>
+    const destinationResourceList = rule.destination_resources ?? [];
+    const legacyDestinationGrouped =
+      !!rule.destinationResource && groupedIds.has(rule.destinationResource.id);
+    const groupedListTargets = destinationResourceList.filter((resource) =>
       groupedIds.has(resource.id),
     );
-    if (!sourceGrouped && !destGrouped) return;
-    const remainingDestinationResources = (rule.destination_resources ?? []).filter(
-      (resource) => !groupedIds.has(resource.id),
-    );
+    const hasGroupedDestination =
+      legacyDestinationGrouped || groupedListTargets.length > 0;
+    if (!sourceGrouped && !hasGroupedDestination) return;
+
+    const nextRule = { ...rule };
+    let changed = false;
+
+    if (sourceGrouped) {
+      nextRule.sources = appendGroupToSide(rule.sources, group);
+      nextRule.sourceResource = undefined;
+      changed = true;
+    }
+
+    if (hasGroupedDestination) {
+      const remainingDestinationResources = destinationResourceList.filter(
+        (resource) => !groupedIds.has(resource.id),
+      );
+      const remainingLegacy = legacyDestinationGrouped
+        ? undefined
+        : rule.destinationResource;
+      const remainingNonPeer = [
+        ...remainingDestinationResources.filter(
+          (resource) => resource.type !== "peer",
+        ),
+        ...(remainingLegacy && remainingLegacy.type !== "peer"
+          ? [remainingLegacy]
+          : []),
+      ];
+      const hasNetworkTargets = (rule.destination_networks?.length ?? 0) > 0;
+      const canUseDestinationGroup =
+        !hasNetworkTargets && remainingNonPeer.length === 0;
+
+      if (canUseDestinationGroup) {
+        nextRule.destinations = appendGroupToSide(rule.destinations, group);
+        if (legacyDestinationGrouped) nextRule.destinationResource = undefined;
+        if (rule.destination_resources !== undefined) {
+          nextRule.destination_resources = remainingDestinationResources;
+        }
+        changed = true;
+      }
+    }
+
+    if (!changed) return;
     updates.push({
       ...policy,
-      rules: [
-        {
-          ...rule,
-          sources: sourceGrouped ? [group] : rule.sources,
-          sourceResource: sourceGrouped ? undefined : rule.sourceResource,
-          destinations: destGrouped ? [group] : rule.destinations,
-          destinationResource:
-            destGrouped && rule.destinationResource &&
-            groupedIds.has(rule.destinationResource.id)
-              ? undefined
-              : rule.destinationResource,
-          ...(rule.destination_resources !== undefined
-            ? { destination_resources: remainingDestinationResources }
-            : {}),
-        },
-        ...(policy.rules?.slice(1) ?? []),
-      ],
+      rules: [nextRule, ...(policy.rules?.slice(1) ?? [])],
     });
   });
   return updates;

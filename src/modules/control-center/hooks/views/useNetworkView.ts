@@ -148,12 +148,14 @@ export function useNetworkView() {
       (effectivePolicies ?? []).forEach((policy) => {
         if (!networkPolicies.includes(policy.id || "")) return;
         const rule = policy.rules?.[0];
-        if (
-          !getRuleDestinationResources(rule).some(
+        const targetsResource =
+          getRuleDestinationResources(rule).some(
             (target) => target.id === resource.id,
-          )
-        )
-          return;
+          ) ||
+          (!!network.id &&
+            resource.enabled !== false &&
+            getRuleDestinationNetworks(rule).includes(network.id));
+        if (!targetsResource) return;
         addEdge(allEdges, {
           id: `policy-${policy.id}-resource-${resource.id}`,
           source: `policy-${policy.id}`,

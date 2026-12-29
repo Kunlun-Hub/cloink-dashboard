@@ -16,6 +16,7 @@ import { Policy } from "@/interfaces/Policy";
 import {
   getRuleDestinationNetworks,
   getRuleDestinationResources,
+  stripNetworkTargetsFromPolicy,
 } from "@/modules/access-control/policyTargets";
 import type {
   ProviderConnectInput,
@@ -2128,8 +2129,8 @@ export function DraftChangesetProvider({
   // changes scoped to it are dropped.
   const trackDeleteNetwork = useCallback(
     (params: Omit<DeleteNetworkChange, "id" | "type">) => {
-      setChanges((prev) => [
-        ...prev.filter((c) => {
+      setChanges((prev) => {
+        const kept = prev.filter((c) => {
           if (
             (c.type === "create-resource" ||
               c.type === "update-resource" ||
@@ -2141,9 +2142,46 @@ export function DraftChangesetProvider({
           )
             return false;
           return true;
-        }),
-        { id: draftUid(), type: "delete-network", ...params },
-      ]);
+        });
+
+        // CLOINK: policy-network-dest — a network DELETE is refused while any
+        // policy rule names it in destination_networks. Strip the reference
+        // from pending policy changes; emptied ones turn into their natural
+        // delete/drop so the deploy does not carry an invalid empty rule.
+        const strippedPolicies: DraftChange[] = [];
+        kept.forEach((c) => {
+          if (c.type !== "create-policy" && c.type !== "update-policy") {
+            strippedPolicies.push(c);
+            return;
+          }
+          const policy = stripNetworkTargetsFromPolicy(c.policy, [
+            params.networkId,
+          ]);
+          if (policy === c.policy) {
+            strippedPolicies.push(c);
+            return;
+          }
+          if (isEmptiedPolicy(policy)) {
+            if (c.type === "update-policy") {
+              strippedPolicies.push({
+                id: c.id,
+                type: "delete-policy",
+                policyId: c.policyId,
+                name: c.name,
+                ...(c.groupDeletion ? { groupDeletion: c.groupDeletion } : {}),
+              });
+              return;
+            }
+            if (!c.groupDeletion) return;
+          }
+          strippedPolicies.push({ ...c, policy });
+        });
+
+        return [
+          ...strippedPolicies,
+          { id: draftUid(), type: "delete-network", ...params },
+        ];
+      });
     },
     [],
   );

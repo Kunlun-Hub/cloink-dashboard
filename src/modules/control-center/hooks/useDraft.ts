@@ -568,20 +568,58 @@ export function useDraft() {
         : undefined;
       if (drilledNetwork) carryNetworkFrame(drilledNetwork);
 
-      // CLOINK: policy-network-dest — a policy targeting a whole network points
-      // at that network's carried frame when it is on the canvas.
+      // CLOINK: policy-network-dest — a policy targeting a whole network
+      // points at that network's carried frame when one is on the canvas;
+      // otherwise (group/peer/user drafts have no frames) expand the network's
+      // enabled resources into standalone destination nodes so the policy has
+      // visible targets and edges.
       visiblePolicies?.forEach((policy) => {
         const rule = policy.rules?.[0];
         if (!rule) return;
+        const policyNodeId = `policy-${policy.id}`;
         getRuleDestinationNetworks(rule).forEach((networkId) => {
           const targetId = `network-${networkId}`;
-          if (!allNodes.some((n) => n.id === targetId)) return;
-          addEdge(allEdges, {
-            id: `policy-${policy.id}-${targetId}`,
-            source: `policy-${policy.id}`,
-            target: targetId,
-            type: "smart",
-            data: { enabled: policy.enabled, policy },
+          if (allNodes.some((n) => n.id === targetId)) {
+            addEdge(allEdges, {
+              id: `${policyNodeId}-${targetId}`,
+              source: policyNodeId,
+              target: targetId,
+              type: "smart",
+              data: { enabled: policy.enabled, policy },
+            });
+            return;
+          }
+          const network = networks?.find((n) => n.id === networkId);
+          (network?.resources ?? []).forEach((resourceId) => {
+            const resource = resourceById.get(resourceId);
+            if (!resource || resource.enabled === false) return;
+            const nodeId = `resource-${resourceId}`;
+            if (!allNodes.some((n) => n.id === nodeId)) {
+              const net = networkByResourceId.get(resourceId) ?? network;
+              addNode(allNodes, {
+                id: nodeId,
+                type: "resourceNode",
+                ...liveDims(`destination-resource-${resourceId}`),
+                data: {
+                  resource,
+                  enabled: policy.enabled,
+                  showHandles: true,
+                  ...(net?.id
+                    ? {
+                        draftNetwork: { networkId: net.id, name: net.name },
+                      }
+                    : {}),
+                },
+                position: { x: 0, y: 0 },
+              });
+            }
+            addEdge(allEdges, {
+              id: `${policyNodeId}-${nodeId}`,
+              source: policyNodeId,
+              target: nodeId,
+              type: "smart",
+              data: { enabled: policy.enabled, policy },
+            });
           });
         });
       });

@@ -149,7 +149,11 @@ export function policyRequestBody(
             ...(rule.sources_users !== undefined
               ? { sources_users: [...rule.sources_users] }
               : {}),
-            ...(rule.destinations_users !== undefined
+            // CLOINK: policy-network-dest — a non-peer destination target is
+            // exclusive with destination users too; omit them from the wire
+            // body rather than sending an invalid combination.
+            ...(rule.destinations_users !== undefined &&
+            !hasNonPeerDestination
               ? { destinations_users: [...rule.destinations_users] }
               : {}),
           };
