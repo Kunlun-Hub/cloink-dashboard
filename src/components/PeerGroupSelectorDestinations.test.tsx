@@ -345,4 +345,28 @@ describe("PeerGroupSelector destination multi-select and networks", () => {
     );
     expect(screen.queryByTestId("vsl-net-1")).toBeNull();
   });
+
+  it("uses the lucide NetworkIcon for the Networks tab, rows and badges", async () => {
+    render(
+      <PeerGroupSelector
+        data-testid={"selector"}
+        values={[]}
+        onChange={vi.fn()}
+        showNetworks
+        selectedNetworks={["net-1"]}
+        onSelectedNetworksChange={vi.fn()}
+      />,
+    );
+
+    const badge = screen.getByTestId("network-badge");
+    expect(badge.querySelector("svg.lucide-network")).toBeTruthy();
+
+    await openSelector();
+    const tab = await screen.findByText("networks.title");
+    expect(
+      tab.closest("[role='tab']")?.querySelector("svg.lucide-network"),
+    ).toBeTruthy();
+    const row = await screen.findByTestId("vsl-net-1");
+    expect(row.querySelector("svg.lucide-network")).toBeTruthy();
+  });
 });

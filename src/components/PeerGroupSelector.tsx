@@ -46,7 +46,6 @@ import {
 import * as React from "react";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import Skeleton from "react-loading-skeleton";
-import NetworkRoutesIcon from "@/assets/icons/NetworkRoutesIcon";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useUsers } from "@/contexts/UsersProvider";
@@ -1343,7 +1342,7 @@ const TabTriggers = ({
       className={"text-[.8rem] font-normal"}
       onClick={() => searchRef.current?.focus()}
     >
-      <NetworkRoutesIcon
+      <NetworkIcon
         className={
           "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
         }
@@ -1965,7 +1964,7 @@ const NetworksList = ({
                     e.preventDefault();
                   }}
                 >
-                  <NetworkRoutesIcon size={12} className={"shrink-0"} />
+                  <NetworkIcon size={12} className={"shrink-0"} />
                   <TextWithTooltip text={network.name || ""} maxChars={20} />
                 </Badge>
               </div>

@@ -3,7 +3,6 @@ import TruncatedText from "@components/ui/TruncatedText";
 import { cn } from "@utils/helpers";
 import { GlobeIcon, NetworkIcon, WorkflowIcon, XIcon } from "lucide-react";
 import * as React from "react";
-import NetworkRoutesIcon from "@/assets/icons/NetworkRoutesIcon";
 import { Network, NetworkResource } from "@/interfaces/Network";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { Peer } from "@/interfaces/Peer";
@@ -72,7 +71,7 @@ export default function ResourceBadge({
         </>
       ) : isNetwork ? (
         <>
-          <NetworkRoutesIcon size={12} className={"shrink-0"} />
+          <NetworkIcon size={12} className={"shrink-0"} />
           <TruncatedText text={network?.name || network?.id || ""} maxChars={20} />
         </>
       ) : (
