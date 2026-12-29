@@ -19,13 +19,16 @@ const updateDraftPolicy = vi.fn();
 // The selector's own behavior is out of scope; the stub only hands picks back.
 let pickGroups: (groups: Group[]) => void = () => {};
 let pickResource: (r?: PolicyRuleResource) => void = () => {};
+let pickResources: (r: PolicyRuleResource[]) => void = () => {};
 vi.mock("@components/PeerGroupSelector", () => ({
   PeerGroupSelector: (props: {
     onChange: (groups: Group[]) => void;
     onResourceChange: (r?: PolicyRuleResource) => void;
+    onSelectedResourcesChange: (r: PolicyRuleResource[]) => void;
   }) => {
     pickGroups = props.onChange;
     pickResource = props.onResourceChange;
+    pickResources = props.onSelectedResourcesChange;
     return <div data-testid={"selector"} />;
   },
 }));
@@ -206,5 +209,46 @@ describe("a policy narrowed while the picker is open", () => {
     });
     const saved = updateDraftPolicy.mock.calls[0][0];
     expect(saved.rules[0].destinations.map((g: Group) => g.id)).toEqual(["g1", "g3", "g2"]);
+  });
+});
+
+describe("policy-network-dest — destination resources and networks", () => {
+  it("blocks a policy that already has destination_resources or destination_networks", async () => {
+    nodes = buildNodes({
+      sources: [{ id: "g0", name: "Src" }],
+      destinations: [],
+      destination_resources: [{ id: "r-live", type: "host" }],
+    });
+    render(<DraftNetworkDestinationModal />);
+    expect(screen.getByTestId("network-destination-blocked")).toBeTruthy();
+    expect(connectButton().disabled).toBe(true);
+
+    await act(async () => {
+      pickResources([{ id: "new-r1", type: "host" } as PolicyRuleResource]);
+    });
+    expect(connectButton().disabled).toBe(true);
+    expect(updateDraftPolicy).not.toHaveBeenCalled();
+  });
+
+  it("connects multiple resources as destination_resources", async () => {
+    nodes = buildNodes({ sources: [{ id: "g0", name: "Src" }], destinations: [] });
+    render(<DraftNetworkDestinationModal />);
+    await act(async () => {
+      pickResources([
+        { id: "new-r1", type: "host" },
+        { id: "new-r2", type: "domain" },
+      ] as PolicyRuleResource[]);
+    });
+    expect(connectButton().disabled).toBe(false);
+    await act(async () => {
+      connectButton().click();
+    });
+    const saved = updateDraftPolicy.mock.calls[0][0];
+    expect(saved.rules[0].destination_resources).toEqual([
+      { id: "new-r1", type: "host" },
+      { id: "new-r2", type: "domain" },
+    ]);
+    expect(saved.rules[0].destinationResource).toBeUndefined();
+    expect(saved.rules[0].destinations).toEqual([]);
   });
 });

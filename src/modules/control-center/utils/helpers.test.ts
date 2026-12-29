@@ -1,7 +1,8 @@
 import { Node } from "@xyflow/react";
 import { describe, expect, it } from "vitest";
-import { Group } from "@/interfaces/Group";
 import { messages } from "@/i18n/messages";
+import { Group } from "@/interfaces/Group";
+import { Network } from "@/interfaces/Network";
 import { Policy } from "@/interfaces/Policy";
 import { isEmptiedPolicy } from "./change-cascade";
 import {
@@ -9,6 +10,7 @@ import {
   deriveResourceType,
   dropAbsorbedPlaceholder,
   findPlaceholderHolder,
+  focusWorthyIds,
   getDraftResource,
   getFirstGroup,
   getGroupCountLabel,
@@ -23,10 +25,10 @@ import {
   getResourceNodeEnabled,
   isCompleteDraftResource,
   isDeployablePolicy,
-  focusWorthyIds,
   isFocusWorthy,
   isPolicyNodeId,
   isTrackablePolicy,
+  orderFrameResources,
   pinByOrder,
   PLACEHOLDER_BASE_NAMES,
   withFreshGroupCounts,
@@ -1010,5 +1012,82 @@ describe("isFocusWorthy", () => {
     const ids = focusWorthyIds(nodes, [edge]);
     expect([...ids].sort()).toEqual(["group-g1", "policy-p1"]);
     expect(focusWorthyIds(nodes.slice(0, 1), [edge]).size).toBe(0);
+  });
+});
+
+describe("policy-network-dest — destination networks and resource lists", () => {
+  const resource = (id: string) =>
+    ({ id, name: id, address: "1.2.3.4", groups: [] }) as any;
+
+  it("counts destination networks/resources toward deployable and trackable policies", () => {
+    const networkPolicy = makePolicy("p-net", {
+      sources: [{ name: "G" } as Group],
+      destination_networks: ["net-1"],
+    });
+    expect(isTrackablePolicy(networkPolicy)).toBe(true);
+    expect(isDeployablePolicy(networkPolicy)).toBe(true);
+
+    const multiResourcePolicy = makePolicy("p-multi", {
+      sources: [{ name: "G" } as Group],
+      destination_resources: [
+        { id: "new-r1", type: "host" },
+        { id: "r2", type: "domain" },
+      ],
+    });
+    expect(isTrackablePolicy(multiResourcePolicy, new Set())).toBe(false);
+    expect(isTrackablePolicy(multiResourcePolicy, new Set(["new-r1"]))).toBe(
+      true,
+    );
+    expect(isDeployablePolicy(multiResourcePolicy, new Set(["new-r1"]))).toBe(
+      true,
+    );
+  });
+
+  it("matches direct destination_resources and destination_networks", () => {
+    const targets = makePolicy("p1", {
+      destination_resources: [{ id: "r1", type: "host" }],
+      destination_networks: ["net-1"],
+    });
+    const other = makePolicy("p2", {
+      destination_networks: ["net-2"],
+    });
+    const network = {
+      id: "net-1",
+      name: "Office",
+      resources: ["r1", "r2"],
+    } as Network;
+    expect(
+      getPoliciesTargetingResources([resource("r1")], [targets, other]),
+    ).toEqual([targets]);
+    expect(
+      getPoliciesTargetingResources(
+        [resource("r2")],
+        [targets, other],
+        [network],
+      ),
+    ).toEqual([targets]);
+  });
+
+  it("orders direct multi-resource targets first and keeps network targets in place", () => {
+    const directPolicy = makePolicy("p1", {
+      destination_resources: [{ id: "r2", type: "host" }],
+    });
+    const ordered = orderFrameResources(
+      [resource("r1"), resource("r2")],
+      ["p1"],
+      [directPolicy],
+    );
+    expect(ordered.map((r) => r.id)).toEqual(["r2", "r1"]);
+
+    const networkPolicy = makePolicy("p2", {
+      destination_networks: ["net-1"],
+    });
+    const networkOrdered = orderFrameResources(
+      [resource("r2"), resource("r1")],
+      ["p2"],
+      [networkPolicy],
+      "net-1",
+    );
+    expect(networkOrdered.map((r) => r.id)).toEqual(["r2", "r1"]);
   });
 });

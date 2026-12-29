@@ -39,6 +39,7 @@ export function useDraftEntityDrop() {
       const related = getPoliciesTargetingResources(
         droppedResources,
         (policies ?? []).map(draftStateOf),
+        networks,
       );
       if (related.length === 0) return;
       // Next tick: the dropped nodes must be on the canvas before their edges
@@ -52,7 +53,7 @@ export function useDraftEntityDrop() {
         });
       }, 0);
     },
-    [policies, draftStateOf, drawPolicyOnCanvas],
+    [policies, draftStateOf, drawPolicyOnCanvas, networks],
   );
 
   const dropExistingPolicy = useCallback(

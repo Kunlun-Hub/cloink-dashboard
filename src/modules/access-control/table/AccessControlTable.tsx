@@ -46,10 +46,16 @@ import AccessControlIcon from "@/assets/icons/AccessControlIcon";
 import NoResults from "@/components/ui/NoResults";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useI18n } from "@/i18n/I18nProvider";
+import type { MessageKey } from "@/i18n/messages";
 import type { Policy } from "@/interfaces/Policy";
 import AccessControlModal, {
   AccessControlUpdateModal,
 } from "@/modules/access-control/AccessControlModal";
+import {
+  getRuleDestinationNetworks,
+  getRuleDestinationResources,
+} from "@/modules/access-control/policyTargets";
 import AccessControlActionCell from "@/modules/access-control/table/AccessControlActionCell";
 import AccessControlActiveCell from "@/modules/access-control/table/AccessControlActiveCell";
 import AccessControlDestinationsCell from "@/modules/access-control/table/AccessControlDestinationsCell";
@@ -57,8 +63,6 @@ import AccessControlDirectionCell from "@/modules/access-control/table/AccessCon
 import AccessControlNameCell from "@/modules/access-control/table/AccessControlNameCell";
 import AccessControlProtoPortsCell from "@/modules/access-control/table/AccessControlProtoPortsCell";
 import AccessControlSourcesCell from "@/modules/access-control/table/AccessControlSourcesCell";
-import { useI18n } from "@/i18n/I18nProvider";
-import type { MessageKey } from "@/i18n/messages";
 
 type Props = {
   policies?: Policy[];
@@ -149,9 +153,12 @@ export const getAccessControlTableColumns = (
       try {
         // CLOINK: user-acl — count user based destinations too; absent on
         // older servers, where the field is simply undefined.
+        // CLOINK: policy-network-dest — include network and resource targets.
         return (
           (row.rules[0].destinations?.length || 0) +
-          (row.rules[0].destinations_users?.length || 0)
+          (row.rules[0].destinations_users?.length || 0) +
+          getRuleDestinationNetworks(row.rules[0]).length +
+          getRuleDestinationResources(row.rules[0]).length
         );
       } catch (e) {
         console.log(e);

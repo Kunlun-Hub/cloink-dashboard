@@ -47,3 +47,23 @@ export function collapseBadges<TGroup, TUser>(
       groups.length + users.length - visibleGroupCount - visibleUserCount,
   };
 }
+
+export type CollapsedItems<T> = {
+  visible: T[];
+  hidden: T[];
+  hiddenCount: number;
+};
+
+// CLOINK: policy-network-dest — collapses the networks/resources selected on
+// a destination side so the trigger stays one row with a +N summary.
+export function collapseTargetBadges<T>(
+  items: T[],
+  limit = 2,
+): CollapsedItems<T> {
+  const visibleCount = Math.min(items.length, Math.max(0, limit));
+  return {
+    visible: items.slice(0, visibleCount),
+    hidden: items.slice(visibleCount),
+    hiddenCount: items.length - visibleCount,
+  };
+}

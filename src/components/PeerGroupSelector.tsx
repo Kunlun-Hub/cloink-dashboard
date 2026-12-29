@@ -9,8 +9,11 @@ import { Radio, RadioItem } from "@components/Radio";
 import { ScrollArea } from "@components/ScrollArea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/Tabs";
 import { AccessControlGroupCount } from "@components/ui/AccessControlGroupCount";
+import {
+  collapseBadges,
+  collapseTargetBadges,
+} from "@components/ui/collapseBadges";
 import { CollapsedBadge } from "@components/ui/CollapsedBadge";
-import { collapseBadges } from "@components/ui/collapseBadges";
 import GroupBadge from "@components/ui/GroupBadge";
 import GroupBadgeWithEditPeers from "@components/ui/GroupBadgeWithEditPeers";
 import ResourceBadge from "@components/ui/ResourceBadge";
@@ -22,8 +25,6 @@ import { useSearch } from "@hooks/useSearch";
 import useSortedDropdownOptions from "@hooks/useSortedDropdownOptions";
 import { IconArrowBack } from "@tabler/icons-react";
 import useFetchApi from "@utils/api";
-import { usePermissions } from "@/contexts/PermissionsProvider";
-import { useUsers } from "@/contexts/UsersProvider";
 import { cn } from "@utils/helpers";
 import { Command, CommandGroup, CommandInput, CommandList } from "cmdk";
 import { orderBy, sortBy, trim, unionBy } from "lodash";
@@ -45,10 +46,14 @@ import {
 import * as React from "react";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import Skeleton from "react-loading-skeleton";
+import NetworkRoutesIcon from "@/assets/icons/NetworkRoutesIcon";
 import { useGroups } from "@/contexts/GroupsProvider";
+import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useUsers } from "@/contexts/UsersProvider";
 import { useElementSize } from "@/hooks/useElementSize";
+import { useI18n } from "@/i18n/I18nProvider";
 import type { Group, GroupPeer, GroupResource } from "@/interfaces/Group";
-import { NetworkResource } from "@/interfaces/Network";
+import { Network, NetworkResource } from "@/interfaces/Network";
 import type { Peer } from "@/interfaces/Peer";
 import { Policy, PolicyRuleResource } from "@/interfaces/Policy";
 import { User } from "@/interfaces/User";
@@ -58,7 +63,6 @@ import {
   getPeerOwnerSearchText,
   withPeerOwner,
 } from "@/modules/peers/peerOwner";
-import { useI18n } from "@/i18n/I18nProvider";
 import { HorizontalUsersStack } from "@/modules/users/HorizontalUsersStack";
 import { SmallUserAvatar } from "@/modules/users/SmallUserAvatar";
 import { localizeGroupName } from "@/utils/serverLabels";
@@ -67,6 +71,7 @@ export type PeerGroupSelectorTab =
   | "peers"
   | "groups"
   | "resources"
+  | "networks"
   | "clusters"
   // CLOINK: user-acl — user ids are a fourth kind of selectable side.
   | "users";
@@ -81,6 +86,8 @@ export const getOpeningTab = (params: {
   showResources: boolean;
   hideGroupsTab: boolean;
   showUsers?: boolean;
+  showNetworks?: boolean;
+  hasNetworks?: boolean;
   tabOrder?: PeerGroupSelectorTab[];
   initialTab?: PeerGroupSelectorTab;
 }): PeerGroupSelectorTab => {
@@ -94,6 +101,8 @@ export const getOpeningTab = (params: {
     showResources,
     hideGroupsTab,
     showUsers = false,
+    showNetworks = false,
+    hasNetworks = false,
     tabOrder,
     initialTab,
   } = params;
@@ -103,6 +112,7 @@ export const getOpeningTab = (params: {
     if (tab === "groups") return !hideGroupsTab;
     if (tab === "peers") return showPeers;
     if (tab === "resources") return showResources;
+    if (tab === "networks") return showNetworks;
     if (tab === "users") return showUsers;
     return showClusters;
   };
@@ -115,9 +125,11 @@ export const getOpeningTab = (params: {
         ? "peers"
         : showResources
           ? "resources"
-          : showUsers
-            ? "users"
-            : "resources";
+          : showNetworks
+            ? "networks"
+            : showUsers
+              ? "users"
+              : "resources";
     return "groups";
   };
 
@@ -125,6 +137,7 @@ export const getOpeningTab = (params: {
     if (resourceType === "peer") return showPeers ? "peers" : defaultTab();
     return showResources ? "resources" : defaultTab();
   }
+  if (hasNetworks && showNetworks) return "networks";
   if (hasSelectedCluster && showClusters) return "clusters";
   if (renderable(currentTab)) return currentTab;
   if (initialTab && renderable(initialTab)) return initialTab;
@@ -188,6 +201,16 @@ interface MultiSelectProps {
   onClusterChange?: (cluster?: string) => void;
   resource?: PolicyRuleResource;
   onResourceChange?: (resource?: PolicyRuleResource) => void;
+  // CLOINK: policy-network-dest — multi-select destination resources and
+  // whole networks. Passing onSelectedResourcesChange enables multi mode;
+  // omitting them keeps the single resource selector used by the source side.
+  selectedResources?: PolicyRuleResource[];
+  onSelectedResourcesChange?: React.Dispatch<
+    React.SetStateAction<PolicyRuleResource[]>
+  >;
+  selectedNetworks?: string[];
+  onSelectedNetworksChange?: React.Dispatch<React.SetStateAction<string[]>>;
+  showNetworks?: boolean;
   placeholder?: React.ReactNode | string;
   customTrigger?: React.ReactNode;
   align?: "start" | "end";
@@ -232,6 +255,11 @@ export function PeerGroupSelector({
   closeOnSelect = false,
   resource,
   onResourceChange,
+  selectedResources,
+  onSelectedResourcesChange,
+  selectedNetworks,
+  onSelectedNetworksChange,
+  showNetworks = false,
   placeholder,
   customTrigger,
   align = "start",
@@ -301,6 +329,18 @@ export function PeerGroupSelector({
   const { data: fetchedResources, isLoading: isResourcesLoading } = useFetchApi<
     NetworkResource[]
   >("/networks/resources", false, true, !!permission?.networks?.read);
+  const { data: fetchedNetworks, isLoading: isNetworksLoading } = useFetchApi<
+    Network[]
+  >(
+    "/networks",
+    false,
+    true,
+    !!permission?.networks?.read && showNetworks,
+  );
+
+  const multiResourceMode = onSelectedResourcesChange != null;
+  const selectedResourceList = selectedResources ?? [];
+  const selectedNetworkIds = selectedNetworks ?? [];
 
   const resources = useMemo(() => {
     if (!additionalResources?.length) return fetchedResources;
@@ -327,6 +367,66 @@ export function PeerGroupSelector({
 
   const { groups, dropdownOptions, setDropdownOptions, addDropdownOptions } =
     useGroups();
+
+  const resourceLabel = (ruleResource: PolicyRuleResource) => {
+    if (ruleResource.type === "peer") {
+      return (
+        peers?.find((peer) => peer.id === ruleResource.id)?.name ??
+        ruleResource.id
+      );
+    }
+    return (
+      resources?.find((resource) => resource.id === ruleResource.id)?.name ??
+      ruleResource.id
+    );
+  };
+  const networkLabel = (networkId: string) =>
+    fetchedNetworks?.find((network) => network.id === networkId)?.name ??
+    networkId;
+
+  const targetEntries = useMemo(
+    () => [
+      ...selectedNetworkIds.map((id) => ({
+        kind: "network" as const,
+        id,
+        name: networkLabel(id),
+      })),
+      ...selectedResourceList.map((ruleResource) => ({
+        kind: "resource" as const,
+        id: ruleResource.id,
+        name: resourceLabel(ruleResource),
+        ruleResource,
+      })),
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedNetworkIds, selectedResourceList, resources, peers, fetchedNetworks],
+  );
+  const collapsedTargets = collapseTargetBadges(targetEntries, 2);
+  const visibleTargets = expandedSelection
+    ? targetEntries
+    : collapsedTargets.visible;
+  const hiddenTargets = expandedSelection ? [] : collapsedTargets.hidden;
+  const totalHiddenCount = hiddenSelectionCount + hiddenTargets.length;
+  const totalHiddenNames = [
+    ...hiddenSelectionNames,
+    ...hiddenTargets.map((entry) => entry.name),
+  ];
+
+  const clearExclusiveDestinationTargets = () => {
+    if (
+      onSelectedResourcesChange &&
+      selectedResourceList.some((item) => item.type !== "peer")
+    ) {
+      onSelectedResourcesChange((previous) =>
+        previous.filter((item) => item.type === "peer"),
+      );
+    } else if (resource && resource.type !== "peer") {
+      onResourceChange?.(undefined);
+    }
+    if (onSelectedNetworksChange && selectedNetworkIds.length > 0) {
+      onSelectedNetworksChange([]);
+    }
+  };
 
   const searchRef = React.useRef<HTMLInputElement>(null);
 
@@ -383,10 +483,8 @@ export function PeerGroupSelector({
 
   const selectGroup = (name: string) => {
     // CLOINK: user-acl — groups coexist with users and a single peer device;
-    // only a non-peer network resource replaces the selected groups.
-    if (resource && resource.type !== "peer") {
-      onResourceChange?.(undefined);
-    }
+    // only non-peer network/resource targets replace the selected groups.
+    clearExclusiveDestinationTargets();
     const group = groups?.find((group) => group.name == name);
     const option = dropdownOptions.find((option) => option.name == name);
     const groupPeers: GroupPeer[] | undefined =
@@ -458,9 +556,11 @@ export function PeerGroupSelector({
         ? "peers"
         : showResources
           ? "resources"
-          : showUsersTab
-            ? "users"
-            : "resources";
+          : showNetworks
+            ? "networks"
+            : showUsersTab
+              ? "users"
+              : "resources";
     return "groups";
   };
 
@@ -493,6 +593,7 @@ export function PeerGroupSelector({
     if (tab === "groups")
       return placeholderForSearch ?? t("peerGroupSelector.searchGroups");
     if (tab === "resources") return t("peerGroupSelector.searchResource");
+    if (tab === "networks") return t("peerGroupSelector.searchNetwork");
     if (tab === "peers") return t("peerGroupSelector.searchPeer");
     if (tab === "users") return t("peerGroupSelector.searchUser");
     if (tab === "clusters") return t("peerGroupSelector.searchCluster");
@@ -515,19 +616,51 @@ export function PeerGroupSelector({
     onChange([]);
     // CLOINK: user-acl — a cluster replaces whatever side was selected.
     onSelectedUsersChange?.([]);
+    clearExclusiveDestinationTargets();
     if (closeOnSelect) {
       setOpen(false);
     }
   };
 
+  const toRuleResource = (networkResource: NetworkResource): PolicyRuleResource => ({
+    id: networkResource.id,
+    type: networkResource.type,
+  });
+
+  const toggleMultiResource = (next: PolicyRuleResource) => {
+    if (!onSelectedResourcesChange) return;
+    const exists = selectedResourceList.some((item) => item.id === next.id);
+    // CLOINK: policy-network-dest — non-peer resources replace groups/users;
+    // a peer device still combines with groups and users.
+    if (!exists && next.type !== "peer") {
+      onChange([]);
+      onSelectedUsersChange?.([]);
+      if (resource && resource.type !== "peer") {
+        onResourceChange?.(undefined);
+      }
+    }
+    onSelectedResourcesChange((previous) => {
+      const without = previous.filter((item) => item.id !== next.id);
+      return exists ? without : [...without, next];
+    });
+    if (!exists && closeOnSelect) {
+      setOpen(false);
+    }
+  };
+
+  const removeMultiResource = (id: string) => {
+    onSelectedResourcesChange?.((previous) =>
+      previous.filter((item) => item.id !== id),
+    );
+  };
+
   const selectResource = (networkResource?: NetworkResource) => {
+    if (onSelectedResourcesChange) {
+      if (networkResource) toggleMultiResource(toRuleResource(networkResource));
+      return;
+    }
     onResourceChange?.(
-      networkResource
-        ? ({
-            id: networkResource?.id,
-            type: networkResource?.type,
-          } as PolicyRuleResource)
-        : undefined,
+      networkResource ? toRuleResource(networkResource) : undefined,
     );
     // CLOINK: user-acl — a non-peer network resource replaces groups/users.
     // Removing a resource badge only clears the resource so groups/users stay.
@@ -542,6 +675,10 @@ export function PeerGroupSelector({
 
   const selectPeer = (peer?: Peer) => {
     if (!peer?.id) return;
+    if (onSelectedResourcesChange) {
+      toggleMultiResource({ id: peer.id, type: "peer" });
+      return;
+    }
     onResourceChange?.({
       id: peer.id,
       type: "peer",
@@ -553,15 +690,41 @@ export function PeerGroupSelector({
     }
   };
 
+  const toggleNetwork = (networkId: string) => {
+    if (!onSelectedNetworksChange) return;
+    const exists = selectedNetworkIds.includes(networkId);
+    // Selecting a network is a non-peer destination target: it replaces
+    // groups/users, while other networks and resources stack with it.
+    if (!exists) {
+      onChange([]);
+      onSelectedUsersChange?.([]);
+      if (resource && resource.type !== "peer") {
+        onResourceChange?.(undefined);
+      }
+    }
+    onSelectedNetworksChange((previous) =>
+      previous.includes(networkId)
+        ? previous.filter((id) => id !== networkId)
+        : [...previous, networkId],
+    );
+    if (!exists && closeOnSelect) {
+      setOpen(false);
+    }
+  };
+
+  const removeNetwork = (networkId: string) => {
+    onSelectedNetworksChange?.((previous) =>
+      previous.filter((id) => id !== networkId),
+    );
+  };
+
   const toggleUser = (user: User) => {
     if (!user.id || !onSelectedUsersChange) return;
     const id = user.id;
     const isSelected = selectedUserIds.includes(id);
     // CLOINK: user-acl — users coexist with groups and a single peer device;
-    // only a non-peer network resource is exclusive with them.
-    if (!isSelected && resource && resource.type !== "peer") {
-      onResourceChange?.(undefined);
-    }
+    // only non-peer network/resource targets are exclusive with them.
+    if (!isSelected) clearExclusiveDestinationTargets();
     onSelectedUsersChange((previous) =>
       previous.includes(id)
         ? previous.filter((userId) => userId !== id)
@@ -577,13 +740,15 @@ export function PeerGroupSelector({
           setTab(
             getOpeningTab({
               currentTab: tab,
-              hasResource: !!resource,
-              resourceType: resource?.type,
+              hasResource: !!resource || selectedResourceList.length > 0,
+              resourceType: resource?.type ?? selectedResourceList[0]?.type,
               hasSelectedCluster: !!selectedCluster,
               showClusters,
               showPeers,
               showResources,
               showUsers: showUsersTab,
+              showNetworks,
+              hasNetworks: selectedNetworkIds.length > 0,
               hideGroupsTab,
               tabOrder,
               initialTab,
@@ -622,7 +787,60 @@ export function PeerGroupSelector({
                 "flex items-center gap-2 border-nb-gray-700 flex-wrap h-full"
               }
             >
-              {resource && (
+              {visibleTargets.map((entry) =>
+                entry.kind === "network" ? (
+                  <ResourceBadge
+                    key={`network-${entry.id}`}
+                    className={"py-[3px]"}
+                    network={
+                      fetchedNetworks?.find((n) => n.id === entry.id) ?? {
+                        id: entry.id,
+                        name: entry.name,
+                      }
+                    }
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      removeNetwork(entry.id);
+                    }}
+                    showX={true}
+                  />
+                ) : (
+                  <ResourceBadge
+                    key={`resource-${entry.id}`}
+                    className={"py-[3px]"}
+                    resource={
+                      entry.ruleResource.type === "peer"
+                        ? undefined
+                        : resources?.find((r) => r.id === entry.id) ??
+                          ({
+                            id: entry.id,
+                            name: entry.name,
+                            type: entry.ruleResource.type,
+                            enabled: true,
+                            address: "",
+                          } as NetworkResource)
+                    }
+                    peer={
+                      entry.ruleResource.type === "peer"
+                        ? peers?.find((p) => p.id === entry.id) ?? {
+                            id: entry.id,
+                            name: entry.name,
+                            ip: "",
+                            os: "",
+                          } as Peer
+                        : undefined
+                    }
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      removeMultiResource(entry.id);
+                    }}
+                    showX={true}
+                  />
+                ),
+              )}
+              {!multiResourceMode && resource && (
                 <ResourceBadge
                   className={"py-[3px]"}
                   resource={
@@ -731,10 +949,10 @@ export function PeerGroupSelector({
                   />
                 ))}
 
-              {hiddenSelectionCount > 0 && (
+              {totalHiddenCount > 0 && (
                 <CollapsedBadge
-                  count={hiddenSelectionCount}
-                  names={hiddenSelectionNames}
+                  count={totalHiddenCount}
+                  names={totalHiddenNames}
                   className={"py-[3px]"}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -746,6 +964,7 @@ export function PeerGroupSelector({
               {values.length == 0 &&
                 collapsibleUsers.length == 0 &&
                 !resource &&
+                targetEntries.length == 0 &&
                 !selectedCluster && (
                   <span
                     className={cn(typeof placeholder === "string" && "pl-1")}
@@ -823,9 +1042,11 @@ export function PeerGroupSelector({
                     ? "peers"
                     : showResources
                       ? "resources"
-                      : showUsersTab
-                        ? "users"
-                        : "resources"
+                      : showNetworks
+                        ? "networks"
+                        : showUsersTab
+                          ? "users"
+                          : "resources"
                   : "groups")
               }
               value={tab}
@@ -837,6 +1058,7 @@ export function PeerGroupSelector({
                 showResources={showResources}
                 showClusters={showClusters}
                 showUsers={showUsersTab}
+                showNetworks={showNetworks}
                 hideGroupsTab={hideGroupsTab}
                 tabOrder={tabOrder}
               />
@@ -981,7 +1203,20 @@ export function PeerGroupSelector({
                     }
                     isLoading={isResourcesLoading}
                     value={resource}
+                    selected={selectedResourceList}
+                    multiple={multiResourceMode}
                     onChange={selectResource}
+                  />
+                </TabsContent>
+              )}
+              {showNetworks && (
+                <TabsContent value={"networks"} className={"p-0 my-0"}>
+                  <NetworksList
+                    search={search}
+                    networks={fetchedNetworks}
+                    isLoading={isNetworksLoading}
+                    selected={selectedNetworkIds}
+                    onChange={toggleNetwork}
                   />
                 </TabsContent>
               )}
@@ -992,6 +1227,8 @@ export function PeerGroupSelector({
                     peers={peers}
                     isLoading={isPeersLoading}
                     value={resource}
+                    selected={selectedResourceList}
+                    multiple={multiResourceMode}
                     onChange={selectPeer}
                   />
                 </TabsContent>
@@ -1030,6 +1267,7 @@ const TabTriggers = ({
   showPeers = false,
   showClusters = false,
   showUsers = false,
+  showNetworks = false,
   hideGroupsTab = false,
   tabOrder,
 }: {
@@ -1038,6 +1276,7 @@ const TabTriggers = ({
   showPeers?: boolean;
   showClusters?: boolean;
   showUsers?: boolean;
+  showNetworks?: boolean;
   hideGroupsTab?: boolean;
   tabOrder?: PeerGroupSelectorTab[];
 }) => {
@@ -1045,6 +1284,7 @@ const TabTriggers = ({
   const tabCount =
     (!hideGroupsTab ? 1 : 0) +
     (showResources ? 1 : 0) +
+    (showNetworks ? 1 : 0) +
     (showPeers ? 1 : 0) +
     (showUsers ? 1 : 0) +
     (showClusters ? 1 : 0);
@@ -1081,6 +1321,23 @@ const TabTriggers = ({
         size={14}
       />
       {t("networkDetails.resources")}
+    </TabsTrigger>
+  );
+
+  const networksTab = showNetworks && (
+    <TabsTrigger
+      key="networks"
+      value={"networks"}
+      className={"text-[.8rem] font-normal"}
+      onClick={() => searchRef.current?.focus()}
+    >
+      <NetworkRoutesIcon
+        className={
+          "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
+        }
+        size={14}
+      />
+      {t("networks.title")}
     </TabsTrigger>
   );
 
@@ -1141,6 +1398,7 @@ const TabTriggers = ({
     groups: groupsTab,
     peers: peersTab,
     resources: resourcesTab,
+    networks: networksTab,
     clusters: clustersTab,
     users: usersTab,
   };
@@ -1157,6 +1415,7 @@ const TabTriggers = ({
     <TabsList justify={"start"} className={"px-3"}>
       {groupsTab}
       {resourcesTab}
+      {networksTab}
       {peersTab}
       {usersTab}
       {clustersTab}
@@ -1287,12 +1546,16 @@ const ResourcesList = ({
   resources,
   isLoading,
   value,
+  selected = [],
+  multiple = false,
   onChange,
 }: {
   search: string;
   resources?: NetworkResource[];
   isLoading: boolean;
   value?: PolicyRuleResource;
+  selected?: PolicyRuleResource[];
+  multiple?: boolean;
   onChange: (resource: NetworkResource) => void;
 }) => {
   const { t } = useI18n();
@@ -1338,55 +1601,64 @@ const ResourcesList = ({
     );
   }
 
-  return (
+  const list = (
+    <VirtualScrollAreaList
+      items={filteredItems}
+      onSelect={onChange}
+      estimatedItemHeight={42}
+      itemClassName={"dark:aria-selected:bg-nb-gray-800/20"}
+      renderItem={(res) => {
+        const isSelected = multiple
+          ? selected.some((item) => item.id === res.id)
+          : value?.id === res.id;
+        return (
+          <Fragment key={res.id}>
+            <div className={"flex items-center gap-2"}>
+              <Badge
+                useHover={true}
+                data-testid={"group-badge"}
+                variant={"gray-ghost"}
+                className={cn("transition-all group whitespace-nowrap h-7")}
+                onClick={(e) => {
+                  e.preventDefault();
+                }}
+              >
+                {/* Draft resources without an address have no type yet. */}
+                {(res.type === "host" || !res.type) && (
+                  <WorkflowIcon size={12} className={"shrink-0"} />
+                )}
+                {res.type === "domain" && (
+                  <GlobeIcon size={12} className={"shrink-0"} />
+                )}
+                {res.type === "subnet" && (
+                  <NetworkIcon size={12} className={"shrink-0"} />
+                )}
+
+                <TextWithTooltip text={res?.name || ""} maxChars={20} />
+              </Badge>
+            </div>
+
+            <div className={"flex items-center gap-5"}>
+              <div
+                className={
+                  "text-neutral-500 dark:text-nb-gray-300 font-medium flex items-center gap-2"
+                }
+              >
+                {res.address}
+                {multiple ? <Checkbox checked={isSelected} /> : <RadioItem value={res.id} />}
+              </div>
+            </div>
+          </Fragment>
+        );
+      }}
+    />
+  );
+
+  return multiple ? (
+    list
+  ) : (
     <Radio defaultValue={value?.id} name={"resource"} value={value?.id}>
-      <VirtualScrollAreaList
-        items={filteredItems}
-        onSelect={onChange}
-        estimatedItemHeight={42}
-        itemClassName={"dark:aria-selected:bg-nb-gray-800/20"}
-        renderItem={(res) => {
-          return (
-            <Fragment key={res.id}>
-              <div className={"flex items-center gap-2"}>
-                <Badge
-                  useHover={true}
-                  data-testid={"group-badge"}
-                  variant={"gray-ghost"}
-                  className={cn("transition-all group whitespace-nowrap h-7")}
-                  onClick={(e) => {
-                    e.preventDefault();
-                  }}
-                >
-                  {/* Draft resources without an address have no type yet. */}
-                  {(res.type === "host" || !res.type) && (
-                    <WorkflowIcon size={12} className={"shrink-0"} />
-                  )}
-                  {res.type === "domain" && (
-                    <GlobeIcon size={12} className={"shrink-0"} />
-                  )}
-                  {res.type === "subnet" && (
-                    <NetworkIcon size={12} className={"shrink-0"} />
-                  )}
-
-                  <TextWithTooltip text={res?.name || ""} maxChars={20} />
-                </Badge>
-              </div>
-
-              <div className={"flex items-center gap-5"}>
-                <div
-                  className={
-                    "text-neutral-500 dark:text-nb-gray-300 font-medium flex items-center gap-2"
-                  }
-                >
-                  {res.address}
-                  <RadioItem value={res.id} />
-                </div>
-              </div>
-            </Fragment>
-          );
-        }}
-      />
+      {list}
     </Radio>
   );
 };
@@ -1468,12 +1740,16 @@ const PeersList = ({
   peers,
   isLoading,
   value,
+  selected = [],
+  multiple = false,
   onChange,
 }: {
   search: string;
   peers?: Peer[];
   isLoading: boolean;
   value?: PolicyRuleResource;
+  selected?: PolicyRuleResource[];
+  multiple?: boolean;
   onChange: (peer: Peer) => void;
 }) => {
   const { t } = useI18n();
@@ -1519,62 +1795,187 @@ const PeersList = ({
     );
   }
 
-  return (
+  const list = (
+    <VirtualScrollAreaList
+      items={filteredItems}
+      onSelect={onChange}
+      estimatedItemHeight={52}
+      itemClassName={"dark:aria-selected:bg-nb-gray-800/20"}
+      renderItem={(res) => {
+        if (!res?.id) return;
+        const owner = getPeerOwnerLabel(res);
+        const isSelected = multiple
+          ? selected.some((item) => item.id === res.id)
+          : value?.id === res.id;
+
+        return (
+          <Fragment key={res.id}>
+            <div className={"flex items-center gap-2"}>
+              <Badge
+                useHover={false}
+                data-testid={"group-badge"}
+                variant={"gray-ghost"}
+                className={cn(
+                  "transition-all group whitespace-nowrap min-h-7 h-auto py-1 px-2",
+                )}
+                onClick={(e) => {
+                  e.preventDefault();
+                }}
+              >
+                <PeerOperatingSystemIcon os={res.os} />
+                <div className={"flex min-w-0 flex-col leading-tight"}>
+                  <TruncatedText text={res?.name || ""} maxWidth={"270px"} />
+                  {owner && (
+                    <span
+                      className={
+                        "max-w-[270px] truncate text-[10px] font-normal text-nb-gray-500"
+                      }
+                    >
+                      {owner}
+                    </span>
+                  )}
+                </div>
+              </Badge>
+            </div>
+
+            <div className={"flex items-center gap-5"}>
+              <div
+                className={
+                  "text-neutral-500 dark:text-nb-gray-300 font-medium flex items-center gap-2"
+                }
+              >
+                {res.ip}
+                {multiple ? <Checkbox checked={isSelected} /> : <RadioItem value={res.id} />}
+              </div>
+            </div>
+          </Fragment>
+        );
+      }}
+    />
+  );
+
+  return multiple ? (
+    list
+  ) : (
     <Radio defaultValue={value?.id} name={"peer"} value={value?.id}>
+      {list}
+    </Radio>
+  );
+};
+
+const networksSearchPredicate = (item: Network, query: string) => {
+  const lowerCaseQuery = query.toLowerCase();
+  if (item.name?.toLowerCase().includes(lowerCaseQuery)) return true;
+  if (item.description?.toLowerCase().includes(lowerCaseQuery)) return true;
+  return item.id?.toLowerCase().includes(lowerCaseQuery) ?? false;
+};
+
+// CLOINK: policy-network-dest — selecting a whole network targets every
+// enabled resource in it (including resources added later).
+const NetworksList = ({
+  search,
+  networks,
+  isLoading,
+  selected,
+  onChange,
+}: {
+  search: string;
+  networks?: Network[];
+  isLoading: boolean;
+  selected: string[];
+  onChange: (networkId: string) => void;
+}) => {
+  const { t } = useI18n();
+  const [filteredItems, _, setSearch] = useSearch(
+    networks || [],
+    networksSearchPredicate,
+    { filter: true, debounce: 150 },
+  );
+
+  useEffect(() => {
+    setSearch(search);
+  }, [search, setSearch]);
+
+  if (isLoading) {
+    return (
+      <div className={"max-h-[195px] flex flex-col gap-1 py-2 px-2"}>
+        <Skeleton height={42} className={"rounded-md"} />
+        <Skeleton height={42} className={"rounded-md"} />
+        <Skeleton height={42} className={"rounded-md"} />
+      </div>
+    );
+  }
+
+  if (search != "" && filteredItems.length == 0) {
+    return (
+      <DropdownInfoText className={"mt-5 max-w-sm mx-auto"}>
+        {t("peerGroupSelector.noMatchingNetworks")}
+      </DropdownInfoText>
+    );
+  }
+
+  if (search == "" && filteredItems.length == 0) {
+    return (
+      <DropdownInfoText className={"mt-5 max-w-sm mx-auto"}>
+        {t("peerGroupSelector.noNetworksAvailable")}
+      </DropdownInfoText>
+    );
+  }
+
+  return (
+    <div>
+      <div
+        className={
+          "px-4 pt-2 pb-1 text-xs text-neutral-500 dark:text-nb-gray-400"
+        }
+        data-testid={"networks-target-hint"}
+      >
+        {t("peerGroupSelector.networkTargetHint")}
+      </div>
       <VirtualScrollAreaList
         items={filteredItems}
-        onSelect={onChange}
-        estimatedItemHeight={52}
+        onSelect={(network) => network?.id && onChange(network.id)}
+        estimatedItemHeight={42}
         itemClassName={"dark:aria-selected:bg-nb-gray-800/20"}
-        renderItem={(res) => {
-          if (!res?.id) return;
-          const owner = getPeerOwnerLabel(res);
-
+        renderItem={(network) => {
+          const isSelected = !!network.id && selected.includes(network.id);
           return (
-            <Fragment key={res.id}>
+            <Fragment key={network.id}>
               <div className={"flex items-center gap-2"}>
                 <Badge
-                  useHover={false}
+                  useHover={true}
                   data-testid={"group-badge"}
                   variant={"gray-ghost"}
                   className={cn(
-                    "transition-all group whitespace-nowrap min-h-7 h-auto py-1 px-2",
+                    "transition-all group whitespace-nowrap h-7",
                   )}
                   onClick={(e) => {
                     e.preventDefault();
                   }}
                 >
-                  <PeerOperatingSystemIcon os={res.os} />
-                  <div className={"flex min-w-0 flex-col leading-tight"}>
-                    <TruncatedText text={res?.name || ""} maxWidth={"270px"} />
-                    {owner && (
-                      <span
-                        className={
-                          "max-w-[270px] truncate text-[10px] font-normal text-nb-gray-500"
-                        }
-                      >
-                        {owner}
-                      </span>
-                    )}
-                  </div>
+                  <NetworkRoutesIcon size={12} className={"shrink-0"} />
+                  <TextWithTooltip text={network.name || ""} maxChars={20} />
                 </Badge>
               </div>
-
               <div className={"flex items-center gap-5"}>
                 <div
                   className={
                     "text-neutral-500 dark:text-nb-gray-300 font-medium flex items-center gap-2"
                   }
                 >
-                  {res.ip}
-                  <RadioItem value={res.id} />
+                  {network.resources?.length
+                    ? t("peerGroupSelector.resourceCount", {
+                        count: network.resources.length,
+                      })
+                    : undefined}
+                  <Checkbox checked={isSelected} />
                 </div>
               </div>
             </Fragment>
           );
         }}
       />
-    </Radio>
+    </div>
   );
 };
 

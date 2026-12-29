@@ -3,10 +3,14 @@ import { orderBy, sortBy } from "lodash";
 import { useEffect, useRef } from "react";
 import { Group } from "@/interfaces/Group";
 import { Network, NetworkResource } from "@/interfaces/Network";
+import {
+  getRuleDestinationNetworks,
+  getRuleDestinationResources,
+} from "@/modules/access-control/policyTargets";
 import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
-import { useDraftChangeset } from "@/modules/control-center/draft/DraftChangesetContext";
 import { useCanvasState } from "@/modules/control-center/contexts/ControlCenterContext";
 import { useControlCenterPolicy } from "@/modules/control-center/contexts/ControlCenterPolicyModals";
+import { useDraftChangeset } from "@/modules/control-center/draft/DraftChangesetContext";
 import {
   CanvasTool,
   useDraftMode,
@@ -352,8 +356,10 @@ export function useDraft() {
           });
         });
 
-        const destResource = rule.destinationResource;
-        if (destResource?.id) {
+        // CLOINK: policy-network-dest — draw every destination resource target
+        // (the new list plus any legacy single resource).
+        getRuleDestinationResources(rule).forEach((destResource) => {
+          if (!destResource?.id) return;
           if (destResource.type === "peer") {
             const peer = peerById.get(destResource.id);
             if (peer) {
@@ -410,7 +416,7 @@ export function useDraft() {
               });
             }
           }
-        }
+        });
       });
 
       // Carry over entities visible in the live view even without policies so
@@ -503,6 +509,7 @@ export function useDraft() {
             .filter(Boolean) as NonNullable<typeof networkResources>,
           network.policies,
           policies,
+          network.id,
         ).filter(
           (r) =>
             nodeIds.has(`resource-${r.id}`) || !groupedResourceIds.has(r.id),
@@ -560,6 +567,24 @@ export function useDraft() {
         ? networks?.find((n) => n.id === selectedNetwork)
         : undefined;
       if (drilledNetwork) carryNetworkFrame(drilledNetwork);
+
+      // CLOINK: policy-network-dest — a policy targeting a whole network points
+      // at that network's carried frame when it is on the canvas.
+      visiblePolicies?.forEach((policy) => {
+        const rule = policy.rules?.[0];
+        if (!rule) return;
+        getRuleDestinationNetworks(rule).forEach((networkId) => {
+          const targetId = `network-${networkId}`;
+          if (!allNodes.some((n) => n.id === targetId)) return;
+          addEdge(allEdges, {
+            id: `policy-${policy.id}-${targetId}`,
+            source: `policy-${policy.id}`,
+            target: targetId,
+            type: "smart",
+            data: { enabled: policy.enabled, policy },
+          });
+        });
+      });
 
       // A destination group holding resources of ONE carried network folds into
       // that frame, so the edge reads as "policy → network".

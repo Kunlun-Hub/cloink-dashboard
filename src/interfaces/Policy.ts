@@ -29,7 +29,15 @@ export interface PolicyRule {
   ports: string[];
   port_ranges?: PortRange[];
   sourceResource?: PolicyRuleResource;
+  // CLOINK: policy-network-dest — legacy single destination target, kept for
+  // policies created before destination_networks/destination_resources.
   destinationResource?: PolicyRuleResource;
+  // CLOINK: policy-network-dest — destination network IDs whose enabled
+  // resources are dynamically covered by the rule.
+  destination_networks?: string[];
+  // CLOINK: policy-network-dest — multiple destination resources (union with
+  // destination_networks and destination groups).
+  destination_resources?: PolicyRuleResource[];
   authorized_groups?: AuthorizedGroups;
 }
 

@@ -1,8 +1,15 @@
 "use client";
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@components/Accordion";
 import Button from "@components/Button";
 import { Callout } from "@components/Callout";
 import HelpText from "@components/HelpText";
+import { HelpTooltip } from "@components/HelpTooltip";
 import { InlineButtonLink } from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
@@ -14,34 +21,31 @@ import {
 } from "@components/modal/Modal";
 import ModalHeader from "@components/modal/ModalHeader";
 import { notify } from "@components/Notification";
-import { HelpTooltip } from "@components/HelpTooltip";
 import { PeerGroupSelector } from "@components/PeerGroupSelector";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/Tabs";
 import { useApiCall } from "@utils/api";
 import { countLabel } from "@utils/helpers";
 import { normalizeHostCIDR } from "@utils/ip";
-import { useDialog } from "@/contexts/DialogProvider";
-import { usePolicies } from "@/contexts/PoliciesProvider";
-import { useNetworksContext } from "@/modules/networks/NetworkProvider";
 import {
   PlusCircle,
   ShieldCheck,
   WorkflowIcon,
 } from "lucide-react";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@components/Accordion";
 import React, { useMemo, useRef, useState } from "react";
+import { useDialog } from "@/contexts/DialogProvider";
+import { usePolicies } from "@/contexts/PoliciesProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Group } from "@/interfaces/Group";
 import { Network, NetworkResource } from "@/interfaces/Network";
 import { Policy } from "@/interfaces/Policy";
+import {
+  getRuleDestinationNetworks,
+  getRuleDestinationResources,
+} from "@/modules/access-control/policyTargets";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
+import { useNetworksContext } from "@/modules/networks/NetworkProvider";
 import NetworkResourceAccessControl from "@/modules/networks/resources/NetworkResourceAccessControl";
 import { ResourceSingleAddressInput } from "@/modules/networks/resources/ResourceSingleAddressInput";
-import { useI18n } from "@/i18n/I18nProvider";
 
 type Props = {
   open?: boolean;
@@ -152,7 +156,13 @@ export function ResourceModalContent({
     const groupIds = new Set(groups.map((g) => g.id));
     return allPolicies.filter((policy) => {
       const rule = policy.rules?.[0];
-      if (!rule || rule.destinationResource) return false;
+      if (
+        !rule ||
+        rule.destinationResource ||
+        getRuleDestinationResources(rule).length > 0 ||
+        getRuleDestinationNetworks(rule).length > 0
+      )
+        return false;
       const destinations = rule.destinations as (Group | string)[] | undefined;
       return destinations?.some((d) => {
         const id = typeof d === "string" ? d : d.id;

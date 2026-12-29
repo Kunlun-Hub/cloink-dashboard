@@ -5,6 +5,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { Group, GroupIssued } from "@/interfaces/Group";
 import { NetworkResource } from "@/interfaces/Network";
 import { Policy } from "@/interfaces/Policy";
+import { getRuleDestinationResources } from "@/modules/access-control/policyTargets";
 import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 import type { AgentPolicy } from "@/modules/agent-network/data/mockData";
 import { useCanvasState } from "@/modules/control-center/contexts/ControlCenterContext";
@@ -603,7 +604,10 @@ export function useDraftGroupActions() {
           const rule = policy?.rules?.[0];
           if (!policy || !rule) return;
           const sourceHit = rule.sourceResource?.id === entityId;
-          const destHit = rule.destinationResource?.id === entityId;
+          const destResources = getRuleDestinationResources(rule);
+          const destHit = destResources.some(
+            (resource) => resource.id === entityId,
+          );
           if (!sourceHit && !destHit) return;
           policyUpdates.push({
             ...policy,
@@ -611,9 +615,17 @@ export function useDraftGroupActions() {
               {
                 ...rule,
                 sourceResource: sourceHit ? undefined : rule.sourceResource,
-                destinationResource: destHit
-                  ? undefined
-                  : rule.destinationResource,
+                destinationResource:
+                  rule.destinationResource?.id === entityId
+                    ? undefined
+                    : rule.destinationResource,
+                ...(rule.destination_resources !== undefined
+                  ? {
+                      destination_resources: rule.destination_resources.filter(
+                        (resource) => resource.id !== entityId,
+                      ),
+                    }
+                  : {}),
               },
               ...(policy.rules?.slice(1) ?? []),
             ],

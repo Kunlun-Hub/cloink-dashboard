@@ -4163,6 +4163,7 @@ const en = {
   "peerGroupSelector.searchGroups":
     'Search groups or add new group by pressing "Enter"...',
   "peerGroupSelector.searchResource": "Search resource...",
+  "peerGroupSelector.searchNetwork": "Search network...",
   "peerGroupSelector.searchPeer": "Search peer...",
   "peerGroupSelector.searchUser": "Search user...",
   "peerGroupSelector.search": "Search...",
@@ -4176,6 +4177,12 @@ const en = {
     "There are no resources matching your search. Please try a different search term.",
   "peerGroupSelector.noResourcesAvailable":
     "There are no resources available yet.",
+  "peerGroupSelector.noMatchingNetworks":
+    "There are no networks matching your search. Please try a different search term.",
+  "peerGroupSelector.noNetworksAvailable":
+    "There are no networks available yet.",
+  "peerGroupSelector.networkTargetHint":
+    "Selecting a network targets all enabled resources in it, including resources added later.",
   "peerGroupSelector.noMatchingPeers":
     "There are no peers matching your search. Please try a different search term.",
   "peerGroupSelector.noPeersAvailable": "There are no peers available yet.",
@@ -5904,8 +5911,8 @@ const en = {
   "controlCenter.draft.peerInstalledTitle": "Peer installed",
   "controlCenter.draft.routingPeerNotInstalledTitle": "Routing peer not installed yet",
   "controlCenter.draft.routingPeerNotInstalledDescription": "This routing peer uses a peer that hasn't been installed. Install it to edit these settings, or remove this change and add the routing peer again.",
-  "controlCenter.draft.resourceDestinationConflict": "This policy already has a resource destination. Remove it from the policy first.",
-  "controlCenter.draft.groupDestinationConflict": "This policy already has group destinations, and a resource can't be combined with them. Pick groups instead.",
+  "controlCenter.draft.resourceDestinationConflict": "This policy already has a resource or network destination. Remove it from the policy first.",
+  "controlCenter.draft.groupDestinationConflict": "This policy already has group destinations, and a resource or network can't be combined with them. Pick groups instead.",
   "common.moreActions": "More actions",
   "controlCenter.draft.networkHasNoResources": "This network has no resources yet.",
   "users.systemUser": "System User",

@@ -16,6 +16,10 @@ import {
   Protocol,
 } from "@/interfaces/Policy";
 import { PostureCheck } from "@/interfaces/PostureCheck";
+import {
+  getRuleDestinationNetworks,
+  mergePolicyRuleResources,
+} from "@/modules/access-control/policyTargets";
 import { buildPolicyUserFields } from "@/modules/access-control/policyUsers";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { usePostureCheck } from "@/modules/posture-checks/usePostureCheck";
@@ -166,9 +170,28 @@ export const useAccessControl = ({
     firstRule?.sourceResource ?? initialSourceResource,
   );
 
-  const [destinationResource, setDestinationResource] = useState(
-    firstRule?.destinationResource ?? initialDestinationResource,
+  // CLOINK: policy-network-dest — destination resources are multi-select and
+  // may be combined with whole networks. A legacy policy's single
+  // `destinationResource` is folded into the selection and preserved on save.
+  const legacyDestinationResource = firstRule?.destinationResource;
+  const [destinationResources, setDestinationResources] = useState<
+    PolicyRuleResource[]
+  >(() =>
+    mergePolicyRuleResources(
+      firstRule?.destination_resources,
+      legacyDestinationResource ? [legacyDestinationResource] : undefined,
+      initialDestinationResource ? [initialDestinationResource] : undefined,
+    ),
   );
+  const [destinationNetworks, setDestinationNetworks] = useState<string[]>(
+    () => getRuleDestinationNetworks(firstRule),
+  );
+
+  const destinationResource =
+    destinationResources.length === 1 ? destinationResources[0] : undefined;
+  const setDestinationResource = (resource?: PolicyRuleResource) => {
+    setDestinationResources(resource ? [resource] : []);
+  };
 
   const [sshAccessType, setSshAccessType] = useState<"full" | "limited">(() => {
     if (protocol === "netbird-ssh") {
@@ -194,6 +217,45 @@ export const useAccessControl = ({
     return Promise.all(createChecks);
   };
 
+  const getDestinationPayload = () => {
+    const legacyStillSelected =
+      !!legacyDestinationResource &&
+      destinationResources.some(
+        (resource) => resource.id === legacyDestinationResource.id,
+      );
+    const newResources = legacyStillSelected
+      ? destinationResources.filter(
+          (resource) => resource.id !== legacyDestinationResource.id,
+        )
+      : destinationResources;
+    const hasNonPeerTarget =
+      destinationNetworks.length > 0 ||
+      destinationResources.some((resource) => resource.type !== "peer");
+    const hasPeerTarget = destinationResources.some(
+      (resource) => resource.type === "peer",
+    );
+    return {
+      legacyDestinationResource: legacyStillSelected
+        ? legacyDestinationResource
+        : undefined,
+      destination_resources: newResources,
+      destination_networks: destinationNetworks,
+      hasNonPeerTarget,
+      hasPeerTarget,
+    };
+  };
+
+  const getDestinationGroupsPayload = (
+    destinations: (Group | string)[],
+    payload: ReturnType<typeof getDestinationPayload>,
+  ) => {
+    if (payload.hasNonPeerTarget) return undefined;
+    if (payload.hasPeerTarget) {
+      return destinations.length > 0 ? destinations : undefined;
+    }
+    return destinations;
+  };
+
   const getPolicyData = () => {
     let sources = sourceGroups;
     let destinations = destinationGroups;
@@ -207,6 +269,7 @@ export const useAccessControl = ({
       ports,
       portRanges,
     );
+    const destinationPayload = getDestinationPayload();
 
     // CLOINK: user-acl — drafts keep the selected users so the final save
     // still knows about them; netbird-ssh rules never carry users.
@@ -232,10 +295,18 @@ export const useAccessControl = ({
           name,
           // CLOINK: user-acl — a peer device combines with groups, so groups
           // stay in the payload; a network resource replaces them.
+          // CLOINK: policy-network-dest — networks and multiple resources use
+          // the destination target lists; the legacy single resource is kept
+          // only when it came from the loaded policy.
           sources: groupsForPayload(sourceResource, sources),
-          destinations: groupsForPayload(destinationResource, destinations),
+          destinations: getDestinationGroupsPayload(
+            destinations,
+            destinationPayload,
+          ),
           sourceResource: sourceResource || undefined,
-          destinationResource: destinationResource || undefined,
+          destinationResource: destinationPayload.legacyDestinationResource,
+          destination_resources: destinationPayload.destination_resources,
+          destination_networks: destinationPayload.destination_networks,
           action: "accept",
           protocol,
           enabled,
@@ -332,6 +403,7 @@ export const useAccessControl = ({
             direction,
             includeEmpty: hadUserFields,
           });
+    const destinationPayload = getDestinationPayload();
 
     const policyObj = {
       name,
@@ -350,10 +422,18 @@ export const useAccessControl = ({
           enabled,
           // CLOINK: user-acl — a peer device combines with groups, so groups
           // stay in the payload; a network resource replaces them.
+          // CLOINK: policy-network-dest — networks and multiple resources use
+          // the destination target lists; the legacy single resource is kept
+          // only when it came from the loaded policy.
           sources: groupsForPayload(sourceResource, sources),
-          destinations: groupsForPayload(destinationResource, destinations),
+          destinations: getDestinationGroupsPayload(
+            destinations,
+            destinationPayload,
+          ),
           sourceResource: sourceResource || undefined,
-          destinationResource: destinationResource || undefined,
+          destinationResource: destinationPayload.legacyDestinationResource,
+          destination_resources: destinationPayload.destination_resources,
+          destination_networks: destinationPayload.destination_networks,
           ports: newPorts,
           port_ranges: newPortRanges,
           authorized_groups:
@@ -389,11 +469,12 @@ export const useAccessControl = ({
   const hasPortSupport = (p: Protocol) => p === "tcp" || p === "udp";
   const portDisabled = !hasPortSupport(protocol);
 
-  const isDestinationPeer = destinationResource?.type === "peer";
+  const hasNonPeerDestinationTarget =
+    destinationNetworks.length > 0 ||
+    destinationResources.some((resource) => resource.type !== "peer");
 
   const destinationHasResources = useMemo(() => {
-    if (isDestinationPeer) return false;
-    if (destinationResource) return true;
+    if (hasNonPeerDestinationTarget) return true;
 
     return destinationGroups.some((group) => {
       if (group.resources_count !== undefined) {
@@ -404,11 +485,10 @@ export const useAccessControl = ({
       }
       return false;
     });
-  }, [destinationGroups, destinationResource, isDestinationPeer]);
+  }, [destinationGroups, hasNonPeerDestinationTarget]);
 
   const destinationOnlyResources = useMemo(() => {
-    if (isDestinationPeer) return false;
-    if (destinationResource) return true;
+    if (hasNonPeerDestinationTarget) return true;
 
     return (
       destinationGroups.length > 0 &&
@@ -429,13 +509,13 @@ export const useAccessControl = ({
         return hasResources && !hasPeers;
       })
     );
-  }, [destinationGroups, destinationResource, isDestinationPeer]);
+  }, [destinationGroups, hasNonPeerDestinationTarget]);
 
   useEffect(() => {
-    if (destinationOnlyResources && direction !== "in" && !isDestinationPeer) {
+    if (destinationOnlyResources && direction !== "in") {
       setDirection("in");
     }
-  }, [destinationOnlyResources, direction, setDirection, isDestinationPeer]);
+  }, [destinationOnlyResources, direction, setDirection]);
 
   return {
     protocol,
@@ -471,6 +551,11 @@ export const useAccessControl = ({
     setSourceResource,
     destinationResource,
     setDestinationResource,
+    // CLOINK: policy-network-dest — multi destination targets.
+    destinationResources,
+    setDestinationResources,
+    destinationNetworks,
+    setDestinationNetworks,
     destinationHasResources,
     destinationOnlyResources,
     hasPortSupport,

@@ -142,6 +142,10 @@ export const Groups: StoryObj = {
         <ResourceBadge resource={resources[1] as never} />
         <ResourceBadge resource={resources[2] as never} showX />
         <ResourceBadge peer={peers[0] as never} showX />
+        <ResourceBadge
+          network={{ id: "net-office", name: "Berlin Office" }}
+          showX
+        />
       </Row>
     </Stack>
   ),

@@ -6,12 +6,17 @@ import React, { useState } from "react";
 import { useSWRConfig } from "swr";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Group } from "@/interfaces/Group";
 import { NetworkResource } from "@/interfaces/Network";
 import { Policy } from "@/interfaces/Policy";
 import { AccessControlModalContent } from "@/modules/access-control/AccessControlModal";
-import { useI18n } from "@/i18n/I18nProvider";
 import { duplicatePolicy } from "@/modules/access-control/policyDuplicate";
+import {
+  getRuleDestinationResources,
+  hasNonPeerDestinationTarget,
+} from "@/modules/access-control/policyTargets";
+import { normalizeHostCIDR } from "@/utils/ip";
 
 type Props = {
   children: React.ReactNode;
@@ -87,7 +92,9 @@ export default function PoliciesProvider({ children }: Props) {
           (rule.sources ?? []).map(resolveGroup),
         ).then((ids) => ids.filter(Boolean) as string[]);
 
-    const destinations = rule.destinationResource
+    // CLOINK: policy-network-dest — non-peer resources/networks replace the
+    // group list, matching the editor's exclusivity rule.
+    const destinations = hasNonPeerDestinationTarget(rule)
       ? undefined
       : await Promise.all(
           (rule.destinations ?? []).map(resolveGroup),
@@ -96,6 +103,13 @@ export default function PoliciesProvider({ children }: Props) {
     const destinationResource = rule.destinationResource
       ? { id: resource.id, type: resource.type }
       : undefined;
+    const destinationResources = rule.destination_resources?.map((target) =>
+      target.id === resource.name ||
+      target.id === resource.address ||
+      normalizeHostCIDR(target.id) === resource.address
+        ? { id: resource.id, type: resource.type }
+        : target,
+    );
 
     return createPolicy({
       ...policy,
@@ -108,6 +122,9 @@ export default function PoliciesProvider({ children }: Props) {
           sources,
           destinations,
           destinationResource,
+          ...(rule.destination_resources !== undefined
+            ? { destination_resources: destinationResources }
+            : {}),
         },
       ],
     } as Policy);
@@ -147,10 +164,16 @@ export default function PoliciesProvider({ children }: Props) {
         : [];
       // CLOINK: user-acl — a peer device may combine with groups; only a
       // non-peer resource (or a peer with no groups) replaces the group list.
+      // CLOINK: policy-network-dest — networks and multi-resource lists count
+      // as destination targets too.
+      const destinationResources = getRuleDestinationResources(rule);
+      const hasNonPeerDestination = hasNonPeerDestinationTarget(rule);
+      const hasPeerDestination = destinationResources.some(
+        (resource) => resource.type === "peer",
+      );
       if (
-        rule.destinationResource &&
-        (rule.destinationResource.type !== "peer" ||
-          !rule.destinations?.length)
+        hasNonPeerDestination ||
+        (hasPeerDestination && !rule.destinations?.length)
       ) {
         rule.destinations = null;
       }

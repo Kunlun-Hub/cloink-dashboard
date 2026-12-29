@@ -10,6 +10,8 @@ type Props = {
   onChange: (value: Direction) => void;
   className?: string;
   destinationResource?: PolicyRuleResource;
+  destinationResources?: PolicyRuleResource[];
+  destinationNetworks?: string[];
   protocol?: Protocol;
 };
 
@@ -21,6 +23,8 @@ export default function PolicyDirection({
   onChange,
   className,
   destinationResource,
+  destinationResources,
+  destinationNetworks,
   protocol,
 }: Readonly<Props>) {
   const toggleDirection = () => {
@@ -42,7 +46,11 @@ export default function PolicyDirection({
   }, [disabled, protocol]);
 
   const isNetworkResource =
-    !!destinationResource && destinationResource?.type !== "peer";
+    (!!destinationResource && destinationResource?.type !== "peer") ||
+    (destinationNetworks?.length ?? 0) > 0 ||
+    (destinationResources ?? []).some(
+      (resource) => resource.type !== "peer",
+    );
 
   const topBadgeClass = useMemo(() => {
     if (isNetworkResource) return "blueDark";

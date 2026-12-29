@@ -21,6 +21,10 @@ import {
   AccessControlUpdateModal,
   PolicyDestinationScope,
 } from "@/modules/access-control/AccessControlModal";
+import {
+  getRuleDestinationNetworks,
+  getRuleDestinationResources,
+} from "@/modules/access-control/policyTargets";
 import AgentPolicyModal from "@/modules/agent-network/AgentPolicyModal";
 import AIProviderModal, {
   MASKED_API_KEY,
@@ -615,8 +619,10 @@ export function ControlCenterPolicyProvider({
       destNodeIds.push(nodeId);
     }
 
-    const destResource = rule.destinationResource;
-    if (destResource?.id) {
+    // CLOINK: policy-network-dest — draw every destination resource target
+    // (the new list plus any legacy single resource).
+    getRuleDestinationResources(rule).forEach((destResource) => {
+      if (!destResource?.id) return;
       if (destResource.type === "peer") {
         const peer = peers?.find((p) => p.id === destResource.id);
         if (peer) {
@@ -672,7 +678,14 @@ export function ControlCenterPolicyProvider({
           destNodeIds.push(`resource-${destResource.id}`);
         }
       }
-    }
+    });
+
+    // CLOINK: policy-network-dest — point at a carried network frame when one
+    // exists for a whole-network destination target.
+    getRuleDestinationNetworks(rule).forEach((networkId) => {
+      const nodeId = `network-${networkId}`;
+      if (findNode(nodeId)) destNodeIds.push(nodeId);
+    });
 
     const allExistingNodes = [...sourceNodeIds, ...destNodeIds]
       .map((id) => findNode(id))

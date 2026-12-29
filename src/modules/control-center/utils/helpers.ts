@@ -10,6 +10,10 @@ import { Group } from "@/interfaces/Group";
 import { Network, NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
 import { Policy } from "@/interfaces/Policy";
+import {
+  getRuleDestinationNetworks,
+  getRuleDestinationResources,
+} from "@/modules/access-control/policyTargets";
 
 // crypto.randomUUID is missing in non-secure contexts and older Safari.
 export const draftUid = () =>
@@ -150,12 +154,23 @@ export const getResourcePolicyByGroups = (
   });
 };
 
-// Counts a direct destinationResource and a destination group the resource is in.
+// Counts direct destination resources/networks and destination groups the
+// resources belong to.
 export const getPoliciesTargetingResources = (
   resources: NetworkResource[],
   policies: Policy[],
+  networks?: Network[],
 ): Policy[] => {
   const resourceIds = new Set(resources.map((r) => r.id).filter(Boolean));
+  const resourceNetworkIds = new Set<string>();
+  resources.forEach((resource) => {
+    if (resource.network_id) resourceNetworkIds.add(resource.network_id);
+    networks?.forEach((network) => {
+      if (network.resources?.includes(resource.id)) {
+        if (network.id) resourceNetworkIds.add(network.id);
+      }
+    });
+  });
   const groupIds = new Set(
     resources.flatMap((r) =>
       ((r.groups ?? []) as (Group | string)[])
@@ -166,8 +181,15 @@ export const getPoliciesTargetingResources = (
   return policies.filter((policy) => {
     const rule = policy.rules?.[0];
     if (!rule) return false;
-    const destResource = rule.destinationResource;
-    if (destResource?.id && resourceIds.has(destResource.id)) return true;
+    const destResources = getRuleDestinationResources(rule);
+    if (destResources.some((resource) => resourceIds.has(resource.id))) {
+      return true;
+    }
+    // CLOINK: policy-network-dest — network targets cover every resource in it.
+    const destNetworks = getRuleDestinationNetworks(rule);
+    if (destNetworks.some((networkId) => resourceNetworkIds.has(networkId))) {
+      return true;
+    }
     const destinations = (rule.destinations ?? []) as (Group | string)[];
     return destinations.some((d) =>
       groupIds.has(typeof d === "string" ? d : d.id ?? ""),
@@ -466,9 +488,14 @@ export const getPolicyRegroupUpdates = (
     if (!policy || !rule) return;
     const sourceGrouped =
       !!rule.sourceResource && groupedIds.has(rule.sourceResource.id);
-    const destGrouped =
-      !!rule.destinationResource && groupedIds.has(rule.destinationResource.id);
+    const destinationTargets = getRuleDestinationResources(rule);
+    const destGrouped = destinationTargets.some((resource) =>
+      groupedIds.has(resource.id),
+    );
     if (!sourceGrouped && !destGrouped) return;
+    const remainingDestinationResources = (rule.destination_resources ?? []).filter(
+      (resource) => !groupedIds.has(resource.id),
+    );
     updates.push({
       ...policy,
       rules: [
@@ -477,9 +504,14 @@ export const getPolicyRegroupUpdates = (
           sources: sourceGrouped ? [group] : rule.sources,
           sourceResource: sourceGrouped ? undefined : rule.sourceResource,
           destinations: destGrouped ? [group] : rule.destinations,
-          destinationResource: destGrouped
-            ? undefined
-            : rule.destinationResource,
+          destinationResource:
+            destGrouped && rule.destinationResource &&
+            groupedIds.has(rule.destinationResource.id)
+              ? undefined
+              : rule.destinationResource,
+          ...(rule.destination_resources !== undefined
+            ? { destination_resources: remainingDestinationResources }
+            : {}),
         },
         ...(policy.rules?.slice(1) ?? []),
       ],
@@ -501,10 +533,12 @@ const policyComplete = (
     (rule.sources?.length ?? 0) > 0 ||
     (rule.sources_users?.length ?? 0) > 0 ||
     !!rule.sourceResource;
+  const destinationResources = getRuleDestinationResources(rule);
   const hasDestination =
     (rule.destinations?.length ?? 0) > 0 ||
     (rule.destinations_users?.length ?? 0) > 0 ||
-    !!rule.destinationResource;
+    destinationResources.length > 0 ||
+    getRuleDestinationNetworks(rule).length > 0;
   const isOkResource = (r?: { id: string }) => {
     if (!r?.id) return true;
     if (r.id.startsWith("draft-")) return !peerMustBeInstalled;
@@ -518,7 +552,7 @@ const policyComplete = (
     hasSource &&
     hasDestination &&
     isOkResource(rule.sourceResource) &&
-    isOkResource(rule.destinationResource)
+    destinationResources.every((resource) => isOkResource(resource))
   );
 };
 
@@ -851,23 +885,30 @@ export function orderFrameResources(
   resources: NetworkResource[],
   networkPolicyIds: string[] | undefined,
   policies: Policy[] | undefined,
+  networkId?: string,
 ): NetworkResource[] {
   const relevant = (policies ?? []).filter((p) =>
     (networkPolicyIds ?? []).includes(p.id ?? ""),
   );
   const directTargets = new Set<string>();
   const destGroupIds = new Set<string>();
+  let targetsWholeNetwork = false;
   relevant.forEach((p) => {
     const rule = p.rules?.[0];
     if (!rule) return;
-    const dr = rule.destinationResource as { id?: string } | undefined;
-    if (dr?.id) directTargets.add(dr.id);
+    getRuleDestinationResources(rule).forEach((target) => {
+      if (target.id) directTargets.add(target.id);
+    });
+    if (networkId && getRuleDestinationNetworks(rule).includes(networkId)) {
+      targetsWholeNetwork = true;
+    }
     ((rule.destinations as (Group | string)[]) ?? []).forEach((g) => {
       const id = typeof g === "string" ? g : g?.id;
       if (id) destGroupIds.add(id);
     });
   });
   const isTargeted = (r: NetworkResource) =>
+    targetsWholeNetwork ||
     directTargets.has(r.id) ||
     ((r.groups ?? []) as (Group | string)[]).some((g) =>
       destGroupIds.has(typeof g === "string" ? g : g?.id ?? ""),

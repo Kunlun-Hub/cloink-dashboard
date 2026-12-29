@@ -303,3 +303,180 @@ describe("useAccessControl user based sides", () => {
     expect(payload.rules[0]).not.toHaveProperty("destinations_users");
   });
 });
+
+describe("useAccessControl destination networks and resources", () => {
+  beforeEach(() => {
+    mocks.post.mockClear();
+    mocks.updatePolicy.mockClear();
+    mocks.notify.mockClear();
+  });
+  afterEach(cleanup);
+
+  const legacyResourcePolicy: Policy = {
+    ...policyWithUsers,
+    rules: [
+      {
+        ...policyWithUsers.rules[0],
+        sourceResource: { id: "peer-src", type: "peer" },
+        destinationResource: { id: "res-legacy", type: "host" },
+      },
+    ],
+  };
+
+  it("saves multiple destination resources as destination_resources", async () => {
+    const { result } = renderHook(() => useAccessControl());
+
+    act(() => {
+      result.current.setSourceGroups([
+        { id: "grp-devs", name: "Developers" } as Group,
+      ]);
+      result.current.setDestinationResources([
+        { id: "res-1", type: "host" },
+        { id: "res-2", type: "domain" },
+      ]);
+    });
+
+    await act(async () => {
+      await result.current.submit();
+    });
+
+    const payload = mocks.post.mock.calls[0][0] as Policy;
+    const rule = payload.rules[0];
+    expect(rule.destination_resources).toEqual([
+      { id: "res-1", type: "host" },
+      { id: "res-2", type: "domain" },
+    ]);
+    expect(rule.destination_networks).toEqual([]);
+    expect(rule.destinationResource).toBeUndefined();
+    expect(rule.destinations).toBeUndefined();
+  });
+
+  it("saves selected networks as destination_networks", async () => {
+    const { result } = renderHook(() => useAccessControl());
+
+    act(() => {
+      result.current.setSourceGroups([
+        { id: "grp-devs", name: "Developers" } as Group,
+      ]);
+      result.current.setDestinationNetworks(["net-1", "net-2"]);
+    });
+
+    await act(async () => {
+      await result.current.submit();
+    });
+
+    const payload = mocks.post.mock.calls[0][0] as Policy;
+    expect(payload.rules[0].destination_networks).toEqual(["net-1", "net-2"]);
+    expect(payload.rules[0].destination_resources).toEqual([]);
+    expect(payload.rules[0].destinations).toBeUndefined();
+  });
+
+  it("keeps a loaded legacy destinationResource on save without duplicating it", async () => {
+    const { result } = renderHook(() =>
+      useAccessControl({ policy: legacyResourcePolicy }),
+    );
+
+    expect(result.current.destinationResources).toEqual([
+      { id: "res-legacy", type: "host" },
+    ]);
+    expect(result.current.destinationNetworks).toEqual([]);
+
+    await act(async () => {
+      await result.current.submit();
+    });
+
+    const [, payload] = mocks.updatePolicy.mock.calls[0] as [Policy, Policy];
+    expect(payload.rules[0].destinationResource).toEqual({
+      id: "res-legacy",
+      type: "host",
+    });
+    expect(payload.rules[0].destination_resources).toEqual([]);
+    expect(payload.rules[0].sourceResource).toEqual({
+      id: "peer-src",
+      type: "peer",
+    });
+  });
+
+  it("preserves the legacy field while adding new resources alongside it", async () => {
+    const { result } = renderHook(() =>
+      useAccessControl({ policy: legacyResourcePolicy }),
+    );
+
+    act(() => {
+      result.current.setDestinationResources((previous) => [
+        ...previous,
+        { id: "res-new", type: "subnet" },
+      ]);
+      result.current.setDestinationNetworks(["net-9"]);
+    });
+
+    await act(async () => {
+      await result.current.submit();
+    });
+
+    const [, payload] = mocks.updatePolicy.mock.calls[0] as [Policy, Policy];
+    expect(payload.rules[0].destinationResource).toEqual({
+      id: "res-legacy",
+      type: "host",
+    });
+    expect(payload.rules[0].destination_resources).toEqual([
+      { id: "res-new", type: "subnet" },
+    ]);
+    expect(payload.rules[0].destination_networks).toEqual(["net-9"]);
+  });
+
+  it("drops the legacy field when the legacy resource is deselected", async () => {
+    const { result } = renderHook(() =>
+      useAccessControl({ policy: legacyResourcePolicy }),
+    );
+
+    act(() => {
+      result.current.setDestinationResources([]);
+    });
+
+    await act(async () => {
+      await result.current.submit();
+    });
+
+    const [, payload] = mocks.updatePolicy.mock.calls[0] as [Policy, Policy];
+    expect(payload.rules[0].destinationResource).toBeUndefined();
+    expect(payload.rules[0].destination_resources).toEqual([]);
+  });
+
+  it("marks resource/network destinations as resource-only and forces inbound", async () => {
+    const { result } = renderHook(() => useAccessControl());
+
+    act(() => {
+      result.current.setDestinationNetworks(["net-1"]);
+    });
+    expect(result.current.destinationHasResources).toBe(true);
+    expect(result.current.destinationOnlyResources).toBe(true);
+
+    // The effect forces one-way inbound for resource-only destinations.
+    await act(async () => {});
+    expect(result.current.direction).toBe("in");
+  });
+
+  it("prefills network destinations from a policy", () => {
+    const { result } = renderHook(() =>
+      useAccessControl({
+        policy: {
+          ...policyWithUsers,
+          rules: [
+            {
+              ...policyWithUsers.rules[0],
+              destination_networks: ["net-1"],
+              destination_resources: [{ id: "res-1", type: "host" }],
+            },
+          ],
+        },
+      }),
+    );
+
+    expect(result.current.destinationNetworks).toEqual(["net-1"]);
+    expect(result.current.destinationResources).toEqual([
+      { id: "res-1", type: "host" },
+    ]);
+    expect(result.current.destinationOnlyResources).toBe(true);
+  });
+});

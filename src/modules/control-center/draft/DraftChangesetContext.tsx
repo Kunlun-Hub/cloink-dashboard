@@ -1,5 +1,6 @@
 "use client";
 
+import { e2eHooksEnabled } from "@utils/netbird";
 import React, {
   createContext,
   useCallback,
@@ -8,15 +9,26 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Group } from "@/interfaces/Group";
 import { Permission } from "@/interfaces/Permission";
 import { Policy } from "@/interfaces/Policy";
-import { useI18n } from "@/i18n/I18nProvider";
+import {
+  getRuleDestinationNetworks,
+  getRuleDestinationResources,
+} from "@/modules/access-control/policyTargets";
 import type {
   ProviderConnectInput,
   ProviderUpdateInput,
 } from "@/modules/agent-network/AIProvidersProvider";
 import type { AgentPolicy } from "@/modules/agent-network/data/mockData";
+import { useAgentBusy } from "@/modules/assistant/hooks/useAgentBusy";
+import {
+  agentPolicyEntityKey,
+  markAssistantChanges,
+  policyEntityKey,
+  presentAssistantChanges,
+} from "@/modules/control-center/utils/assistant-changes";
 import {
   deletedGroupRefs,
   detachChangesFromDraftNetwork,
@@ -33,14 +45,6 @@ import {
   draftUid,
   isDraftPeerId,
 } from "@/modules/control-center/utils/helpers";
-import { e2eHooksEnabled } from "@utils/netbird";
-import { useAgentBusy } from "@/modules/assistant/hooks/useAgentBusy";
-import {
-  agentPolicyEntityKey,
-  markAssistantChanges,
-  policyEntityKey,
-  presentAssistantChanges,
-} from "@/modules/control-center/utils/assistant-changes";
 
 export {
   isEmptiedPolicy,
@@ -560,9 +564,16 @@ export const getChangeLabel = (
           .join(", ");
       const resourceWord = tr(t, "controlCenter.template.resource", "Resource");
       const source = rule?.sourceResource ? resourceWord : names(rule?.sources);
-      const destination = rule?.destinationResource
-        ? resourceWord
-        : names(rule?.destinations);
+      const destinationTargets = [
+        ...getRuleDestinationResources(rule),
+        ...getRuleDestinationNetworks(rule).map((id) => ({ id })),
+      ];
+      const destination =
+        destinationTargets.length > 0
+          ? destinationTargets.length === 1
+            ? resourceWord
+            : `${destinationTargets.length} ${resourceWord}`
+          : names(rule?.destinations);
       return {
         title:
           change.type === "create-policy"
@@ -1270,10 +1281,16 @@ export const getCanvasWarnings = (
       if (!rule) return;
       const hasBothSides =
         ((rule.sources?.length ?? 0) > 0 || !!rule.sourceResource) &&
-        ((rule.destinations?.length ?? 0) > 0 || !!rule.destinationResource);
+        ((rule.destinations?.length ?? 0) > 0 ||
+          getRuleDestinationResources(rule).length > 0 ||
+          getRuleDestinationNetworks(rule).length > 0);
       // Incomplete policies are visibly unfinished, so no warning is needed.
       if (!hasBothSides) return;
-      const refs = [rule.sourceResource, rule.destinationResource];
+      const refs = [
+        rule.sourceResource,
+        rule.destinationResource,
+        ...(rule.destination_resources ?? []),
+      ];
       const policyName =
         policy?.name ?? tr(t, "controlCenter.template.policy", "Policy");
       if (refs.some((r) => r?.id?.startsWith("draft-"))) {

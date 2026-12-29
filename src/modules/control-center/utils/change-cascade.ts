@@ -1,6 +1,10 @@
 import { Group } from "@/interfaces/Group";
 import { NetworkResource } from "@/interfaces/Network";
 import { Policy } from "@/interfaces/Policy";
+import {
+  getRuleDestinationNetworks,
+  getRuleDestinationResources,
+} from "@/modules/access-control/policyTargets";
 import type { AgentPolicy } from "@/modules/agent-network/data/mockData";
 // Types only: DraftChangesetContext imports the reducers below, so a value import
 // here would close the cycle.
@@ -38,7 +42,8 @@ export const isEmptiedPolicy = (policy: Policy) => {
   const hasDestination =
     (rule.destinations?.length ?? 0) > 0 ||
     (rule.destinations_users?.length ?? 0) > 0 ||
-    !!rule.destinationResource;
+    getRuleDestinationResources(rule).length > 0 ||
+    getRuleDestinationNetworks(rule).length > 0;
   return !hasSource || !hasDestination;
 };
 
@@ -322,6 +327,13 @@ export const clearPolicyResourceRef = (
       r.sourceResource?.id === refId ? undefined : r.sourceResource,
     destinationResource:
       r.destinationResource?.id === refId ? undefined : r.destinationResource,
+    ...(r.destination_resources !== undefined
+      ? {
+          destination_resources: r.destination_resources.filter(
+            (target) => target.id !== refId,
+          ),
+        }
+      : {}),
   })),
 });
 
@@ -341,10 +353,11 @@ const isTrackablePolicyChange = (c: DraftChange): boolean => {
     (Array.isArray(side) && side.length > 0) ||
     (Array.isArray(users) && users.length > 0) ||
     !!resource;
-  return (
-    hasSide(r.sources, r.sources_users, r.sourceResource) &&
-    hasSide(r.destinations, r.destinations_users, r.destinationResource)
-  );
+  const hasDestination =
+    hasSide(r.destinations, r.destinations_users, r.destinationResource) ||
+    (r.destination_resources?.length ?? 0) > 0 ||
+    (r.destination_networks?.length ?? 0) > 0;
+  return hasSide(r.sources, r.sources_users, r.sourceResource) && hasDestination;
 };
 
 const dropUntrackablePolicies = (changes: DraftChange[]): DraftChange[] =>
@@ -896,7 +909,10 @@ export function previewRemoveChange(
           c.policy.rules?.some(
             (r) =>
               r.sourceResource?.id === change.clientId ||
-              r.destinationResource?.id === change.clientId,
+              r.destinationResource?.id === change.clientId ||
+              r.destination_resources?.some(
+                (resource) => resource.id === change.clientId,
+              ),
           ),
       ).length;
       if (policyCount) pushPolicyEffect(policyCount);

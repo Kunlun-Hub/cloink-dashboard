@@ -7,7 +7,9 @@ import { CitySelector } from "@components/ui/CitySelector";
 import { CountrySelector } from "@components/ui/CountrySelector";
 import { UserSelector } from "@components/UserSelector";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useState } from "react";
 import type { Peer } from "@/interfaces/Peer";
+import type { PolicyRuleResource } from "@/interfaces/Policy";
 import {
   clickOpen,
   Controlled,
@@ -16,8 +18,13 @@ import {
   Stack,
   withAppProviders,
 } from "@/storybook/components";
-import { GROUP } from "@/storybook/fixtures";
-import { group, peers, users } from "@/storybook/fixtures";
+import { GROUP, NETWORK } from "@/storybook/fixtures";
+import {
+  group,
+  peers,
+  resources,
+  users,
+} from "@/storybook/fixtures";
 
 /* The selectors fetch groups, peers, users, routes and countries, and read
    permissions and groups from context, so every story gets the provider
@@ -133,6 +140,54 @@ export const GroupSelectorResourcesTabOpen: StoryObj = {
     "[data-testid=group-selector-dropdown]",
     undefined,
     "Office LAN",
+  ),
+};
+
+const DestinationTargetsSelector = () => {
+  const [selectedResources, setSelectedResources] = useState<
+    PolicyRuleResource[]
+  >([
+    { id: resources[0].id, type: resources[0].type },
+    { id: resources[1].id, type: resources[1].type },
+  ]);
+  const [selectedNetworks, setSelectedNetworks] = useState<string[]>([
+    NETWORK.office,
+  ]);
+  return (
+    <PeerGroupSelector
+      data-testid={"destination-targets-selector"}
+      values={[]}
+      onChange={() => {}}
+      saveGroupAssignments={false}
+      showResources
+      showNetworks
+      showPeers
+      selectedResources={selectedResources}
+      onSelectedResourcesChange={setSelectedResources}
+      selectedNetworks={selectedNetworks}
+      onSelectedNetworksChange={setSelectedNetworks}
+    />
+  );
+};
+
+export const DestinationTargets: StoryObj = {
+  render: () => (
+    <div className={"w-[560px]"}>
+      <DestinationTargetsSelector />
+    </div>
+  ),
+};
+
+export const DestinationTargetsOpen: StoryObj = {
+  render: () => (
+    <div className={"w-[560px]"}>
+      <DestinationTargetsSelector />
+    </div>
+  ),
+  play: clickOpen(
+    "[data-testid=destination-targets-selector]",
+    undefined,
+    "Berlin Office",
   ),
 };
 

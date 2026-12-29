@@ -226,6 +226,16 @@ export function useDeployChangeset() {
     const resolvers: RequestResolvers = {
       resolveGroupIds,
       resolveResource,
+      resolveNetworkRef: (networkId) => {
+        if (!networkId.startsWith("new-")) return networkId;
+        const mapped = networkClientMap.get(networkId);
+        if (!mapped) {
+          throw new Error(
+            t("controlCenter.deploy.missingNetwork", { name: networkId }),
+          );
+        }
+        return mapped;
+      },
       resolveNetworkId,
       // The id is the unambiguous half of the name-or-id union, so it is tried FIRST.
       // previewResolvers resolves in the same order: the code view is what the user approves.

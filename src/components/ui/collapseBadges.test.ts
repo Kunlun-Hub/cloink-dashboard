@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   BADGE_LIMITS,
   collapseBadges,
+  collapseTargetBadges,
 } from "@/components/ui/collapseBadges";
 
 const groups = (count: number) =>
@@ -56,5 +57,23 @@ describe("collapseBadges", () => {
 
     expect(result.hiddenCount).toBe(9);
     expect(names).toHaveLength(result.hiddenCount);
+  });
+});
+
+describe("collapseTargetBadges", () => {
+  it("shows all targets when there is nothing to collapse", () => {
+    expect(collapseTargetBadges(["net-1", "res-1"], 2)).toEqual({
+      visible: ["net-1", "res-1"],
+      hidden: [],
+      hiddenCount: 0,
+    });
+  });
+
+  it("collapses targets past the limit and keeps the hidden ones", () => {
+    expect(collapseTargetBadges(["a", "b", "c", "d"], 2)).toEqual({
+      visible: ["a", "b"],
+      hidden: ["c", "d"],
+      hiddenCount: 2,
+    });
   });
 });

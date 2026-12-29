@@ -1,7 +1,8 @@
 import useFetchApi from "@utils/api";
+import { usesStandardSSHPort } from "@utils/version";
 import { Peer } from "@/interfaces/Peer";
 import { Policy } from "@/interfaces/Policy";
-import { usesStandardSSHPort } from "@utils/version";
+import { getRuleDestinationResources } from "@/modules/access-control/policyTargets";
 
 export const usePeerSSHPolicyCheck = (peer?: Peer) => {
   const { data: policies, isLoading } = useFetchApi<Policy[]>(
@@ -22,8 +23,9 @@ export const usePeerSSHPolicyCheck = (peer?: Peer) => {
     if (rule.protocol === "icmp" || rule.protocol === "udp") return false;
 
     // Check resource and groups
-    const isPeerInDestinationResource =
-      rule.destinationResource?.id === peer?.id;
+    const isPeerInDestinationResource = getRuleDestinationResources(
+      rule,
+    ).some((resource) => resource.id === peer?.id);
     const isPeerInDestinationGroup =
       rule.destinations?.some((group) => {
         const groupId = typeof group === "string" ? group : group?.id;

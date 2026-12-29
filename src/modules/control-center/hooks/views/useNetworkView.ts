@@ -3,6 +3,10 @@ import { sortBy } from "lodash";
 import { useMemo } from "react";
 import { Group } from "@/interfaces/Group";
 import { Policy } from "@/interfaces/Policy";
+import {
+  getRuleDestinationNetworks,
+  getRuleDestinationResources,
+} from "@/modules/access-control/policyTargets";
 import { useCanvasState } from "@/modules/control-center/contexts/ControlCenterContext";
 import { useControlCenterData } from "@/modules/control-center/hooks/useControlCenterData";
 import { applyDrilledLayout } from "@/modules/control-center/utils/drilled-layout";
@@ -123,6 +127,7 @@ export function useNetworkView() {
         .filter(Boolean) as NonNullable<typeof networkResources>,
       network.policies,
       effectivePolicies,
+      network.id,
     );
 
     resources.forEach((resource) => {
@@ -142,7 +147,13 @@ export function useNetworkView() {
       // The group sweep below only covers group-mediated policies.
       (effectivePolicies ?? []).forEach((policy) => {
         if (!networkPolicies.includes(policy.id || "")) return;
-        if (policy.rules?.[0]?.destinationResource?.id !== resource.id) return;
+        const rule = policy.rules?.[0];
+        if (
+          !getRuleDestinationResources(rule).some(
+            (target) => target.id === resource.id,
+          )
+        )
+          return;
         addEdge(allEdges, {
           id: `policy-${policy.id}-resource-${resource.id}`,
           source: `policy-${policy.id}`,
@@ -288,10 +299,16 @@ export function useNetworkView() {
       });
       const directTargetIds = new Set<string>();
       networkPolicyObjs.forEach((po) => {
-        const dr = po.rules?.[0]?.destinationResource as
-          | { id?: string }
-          | undefined;
-        if (dr?.id) directTargetIds.add(dr.id);
+        const rule = po.rules?.[0];
+        getRuleDestinationResources(rule).forEach((target) => {
+          if (target.id) directTargetIds.add(target.id);
+        });
+        if (
+          network.id &&
+          getRuleDestinationNetworks(rule).includes(network.id)
+        ) {
+          (network.resources ?? []).forEach((rid) => directTargetIds.add(rid));
+        }
       });
       const foldedResources = childResources.filter(
         (r) =>
@@ -302,6 +319,7 @@ export function useNetworkView() {
         foldedResources,
         network.policies,
         policiesOverride ?? policies,
+        network.id,
       );
 
       // Seed the same grid the reconciling layout produces, or every frame

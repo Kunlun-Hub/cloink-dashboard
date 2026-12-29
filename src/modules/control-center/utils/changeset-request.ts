@@ -8,6 +8,10 @@ import { Peer } from "@/interfaces/Peer";
 import { Policy, PolicyRuleResource } from "@/interfaces/Policy";
 import { PostureCheck } from "@/interfaces/PostureCheck";
 import {
+  getRuleDestinationResources,
+  hasNonPeerDestinationTarget,
+} from "@/modules/access-control/policyTargets";
+import {
   CreateGroupChange,
   CreateNetworkChange,
   CreateResourceChange,
@@ -65,6 +69,7 @@ export function idPlaceholder(kind: string, label?: string): string {
 export interface RequestResolvers {
   resolveGroupIds: (list?: (Group | string)[] | null) => string[] | undefined;
   resolveResource: (r?: PolicyRuleResource) => PolicyRuleResource | undefined;
+  resolveNetworkRef: (networkId: string) => string;
   resolveNetworkId: (change: {
     networkId?: string;
     networkClientId?: string;
@@ -126,10 +131,18 @@ export function policyRequestBody(
         !rule.sourceResource ||
         (rule.sourceResource.type === "peer" &&
           (rule.sources?.length ?? 0) > 0);
-      const includeDestinationGroups =
-        !rule.destinationResource ||
-        (rule.destinationResource.type === "peer" &&
-          (rule.destinations?.length ?? 0) > 0);
+      // CLOINK: policy-network-dest — networks and non-peer resource targets
+      // replace destination groups; a peer target may still combine with them.
+      const destinationTargets = getRuleDestinationResources(rule);
+      const hasNonPeerDestination = hasNonPeerDestinationTarget(rule);
+      const hasPeerDestination = destinationTargets.some(
+        (resource) => resource.type === "peer",
+      );
+      const includeDestinationGroups = hasNonPeerDestination
+        ? false
+        : hasPeerDestination
+          ? (rule.destinations?.length ?? 0) > 0
+          : true;
       const userFields = isSsh
         ? {}
         : {
@@ -155,6 +168,23 @@ export function policyRequestBody(
           : undefined,
         sourceResource: r.resolveResource(rule.sourceResource),
         destinationResource: r.resolveResource(rule.destinationResource),
+        ...(rule.destination_resources !== undefined
+          ? {
+              destination_resources: rule.destination_resources.flatMap(
+                (resource) => {
+                  const resolved = r.resolveResource(resource);
+                  return resolved ? [resolved] : [];
+                },
+              ),
+            }
+          : {}),
+        ...(rule.destination_networks !== undefined
+          ? {
+              destination_networks: rule.destination_networks.map((networkId) =>
+                r.resolveNetworkRef(networkId),
+              ),
+            }
+          : {}),
         ports: isSsh ? ["22"] : rule.ports,
         port_ranges: isSsh ? [] : rule.port_ranges,
         authorized_groups: isSsh ? authorizedGroups : undefined,
@@ -375,9 +405,12 @@ export function previewResolvers(live: LiveData = {}): RequestResolvers {
     (live.groups ?? []).map((g) => g.id).filter(Boolean) as string[],
   );
   const draftResourceNames = new Map<string, string>();
+  const draftNetworkNames = new Map<string, string>();
   live.draftChanges?.forEach((c) => {
     if (c.type === "create-resource")
       draftResourceNames.set(c.clientId, c.name);
+    if (c.type === "create-network")
+      draftNetworkNames.set(c.clientId, c.name);
   });
 
   const resolveGroupRef = (ref: string) => {
@@ -399,6 +432,10 @@ export function previewResolvers(live: LiveData = {}): RequestResolvers {
         type: r.type,
       };
     },
+    resolveNetworkRef: (networkId) =>
+      networkId.startsWith("new-")
+        ? idPlaceholder("NETWORK", draftNetworkNames.get(networkId))
+        : networkId,
     resolveNetworkId: (change) =>
       change.networkId ?? idPlaceholder("NETWORK", change.networkName),
     groupIdForRef: resolveGroupRef,
