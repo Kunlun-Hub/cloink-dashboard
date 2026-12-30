@@ -44,6 +44,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import AccessControlIcon from "@/assets/icons/AccessControlIcon";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useUsers } from "@/contexts/UsersProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Group } from "@/interfaces/Group";
 import { NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
@@ -54,7 +55,6 @@ import { SSHAuthorizedGroups } from "@/modules/access-control/ssh/SSHAuthorizedG
 import { useAccessControl } from "@/modules/access-control/useAccessControl";
 import { PostureCheckTab } from "@/modules/posture-checks/ui/PostureCheckTab";
 import { PostureCheckTabTrigger } from "@/modules/posture-checks/ui/PostureCheckTabTrigger";
-import { useI18n } from "@/i18n/I18nProvider";
 
 type Props = {
   children?: React.ReactNode;
@@ -72,6 +72,7 @@ type UpdateModalProps = {
   allowEditPeers?: boolean;
   additionalPeers?: Peer[];
   additionalResources?: NetworkResource[];
+  hiddenNetworkIds?: string[];
 };
 
 export default function AccessControlModal({ children }: Readonly<Props>) {
@@ -97,6 +98,7 @@ export function AccessControlUpdateModal({
   allowEditPeers,
   additionalPeers,
   additionalResources,
+  hiddenNetworkIds,
 }: Readonly<UpdateModalProps>) {
   return (
     <Modal open={open} onOpenChange={onOpenChange} key={open ? 1 : 0}>
@@ -114,6 +116,7 @@ export function AccessControlUpdateModal({
           allowEditPeers={allowEditPeers}
           additionalPeers={additionalPeers}
           additionalResources={additionalResources}
+          hiddenNetworkIds={hiddenNetworkIds}
         />
       )}
     </Modal>
@@ -137,6 +140,7 @@ type ModalProps = {
   initialPorts?: number[];
   initialSourceResource?: PolicyRuleResource;
   initialDestinationResource?: PolicyRuleResource;
+  hiddenNetworkIds?: string[];
   initialTab?: string;
   disableDestinationSelector?: boolean;
   additionalResources?: NetworkResource[];
@@ -170,6 +174,7 @@ export function AccessControlModalContent({
   initialPorts,
   initialSourceResource,
   initialDestinationResource,
+  hiddenNetworkIds,
   initialTab,
   disableDestinationSelector = false,
   additionalResources,
@@ -214,7 +219,10 @@ export function AccessControlModalContent({
     sourceResource,
     setSourceResource,
     destinationResource,
-    setDestinationResource,
+    destinationResources,
+    setDestinationResources,
+    destinationNetworks,
+    setDestinationNetworks,
     portRanges,
     setPortRanges,
     hasPortSupport,
@@ -253,6 +261,8 @@ export function AccessControlModalContent({
     const hasDestination =
       destinationGroups.length > 0 ||
       destinationUsers.length > 0 ||
+      destinationResources.length > 0 ||
+      destinationNetworks.length > 0 ||
       !!destinationResource;
     return hasSource && hasDestination;
   }, [
@@ -260,6 +270,8 @@ export function AccessControlModalContent({
     sourceUsers,
     destinationGroups,
     destinationUsers,
+    destinationResources,
+    destinationNetworks,
     destinationResource,
     sourceResource,
   ]);
@@ -434,6 +446,8 @@ export function AccessControlModalContent({
                 disabled={destinationOnlyResources || !!destinationScope}
                 protocol={protocol}
                 destinationResource={destinationResource}
+                destinationResources={destinationResources}
+                destinationNetworks={destinationNetworks}
               />
 
               <div className={"w-full self-start"}>
@@ -450,6 +464,9 @@ export function AccessControlModalContent({
                   placeholder={t("accessControl.selectDestinations")}
                   showRoutes={true}
                   showResources={protocol !== "netbird-ssh"}
+                  showNetworks={
+                    protocol !== "netbird-ssh" && !destinationScope
+                  }
                   showPeers={!destinationScope}
                   resourceIds={destinationScope?.resourceIds}
                   groupIds={destinationScope?.groupIds}
@@ -466,8 +483,11 @@ export function AccessControlModalContent({
                   }
                   selectedUsers={destinationUsers}
                   onSelectedUsersChange={setDestinationUsers}
-                  resource={destinationResource}
-                  onResourceChange={setDestinationResource}
+                  selectedResources={destinationResources}
+                  onSelectedResourcesChange={setDestinationResources}
+                  selectedNetworks={destinationNetworks}
+                  onSelectedNetworksChange={setDestinationNetworks}
+                  hiddenNetworkIds={hiddenNetworkIds}
                   additionalPeers={additionalPeers}
                   saveGroupAssignments={useSave}
                   additionalResources={additionalResources}

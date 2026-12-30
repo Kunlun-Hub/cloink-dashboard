@@ -121,11 +121,21 @@ export function usePlaceholderUpgrade() {
         };
         const sourceResource = remap(rule.sourceResource);
         const destinationResource = remap(rule.destinationResource);
+        const destinationResources = rule.destination_resources?.map(
+          (resource) => remap(resource)!,
+        );
         if (!changed) return;
         policyUpdates.push({
           ...policy,
           rules: [
-            { ...rule, sourceResource, destinationResource },
+            {
+              ...rule,
+              sourceResource,
+              destinationResource,
+              ...(rule.destination_resources !== undefined
+                ? { destination_resources: destinationResources }
+                : {}),
+            },
             ...(policy.rules?.slice(1) ?? []),
           ],
         });

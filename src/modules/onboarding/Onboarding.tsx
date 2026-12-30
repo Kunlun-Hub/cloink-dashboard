@@ -18,10 +18,12 @@ import {
   useMatomoStep,
 } from "@/cloud/analytics/MatomoProvider";
 import { HubspotFormField } from "@/contexts/AnalyticsProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Group } from "@/interfaces/Group";
 import { Network, NetworkResource, NetworkRouter } from "@/interfaces/Network";
 import type { Peer } from "@/interfaces/Peer";
 import { Policy } from "@/interfaces/Policy";
+import { hasRuleDestinationTargets } from "@/modules/access-control/policyTargets";
 import { OnboardingAddResource } from "@/modules/onboarding/networks/OnboardingAddResource";
 import { OnboardingAddRoutingPeer } from "@/modules/onboarding/networks/OnboardingAddRoutingPeer";
 import { OnboardingAddUserDevice } from "@/modules/onboarding/networks/OnboardingAddUserDevice";
@@ -35,7 +37,6 @@ import { OnboardingExplainDefaultPolicy } from "@/modules/onboarding/p2p/Onboard
 import { OnboardingFirstDevice } from "@/modules/onboarding/p2p/OnboardingFirstDevice";
 import { OnboardingSecondDevice } from "@/modules/onboarding/p2p/OnboardingSecondDevice";
 import { OnboardingTestP2P } from "@/modules/onboarding/p2p/OnboardingTestP2P";
-import { useI18n } from "@/i18n/I18nProvider";
 
 export interface OnboardingState {
   intent: Intent;
@@ -221,7 +222,7 @@ export const Onboarding = ({
           {
             ...rule,
             sources: sources || [],
-            destinations: rule.destinationResource
+            destinations: hasRuleDestinationTargets(rule)
               ? undefined
               : destinations || [],
           },

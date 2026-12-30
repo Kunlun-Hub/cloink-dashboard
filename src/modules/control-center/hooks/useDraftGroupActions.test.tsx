@@ -1029,3 +1029,118 @@ describe("removing a draft group a resource card still lists", () => {
     expect(nodes.find((n) => n.id === "resource-new-2")).toBe(unrelated);
   });
 });
+
+describe("deleting a network strips destination_networks from policies", () => {
+  const netNode = (over: Record<string, unknown> = {}) =>
+    ({
+      id: "network-n1",
+      type: "networkNode",
+      position: { x: 0, y: 0 },
+      data: {
+        frame: true,
+        network: { id: "n1", name: "Net", resources: ["r1"] },
+        ...over,
+      },
+    }) as unknown as Node;
+
+  const childResource = () =>
+    ({
+      id: "resource-r1",
+      type: "resourceNode",
+      parentId: "network-n1",
+      position: { x: 0, y: 0 },
+      data: {
+        resource: { id: "r1", name: "R", address: "10.0.0.1", enabled: true },
+      },
+    }) as unknown as Node;
+
+  const policyNode = (rule: Record<string, unknown>, id = "P") =>
+    ({
+      id: `policy-${id}`,
+      type: "policyNode",
+      position: { x: 0, y: 0 },
+      data: {
+        policy: {
+          id,
+          name: id,
+          enabled: true,
+          rules: [
+            {
+              name: id,
+              enabled: true,
+              sources: [{ id: "g-src", name: "Src" }],
+              destinations: [],
+              ...rule,
+            },
+          ],
+        },
+      },
+    }) as unknown as Node;
+
+  it("removes only the deleted network from a policy that still has another target", async () => {
+    nodes = [
+      netNode(),
+      childResource(),
+      policyNode({ destination_networks: ["n1", "n2"] }),
+    ];
+    const { result } = renderHook(() => useDraftGroupActions());
+    act(() => result.current.removeNodeWithEdges("network-n1"));
+    await flushStrips();
+
+    expect(updateDraftPolicy).toHaveBeenCalledTimes(1);
+    expect(
+      updateDraftPolicy.mock.calls[0][0].rules[0].destination_networks,
+    ).toEqual(["n2"]);
+  });
+
+  it("records a deletion when the network was the policy's only destination", async () => {
+    nodes = [
+      netNode(),
+      childResource(),
+      policyNode({ destination_networks: ["n1"] }),
+    ];
+    const { result } = renderHook(() => useDraftGroupActions());
+    act(() => result.current.removeNodeWithEdges("network-n1"));
+    await flushStrips();
+
+    expect(trackUpdatePolicy).toHaveBeenCalledTimes(1);
+    expect(
+      trackUpdatePolicy.mock.calls[0][0].policy.rules[0].destination_networks,
+    ).toEqual([]);
+    expect(updateDraftPolicy).toHaveBeenCalledTimes(1);
+  });
+
+  it("also strips an off-canvas live policy referencing the deleted network", async () => {
+    livePolicies = [
+      {
+        id: "live-p",
+        name: "Live",
+        enabled: true,
+        rules: [
+          {
+            name: "Live",
+            enabled: true,
+            sources: [{ id: "g-src", name: "Src" }],
+            destinations: [],
+            destination_networks: ["n1"],
+          },
+        ],
+      },
+    ];
+    nodes = [netNode(), childResource()];
+    const { result } = renderHook(() => useDraftGroupActions());
+    act(() => result.current.removeNodeWithEdges("network-n1"));
+    await flushStrips();
+
+    expect(trackUpdatePolicy).toHaveBeenCalledWith({
+      policyId: "live-p",
+      policy: expect.objectContaining({
+        rules: [
+          expect.objectContaining({
+            destination_networks: [],
+          }),
+        ],
+      }),
+    });
+  });
+});

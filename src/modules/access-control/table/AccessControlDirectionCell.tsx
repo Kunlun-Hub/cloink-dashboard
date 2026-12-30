@@ -3,6 +3,7 @@ import React, { useMemo } from "react";
 import LongArrowBidirectionalIcon from "@/assets/icons/LongArrowBidirectionalIcon";
 import LongArrowLeftIcon from "@/assets/icons/LongArrowLeftIcon";
 import { Policy } from "@/interfaces/Policy";
+import { hasNonPeerDestinationTarget } from "@/modules/access-control/policyTargets";
 
 type Props = {
   policy: Policy;
@@ -16,9 +17,7 @@ export default function AccessControlDirectionCell({
   }, [policy]);
 
   const bidirectional = firstRule ? firstRule.bidirectional : false;
-  const isSingleResource =
-    !!firstRule?.destinationResource &&
-    firstRule?.destinationResource?.type !== "peer";
+  const isSingleResource = hasNonPeerDestinationTarget(firstRule);
 
   return (
     <div className={"flex h-full"}>

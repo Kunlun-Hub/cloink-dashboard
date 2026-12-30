@@ -3,10 +3,14 @@ import { orderBy, sortBy } from "lodash";
 import { useEffect, useRef } from "react";
 import { Group } from "@/interfaces/Group";
 import { Network, NetworkResource } from "@/interfaces/Network";
+import {
+  getRuleDestinationNetworks,
+  getRuleDestinationResources,
+} from "@/modules/access-control/policyTargets";
 import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
-import { useDraftChangeset } from "@/modules/control-center/draft/DraftChangesetContext";
 import { useCanvasState } from "@/modules/control-center/contexts/ControlCenterContext";
 import { useControlCenterPolicy } from "@/modules/control-center/contexts/ControlCenterPolicyModals";
+import { useDraftChangeset } from "@/modules/control-center/draft/DraftChangesetContext";
 import {
   CanvasTool,
   useDraftMode,
@@ -352,8 +356,10 @@ export function useDraft() {
           });
         });
 
-        const destResource = rule.destinationResource;
-        if (destResource?.id) {
+        // CLOINK: policy-network-dest — draw every destination resource target
+        // (the new list plus any legacy single resource).
+        getRuleDestinationResources(rule).forEach((destResource) => {
+          if (!destResource?.id) return;
           if (destResource.type === "peer") {
             const peer = peerById.get(destResource.id);
             if (peer) {
@@ -410,7 +416,7 @@ export function useDraft() {
               });
             }
           }
-        }
+        });
       });
 
       // Carry over entities visible in the live view even without policies so
@@ -503,6 +509,7 @@ export function useDraft() {
             .filter(Boolean) as NonNullable<typeof networkResources>,
           network.policies,
           policies,
+          network.id,
         ).filter(
           (r) =>
             nodeIds.has(`resource-${r.id}`) || !groupedResourceIds.has(r.id),
@@ -560,6 +567,62 @@ export function useDraft() {
         ? networks?.find((n) => n.id === selectedNetwork)
         : undefined;
       if (drilledNetwork) carryNetworkFrame(drilledNetwork);
+
+      // CLOINK: policy-network-dest — a policy targeting a whole network
+      // points at that network's carried frame when one is on the canvas;
+      // otherwise (group/peer/user drafts have no frames) expand the network's
+      // enabled resources into standalone destination nodes so the policy has
+      // visible targets and edges.
+      visiblePolicies?.forEach((policy) => {
+        const rule = policy.rules?.[0];
+        if (!rule) return;
+        const policyNodeId = `policy-${policy.id}`;
+        getRuleDestinationNetworks(rule).forEach((networkId) => {
+          const targetId = `network-${networkId}`;
+          if (allNodes.some((n) => n.id === targetId)) {
+            addEdge(allEdges, {
+              id: `${policyNodeId}-${targetId}`,
+              source: policyNodeId,
+              target: targetId,
+              type: "smart",
+              data: { enabled: policy.enabled, policy },
+            });
+            return;
+          }
+          const network = networks?.find((n) => n.id === networkId);
+          (network?.resources ?? []).forEach((resourceId) => {
+            const resource = resourceById.get(resourceId);
+            if (!resource || resource.enabled === false) return;
+            const nodeId = `resource-${resourceId}`;
+            if (!allNodes.some((n) => n.id === nodeId)) {
+              const net = networkByResourceId.get(resourceId) ?? network;
+              addNode(allNodes, {
+                id: nodeId,
+                type: "resourceNode",
+                ...liveDims(`destination-resource-${resourceId}`),
+                data: {
+                  resource,
+                  enabled: policy.enabled,
+                  showHandles: true,
+                  ...(net?.id
+                    ? {
+                        draftNetwork: { networkId: net.id, name: net.name },
+                      }
+                    : {}),
+                },
+                position: { x: 0, y: 0 },
+              });
+            }
+            addEdge(allEdges, {
+              id: `${policyNodeId}-${nodeId}`,
+              source: policyNodeId,
+              target: nodeId,
+              type: "smart",
+              data: { enabled: policy.enabled, policy },
+            });
+          });
+        });
+      });
 
       // A destination group holding resources of ONE carried network folds into
       // that frame, so the edge reads as "policy → network".

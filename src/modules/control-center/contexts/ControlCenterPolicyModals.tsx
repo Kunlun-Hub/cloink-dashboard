@@ -21,6 +21,10 @@ import {
   AccessControlUpdateModal,
   PolicyDestinationScope,
 } from "@/modules/access-control/AccessControlModal";
+import {
+  getRuleDestinationNetworks,
+  getRuleDestinationResources,
+} from "@/modules/access-control/policyTargets";
 import AgentPolicyModal from "@/modules/agent-network/AgentPolicyModal";
 import AIProviderModal, {
   MASKED_API_KEY,
@@ -299,6 +303,16 @@ export function ControlCenterPolicyProvider({
     if (nodePolicy) return nodePolicy;
     return policies?.find((p) => p.id === selectedPolicy);
   }, [policies, selectedPolicy, nodes]);
+
+  // CLOINK: policy-network-dest — networks marked for deletion in this draft
+  // must not be selectable in the policy modal before the deploy mutates SWR.
+  const pendingDeletedNetworkIds = useMemo(
+    () =>
+      changes.flatMap((c) =>
+        c.type === "delete-network" ? [c.networkId] : [],
+      ),
+    [changes],
+  );
 
   // Patch the canvas from the PUT response so positions and camera survive.
   const handlePolicyChange = (updated: Policy) => {
@@ -615,8 +629,10 @@ export function ControlCenterPolicyProvider({
       destNodeIds.push(nodeId);
     }
 
-    const destResource = rule.destinationResource;
-    if (destResource?.id) {
+    // CLOINK: policy-network-dest — draw every destination resource target
+    // (the new list plus any legacy single resource).
+    getRuleDestinationResources(rule).forEach((destResource) => {
+      if (!destResource?.id) return;
       if (destResource.type === "peer") {
         const peer = peers?.find((p) => p.id === destResource.id);
         if (peer) {
@@ -672,7 +688,53 @@ export function ControlCenterPolicyProvider({
           destNodeIds.push(`resource-${destResource.id}`);
         }
       }
-    }
+    });
+
+    // CLOINK: policy-network-dest — point at a carried network frame when one
+    // exists for a whole-network destination target; otherwise expand the
+    // network's enabled resources into destination resource nodes so drafts
+    // entered from group/peer/user views still draw the policy's targets.
+    getRuleDestinationNetworks(rule).forEach((networkId) => {
+      const nodeId = `network-${networkId}`;
+      if (
+        findNode(nodeId) ||
+        newNodes.some((n) => n.id === nodeId)
+      ) {
+        destNodeIds.push(nodeId);
+        return;
+      }
+      const network = networks?.find((n) => n.id === networkId);
+      (network?.resources ?? []).forEach((resourceId) => {
+        const resource = networkResources?.find((r) => r.id === resourceId);
+        if (!resource || resource.enabled === false) return;
+        const resourceNodeId = `resource-${resourceId}`;
+        if (
+          findNode(resourceNodeId) ||
+          newNodes.some((n) => n.id === resourceNodeId)
+        ) {
+          destNodeIds.push(resourceNodeId);
+          return;
+        }
+        if (
+          ensureNode(
+            resourceNodeId,
+            "resourceNode",
+            {
+              resource,
+              enabled,
+              showHandles: true,
+              draftNetwork: network?.id
+                ? { networkId: network.id, name: network.name }
+                : undefined,
+            },
+            nextDestPosition(),
+          )
+        ) {
+          newDestCount++;
+        }
+        destNodeIds.push(resourceNodeId);
+      });
+    });
 
     const allExistingNodes = [...sourceNodeIds, ...destNodeIds]
       .map((id) => findNode(id))
@@ -1175,6 +1237,7 @@ export function ControlCenterPolicyProvider({
           onBeforeSave={isDraft ? undefined : confirmLivePolicySave}
           additionalPeers={isDraft ? placeholderPeers : undefined}
           additionalResources={isDraft ? draftResources : undefined}
+          hiddenNetworkIds={isDraft ? pendingDeletedNetworkIds : undefined}
           onSuccess={(p) =>
             isDraft ? handleDraftPolicyUpdate(p) : handlePolicyChange(p)
           }
@@ -1193,6 +1256,7 @@ export function ControlCenterPolicyProvider({
             initialDestinationGroups={policyDestinationGroups}
             additionalPeers={isDraft ? placeholderPeers : undefined}
             additionalResources={isDraft ? draftResources : undefined}
+            hiddenNetworkIds={isDraft ? pendingDeletedNetworkIds : undefined}
             destinationScope={policyDestinationScope}
           />
         </Modal>

@@ -57,3 +57,53 @@ describe("addDestinationResourceNodes", () => {
     expect(nodes[0].type).toBe("destinationResourceNode");
   });
 });
+
+describe("addDestinationResourceNodes with destination networks/resources", () => {
+  const multiPolicy = {
+    id: "p2",
+    name: "Policy",
+    enabled: true,
+    rules: [
+      {
+        id: "r2",
+        name: "Policy",
+        enabled: true,
+        sources: [],
+        destinations: [],
+        destination_resources: [{ id: "res-1", type: "host" }],
+        destination_networks: ["net-1"],
+        bidirectional: false,
+        protocol: "all",
+        action: "accept",
+      },
+    ],
+  } as unknown as Policy;
+
+  it("creates a destination node for each explicit and network-covered resource", () => {
+    const nodes: Node[] = [];
+    const edges: Edge[] = [];
+    addDestinationResourceNodes(
+      multiPolicy,
+      nodes,
+      edges,
+      [],
+      [
+        { id: "res-1", name: "Host 1", type: "host", enabled: true } as never,
+        { id: "res-2", name: "Host 2", type: "host", enabled: true } as never,
+        { id: "res-3", name: "Disabled", type: "host", enabled: false } as never,
+      ],
+      [
+        {
+          id: "net-1",
+          name: "Office",
+          resources: ["res-1", "res-2", "res-3"],
+        } as never,
+      ],
+    );
+    expect(nodes.map((n) => n.id)).toEqual([
+      "destination-resource-res-1",
+      "destination-resource-res-2",
+    ]);
+    expect(edges).toHaveLength(2);
+  });
+});

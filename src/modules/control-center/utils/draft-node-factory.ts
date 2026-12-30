@@ -54,6 +54,7 @@ export function buildNetworkFrame(
       .filter(Boolean) as NetworkResource[],
     network.policies,
     policies,
+    network.id,
   );
   const grid = getLiveFrameGrid(childResources.length);
   const frame: Node = {

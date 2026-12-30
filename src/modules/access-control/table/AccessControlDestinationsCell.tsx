@@ -4,6 +4,11 @@ import React, { useMemo } from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Group } from "@/interfaces/Group";
 import { Policy } from "@/interfaces/Policy";
+import {
+  getRuleDestinationNetworks,
+  getRuleDestinationResources,
+  hasNonPeerDestinationTarget,
+} from "@/modules/access-control/policyTargets";
 import { AccessControlResourceCell } from "@/modules/access-control/table/AccessControlResourceCell";
 import { AccessControlSideBadges } from "@/modules/access-control/table/AccessControlSideBadges";
 import EmptyRow from "@/modules/common-table-rows/EmptyRow";
@@ -23,21 +28,30 @@ export default function AccessControlDestinationsCell({
     return undefined;
   }, [policy]);
 
-  const resource = firstRule?.destinationResource;
+  const resources = getRuleDestinationResources(firstRule);
+  const networks = getRuleDestinationNetworks(firstRule);
   // CLOINK: user-acl — a non-peer network resource still occupies the side by
   // itself; a peer device combines with groups and users.
-  if (resource && resource.type !== "peer") {
-    return <AccessControlResourceCell resource={resource} />;
+  // CLOINK: policy-network-dest — whole networks and multiple resources also
+  // occupy the destination exclusively (no group/user mix).
+  if (hasNonPeerDestinationTarget(firstRule)) {
+    return <AccessControlResourceCell resources={resources} networkIds={networks} />;
   }
 
   const groups = (firstRule?.destinations ?? []) as Group[];
   // CLOINK: user-acl — older servers do not send the field; treat it as empty.
   const users = firstRule?.destinations_users ?? [];
-  const isEmpty = !resource && groups.length === 0 && users.length === 0;
+  const isEmpty =
+    resources.length === 0 && networks.length === 0 && groups.length === 0 && users.length === 0;
 
   return firstRule && !isEmpty ? (
     <div className={cn("flex items-center gap-1", canUpdate && "group")}>
-      {resource && <AccessControlResourceCell resource={resource} />}
+      {resources.length > 0 && (
+        <AccessControlResourceCell
+          resources={resources}
+          networkIds={networks}
+        />
+      )}
       <AccessControlSideBadges groups={groups} userIds={users} />
       {canUpdate && <TransparentEditIconButton />}
     </div>

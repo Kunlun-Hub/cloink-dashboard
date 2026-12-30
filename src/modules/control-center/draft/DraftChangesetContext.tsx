@@ -1,5 +1,6 @@
 "use client";
 
+import { e2eHooksEnabled } from "@utils/netbird";
 import React, {
   createContext,
   useCallback,
@@ -8,15 +9,27 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Group } from "@/interfaces/Group";
 import { Permission } from "@/interfaces/Permission";
 import { Policy } from "@/interfaces/Policy";
-import { useI18n } from "@/i18n/I18nProvider";
+import {
+  getRuleDestinationNetworks,
+  getRuleDestinationResources,
+  stripNetworkTargetsFromPolicy,
+} from "@/modules/access-control/policyTargets";
 import type {
   ProviderConnectInput,
   ProviderUpdateInput,
 } from "@/modules/agent-network/AIProvidersProvider";
 import type { AgentPolicy } from "@/modules/agent-network/data/mockData";
+import { useAgentBusy } from "@/modules/assistant/hooks/useAgentBusy";
+import {
+  agentPolicyEntityKey,
+  markAssistantChanges,
+  policyEntityKey,
+  presentAssistantChanges,
+} from "@/modules/control-center/utils/assistant-changes";
 import {
   deletedGroupRefs,
   detachChangesFromDraftNetwork,
@@ -33,14 +46,6 @@ import {
   draftUid,
   isDraftPeerId,
 } from "@/modules/control-center/utils/helpers";
-import { e2eHooksEnabled } from "@utils/netbird";
-import { useAgentBusy } from "@/modules/assistant/hooks/useAgentBusy";
-import {
-  agentPolicyEntityKey,
-  markAssistantChanges,
-  policyEntityKey,
-  presentAssistantChanges,
-} from "@/modules/control-center/utils/assistant-changes";
 
 export {
   isEmptiedPolicy,
@@ -560,9 +565,16 @@ export const getChangeLabel = (
           .join(", ");
       const resourceWord = tr(t, "controlCenter.template.resource", "Resource");
       const source = rule?.sourceResource ? resourceWord : names(rule?.sources);
-      const destination = rule?.destinationResource
-        ? resourceWord
-        : names(rule?.destinations);
+      const destinationTargets = [
+        ...getRuleDestinationResources(rule),
+        ...getRuleDestinationNetworks(rule).map((id) => ({ id })),
+      ];
+      const destination =
+        destinationTargets.length > 0
+          ? destinationTargets.length === 1
+            ? resourceWord
+            : `${destinationTargets.length} ${resourceWord}`
+          : names(rule?.destinations);
       return {
         title:
           change.type === "create-policy"
@@ -1270,10 +1282,16 @@ export const getCanvasWarnings = (
       if (!rule) return;
       const hasBothSides =
         ((rule.sources?.length ?? 0) > 0 || !!rule.sourceResource) &&
-        ((rule.destinations?.length ?? 0) > 0 || !!rule.destinationResource);
+        ((rule.destinations?.length ?? 0) > 0 ||
+          getRuleDestinationResources(rule).length > 0 ||
+          getRuleDestinationNetworks(rule).length > 0);
       // Incomplete policies are visibly unfinished, so no warning is needed.
       if (!hasBothSides) return;
-      const refs = [rule.sourceResource, rule.destinationResource];
+      const refs = [
+        rule.sourceResource,
+        rule.destinationResource,
+        ...(rule.destination_resources ?? []),
+      ];
       const policyName =
         policy?.name ?? tr(t, "controlCenter.template.policy", "Policy");
       if (refs.some((r) => r?.id?.startsWith("draft-"))) {
@@ -2111,8 +2129,8 @@ export function DraftChangesetProvider({
   // changes scoped to it are dropped.
   const trackDeleteNetwork = useCallback(
     (params: Omit<DeleteNetworkChange, "id" | "type">) => {
-      setChanges((prev) => [
-        ...prev.filter((c) => {
+      setChanges((prev) => {
+        const kept = prev.filter((c) => {
           if (
             (c.type === "create-resource" ||
               c.type === "update-resource" ||
@@ -2124,9 +2142,46 @@ export function DraftChangesetProvider({
           )
             return false;
           return true;
-        }),
-        { id: draftUid(), type: "delete-network", ...params },
-      ]);
+        });
+
+        // CLOINK: policy-network-dest — a network DELETE is refused while any
+        // policy rule names it in destination_networks. Strip the reference
+        // from pending policy changes; emptied ones turn into their natural
+        // delete/drop so the deploy does not carry an invalid empty rule.
+        const strippedPolicies: DraftChange[] = [];
+        kept.forEach((c) => {
+          if (c.type !== "create-policy" && c.type !== "update-policy") {
+            strippedPolicies.push(c);
+            return;
+          }
+          const policy = stripNetworkTargetsFromPolicy(c.policy, [
+            params.networkId,
+          ]);
+          if (policy === c.policy) {
+            strippedPolicies.push(c);
+            return;
+          }
+          if (isEmptiedPolicy(policy)) {
+            if (c.type === "update-policy") {
+              strippedPolicies.push({
+                id: c.id,
+                type: "delete-policy",
+                policyId: c.policyId,
+                name: c.name,
+                ...(c.groupDeletion ? { groupDeletion: c.groupDeletion } : {}),
+              });
+              return;
+            }
+            if (!c.groupDeletion) return;
+          }
+          strippedPolicies.push({ ...c, policy });
+        });
+
+        return [
+          ...strippedPolicies,
+          { id: draftUid(), type: "delete-network", ...params },
+        ];
+      });
     },
     [],
   );

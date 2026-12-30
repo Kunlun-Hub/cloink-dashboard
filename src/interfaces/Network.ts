@@ -28,6 +28,8 @@ export interface NetworkResource {
   groups?: string[] | Group[];
   type?: "domain" | "host" | "subnet";
   enabled: boolean;
+  // CLOINK: policy-network-dest — present on some API responses/fixtures.
+  network_id?: string;
 }
 
 export interface NetworkResourceWithNetwork extends NetworkResource {

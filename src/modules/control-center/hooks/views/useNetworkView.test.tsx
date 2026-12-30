@@ -184,3 +184,48 @@ describe("applySingleNetworkView self-referencing policy", () => {
     ).toBe(false);
   });
 });
+
+describe("applySingleNetworkView destination networks", () => {
+  it("draws edges from a network-targeting policy to each enabled resource", () => {
+    const src = group("g-src");
+    groups = [src];
+    policies = [
+      {
+        id: "p1",
+        name: "p1",
+        enabled: true,
+        rules: [
+          {
+            id: "p1-r",
+            enabled: true,
+            sources: [src],
+            destinations: [],
+            destination_networks: ["net1"],
+          },
+        ],
+      } as unknown as Policy,
+    ];
+    networkResources = [
+      { id: "r1", name: "R1", enabled: true } as NetworkResource,
+      { id: "r2", name: "R2", enabled: true } as NetworkResource,
+      { id: "r3", name: "Disabled", enabled: false } as NetworkResource,
+    ];
+    networks = [
+      {
+        id: "net1",
+        name: "Net",
+        policies: ["p1"],
+        resources: ["r1", "r2", "r3"],
+      } as Network,
+    ];
+
+    const result = subject().applySingleNetworkView("net1");
+    const targets = result?.updatedEdges
+      .filter((e) => e.source === "policy-p1")
+      .map((e) => e.target);
+    expect(targets).toEqual(
+      expect.arrayContaining(["resource-r1", "resource-r2"]),
+    );
+    expect(targets).not.toContain("resource-r3");
+  });
+});

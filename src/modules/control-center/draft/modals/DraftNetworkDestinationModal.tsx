@@ -12,10 +12,14 @@ import { useReactFlow } from "@xyflow/react";
 import * as React from "react";
 import { useMemo, useState } from "react";
 import NetworkRoutesIcon from "@/assets/icons/NetworkRoutesIcon";
+import { useI18n } from "@/i18n/I18nProvider";
 import { Group } from "@/interfaces/Group";
 import { Network, NetworkResource } from "@/interfaces/Network";
-import { useI18n } from "@/i18n/I18nProvider";
 import { Policy, PolicyRuleResource } from "@/interfaces/Policy";
+import {
+  getRuleDestinationNetworks,
+  getRuleDestinationResources,
+} from "@/modules/access-control/policyTargets";
 import { useCanvasState } from "@/modules/control-center/contexts/ControlCenterContext";
 import { useControlCenterPolicy } from "@/modules/control-center/contexts/ControlCenterPolicyModals";
 import {
@@ -60,9 +64,11 @@ const PickerContent = ({
   const reactFlow = useReactFlow();
 
   const [pickedGroups, setPickedGroups] = useState<Group[]>([]);
-  const [pickedResource, setPickedResource] = useState<
-    PolicyRuleResource | undefined
-  >(undefined);
+  // CLOINK: policy-network-dest — multiple resources can target a policy.
+  const [pickedResources, setPickedResources] = useState<
+    PolicyRuleResource[]
+  >([]);
+  const pickedResource = pickedResources[0];
 
   const frame = nodes.find((n) => n.id === networkNodeId);
   const network = (frame?.data as { network?: Network })?.network;
@@ -110,15 +116,21 @@ const PickerContent = ({
 
   const groupKey = (g: Group | string) =>
     typeof g === "string" ? g : g.id ?? g.name;
-  const hasPick = !!pickedResource || pickedGroups.length > 0;
+  const hasPick = pickedResources.length > 0 || pickedGroups.length > 0;
 
   // Same guards as a direct handle drop; a blocked pick disables Connect and
   // says why — closing silently would read as success.
   const rule = policy?.rules?.[0];
   const existingDestinations = (rule?.destinations as (Group | string)[]) ?? [];
-  const blockedReason = rule?.destinationResource
+  // CLOINK: policy-network-dest — any existing resource/network target blocks
+  // the network-scoped picker, matching the legacy resource guard.
+  const hasExistingResourceTargets =
+    !!rule &&
+    (getRuleDestinationResources(rule).length > 0 ||
+      getRuleDestinationNetworks(rule).length > 0);
+  const blockedReason = hasExistingResourceTargets
     ? t("controlCenter.draft.resourceDestinationConflict")
-    : pickedResource && existingDestinations.length > 0
+    : pickedResources.length > 0 && existingDestinations.length > 0
       ? t("controlCenter.draft.groupDestinationConflict")
       : null;
 
@@ -137,13 +149,26 @@ const PickerContent = ({
         (g) => !latestDestinations.some((e) => groupKey(e) === groupKey(g)),
       ),
     ] as Group[];
+    const hasResources = pickedResources.length > 0;
+    // Keep the legacy single-resource field for a one-resource pick; multiple
+    // picks use the destination_resources list.
+    const singleResource = pickedResources.length === 1 ? pickedResource : undefined;
     updateDraftPolicy({
       ...latest,
       rules: [
         {
           ...latestRule,
-          destinationResource: pickedResource,
-          destinations: pickedResource ? [] : merged,
+          destinationResource: hasResources
+            ? singleResource
+            : latestRule.destinationResource,
+          ...(hasResources
+            ? {
+                destination_resources:
+                  pickedResources.length > 1 ? pickedResources : [],
+              }
+            : {}),
+          destinations: hasResources ? [] : merged,
+          ...(hasResources ? { destinations_users: [] } : {}),
         },
         ...(latest.rules?.slice(1) ?? []),
       ],
@@ -182,8 +207,12 @@ const PickerContent = ({
               saveGroupAssignments={false}
               values={pickedGroups}
               onChange={setPickedGroups}
+              selectedResources={pickedResources}
+              onSelectedResourcesChange={setPickedResources}
               resource={pickedResource}
-              onResourceChange={setPickedResource}
+              onResourceChange={(resource) =>
+                setPickedResources(resource ? [resource] : [])
+              }
               resourceIds={resources.map((r) => r.id)}
               additionalResources={resources}
               groupIds={groupIds}

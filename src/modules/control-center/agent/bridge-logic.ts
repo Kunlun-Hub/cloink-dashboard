@@ -1,6 +1,10 @@
 import type { Group } from "@/interfaces/Group";
 import type { Policy, PolicyRule, PortRange } from "@/interfaces/Policy";
 import {
+  getRuleDestinationResources,
+  hasNonPeerDestinationTarget,
+} from "@/modules/access-control/policyTargets";
+import {
   type DraftChange,
   getChangeIssue,
 } from "@/modules/control-center/draft/DraftChangesetContext";
@@ -23,6 +27,8 @@ export function policySidesKey(policy: Policy | undefined): string {
     sideGroups(rule, "destinations").map(groupKey),
     rule?.sourceResource?.id ?? null,
     rule?.destinationResource?.id ?? null,
+    getRuleDestinationResources(rule).map((resource) => resource.id),
+    rule?.destination_networks ?? [],
   ]);
 }
 
@@ -47,6 +53,16 @@ export function describePolicySide(
   if (single) {
     const what = single.type === "peer" ? "a single peer" : "a single resource";
     return `its ${word} side already holds ${what}, and a side takes either groups or one peer/resource, never both`;
+  }
+  if (side === "destinations") {
+    const resources = getRuleDestinationResources(rule);
+    const networks = rule?.destination_networks ?? [];
+    if (resources.length > 0 || networks.length > 0) {
+      if (hasNonPeerDestinationTarget(rule)) {
+        return `its ${word} side already holds a network/resource target, and that can't be combined with groups`;
+      }
+      return `its ${word} side already holds a peer target; groups can be added, but a second peer or resource only fits an empty side`;
+    }
   }
   const groups = sideGroups(rule, side);
   if (groups.length > 0) {

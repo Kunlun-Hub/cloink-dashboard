@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
-import { Policy } from "@/interfaces/Policy";
 import { Group } from "@/interfaces/Group";
+import { Policy } from "@/interfaces/Policy";
 import {
   CreateGroupChange,
   CreatePolicyChange,
   CreateResourceChange,
   DeletePolicyChange,
+  DraftChange,
   InstallPeerChange,
   UpdateGroupChange,
   UpdatePolicyChange,
   UpdateResourceChange,
-  DraftChange,
 } from "@/modules/control-center/draft/DraftChangesetContext";
 import {
   buildBeforeRequest,
@@ -827,5 +827,151 @@ describe("masquerade of a routing peer", () => {
     expect(masquerade(router({ peerId: undefined, groupId: "g1" }))).toBe(
       false,
     );
+  });
+});
+
+describe("policy-network-dest request bodies", () => {
+  const change = (rule: Record<string, unknown>): UpdatePolicyChange => ({
+    id: "c1",
+    type: "update-policy",
+    policyId: "p1",
+    name: "P",
+    origin: "edit",
+    policy: policy({
+      rules: [
+        {
+          name: "P",
+          description: "",
+          enabled: true,
+          sources: [{ id: "g1", name: "Servers" }],
+          destinations: [{ id: "g2", name: "Admins" }],
+          bidirectional: false,
+          action: "accept",
+          protocol: "tcp",
+          ports: ["443"],
+          ...rule,
+        },
+      ],
+    }),
+  });
+
+  it("sends destination_networks and resolves draft resource/network placeholders", () => {
+    const req = buildChangeRequest(
+      change({
+        destination_networks: ["net-1", "new-net-2"],
+        destination_resources: [
+          { id: "new-res9", type: "host" },
+          { id: "res-2", type: "domain" },
+        ],
+        destinations: [],
+      }),
+      {
+        draftChanges: [
+          {
+            id: "x",
+            type: "create-resource",
+            clientId: "new-res9",
+            name: "Database",
+            address: "10.0.0.9",
+            networkName: "Office",
+            groupIds: [],
+          },
+          {
+            id: "y",
+            type: "create-network",
+            clientId: "new-net-2",
+            name: "Lab",
+            description: "",
+          },
+        ],
+      },
+    );
+    const body = req?.body as any;
+    expect(body.rules[0].destination_networks).toEqual([
+      "net-1",
+      "{lab_network_id}",
+    ]);
+    expect(body.rules[0].destination_resources).toEqual([
+      { id: "{database_resource_id}", type: "host" },
+      { id: "res-2", type: "domain" },
+    ]);
+    // Non-peer resource/network targets replace destination groups.
+    expect(body.rules[0].destinations).toBeUndefined();
+  });
+
+  it("keeps destination groups alongside a peer-only resource target", () => {
+    const req = buildChangeRequest(
+      change({
+        destination_resources: [{ id: "peer-1", type: "peer" }],
+      }),
+    );
+    const body = req?.body as any;
+    expect(body.rules[0].destinations).toEqual(["g2"]);
+    expect(body.rules[0].destination_resources).toEqual([
+      { id: "peer-1", type: "peer" },
+    ]);
+  });
+});
+
+describe("policy-network-dest destination users exclusivity", () => {
+  it("omits destinations_users when a non-peer destination target is present", () => {
+    const change: UpdatePolicyChange = {
+      id: "c-users-res",
+      type: "update-policy",
+      policyId: "p1",
+      name: "P",
+      origin: "edit",
+      policy: policy({
+        rules: [
+          {
+            name: "P",
+            description: "",
+            enabled: true,
+            sources: [{ id: "g1", name: "Servers" }],
+            destinations: [],
+            destinations_users: ["u2"],
+            destination_resources: [{ id: "res-1", type: "host" }],
+            bidirectional: false,
+            action: "accept",
+            protocol: "tcp",
+            ports: ["443"],
+          },
+        ],
+      }),
+    };
+    const body = buildChangeRequest(change)?.body as any;
+    expect(body.rules[0]).not.toHaveProperty("destinations_users");
+    expect(body.rules[0].destination_resources).toEqual([
+      { id: "res-1", type: "host" },
+    ]);
+  });
+
+  it("keeps destinations_users when only a peer target is present", () => {
+    const change: UpdatePolicyChange = {
+      id: "c-users-peer",
+      type: "update-policy",
+      policyId: "p1",
+      name: "P",
+      origin: "edit",
+      policy: policy({
+        rules: [
+          {
+            name: "P",
+            description: "",
+            enabled: true,
+            sources: [{ id: "g1", name: "Servers" }],
+            destinations: [{ id: "g2", name: "Admins" }],
+            destinations_users: ["u2"],
+            destinationResource: { id: "peer-1", type: "peer" },
+            bidirectional: false,
+            action: "accept",
+            protocol: "tcp",
+            ports: ["443"],
+          },
+        ],
+      }),
+    };
+    const body = buildChangeRequest(change)?.body as any;
+    expect(body.rules[0].destinations_users).toEqual(["u2"]);
   });
 });

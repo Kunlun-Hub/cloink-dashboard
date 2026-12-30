@@ -44,7 +44,9 @@ const policyNamesDraftGroup = (policy: Policy, name: string) =>
 const policyRefsResource = (policy: Policy, refId: string) =>
   !!policy.rules?.some(
     (r) =>
-      r.sourceResource?.id === refId || r.destinationResource?.id === refId,
+      r.sourceResource?.id === refId ||
+      r.destinationResource?.id === refId ||
+      r.destination_resources?.some((target) => target.id === refId),
   );
 
 /** Reverts the draft as if the removed change had never happened. */
@@ -362,6 +364,9 @@ export function useRemoveChange() {
           const refs = livePoliciesReferencing(
             (p) =>
               p.rules?.[0]?.destinationResource?.id === change.resourceId ||
+              p.rules?.[0]?.destination_resources?.some(
+                (target) => target.id === change.resourceId,
+              ) ||
               p.rules?.[0]?.sourceResource?.id === change.resourceId,
           );
           redrawPolicies(refs, next);

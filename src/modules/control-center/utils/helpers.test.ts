@@ -1,7 +1,8 @@
 import { Node } from "@xyflow/react";
 import { describe, expect, it } from "vitest";
-import { Group } from "@/interfaces/Group";
 import { messages } from "@/i18n/messages";
+import { Group } from "@/interfaces/Group";
+import { Network } from "@/interfaces/Network";
 import { Policy } from "@/interfaces/Policy";
 import { isEmptiedPolicy } from "./change-cascade";
 import {
@@ -9,6 +10,7 @@ import {
   deriveResourceType,
   dropAbsorbedPlaceholder,
   findPlaceholderHolder,
+  focusWorthyIds,
   getDraftResource,
   getFirstGroup,
   getGroupCountLabel,
@@ -23,10 +25,10 @@ import {
   getResourceNodeEnabled,
   isCompleteDraftResource,
   isDeployablePolicy,
-  focusWorthyIds,
   isFocusWorthy,
   isPolicyNodeId,
   isTrackablePolicy,
+  orderFrameResources,
   pinByOrder,
   PLACEHOLDER_BASE_NAMES,
   withFreshGroupCounts,
@@ -1010,5 +1012,198 @@ describe("isFocusWorthy", () => {
     const ids = focusWorthyIds(nodes, [edge]);
     expect([...ids].sort()).toEqual(["group-g1", "policy-p1"]);
     expect(focusWorthyIds(nodes.slice(0, 1), [edge]).size).toBe(0);
+  });
+});
+
+describe("policy-network-dest — destination networks and resource lists", () => {
+  const resource = (id: string) =>
+    ({ id, name: id, address: "1.2.3.4", groups: [] }) as any;
+
+  it("counts destination networks/resources toward deployable and trackable policies", () => {
+    const networkPolicy = makePolicy("p-net", {
+      sources: [{ name: "G" } as Group],
+      destination_networks: ["net-1"],
+    });
+    expect(isTrackablePolicy(networkPolicy)).toBe(true);
+    expect(isDeployablePolicy(networkPolicy)).toBe(true);
+
+    const multiResourcePolicy = makePolicy("p-multi", {
+      sources: [{ name: "G" } as Group],
+      destination_resources: [
+        { id: "new-r1", type: "host" },
+        { id: "r2", type: "domain" },
+      ],
+    });
+    expect(isTrackablePolicy(multiResourcePolicy, new Set())).toBe(false);
+    expect(isTrackablePolicy(multiResourcePolicy, new Set(["new-r1"]))).toBe(
+      true,
+    );
+    expect(isDeployablePolicy(multiResourcePolicy, new Set(["new-r1"]))).toBe(
+      true,
+    );
+  });
+
+  it("matches direct destination_resources and destination_networks", () => {
+    const targets = makePolicy("p1", {
+      destination_resources: [{ id: "r1", type: "host" }],
+      destination_networks: ["net-1"],
+    });
+    const other = makePolicy("p2", {
+      destination_networks: ["net-2"],
+    });
+    const network = {
+      id: "net-1",
+      name: "Office",
+      resources: ["r1", "r2"],
+    } as Network;
+    expect(
+      getPoliciesTargetingResources([resource("r1")], [targets, other]),
+    ).toEqual([targets]);
+    expect(
+      getPoliciesTargetingResources(
+        [resource("r2")],
+        [targets, other],
+        [network],
+      ),
+    ).toEqual([targets]);
+  });
+
+  it("orders direct multi-resource targets first and keeps network targets in place", () => {
+    const directPolicy = makePolicy("p1", {
+      destination_resources: [{ id: "r2", type: "host" }],
+    });
+    const ordered = orderFrameResources(
+      [resource("r1"), resource("r2")],
+      ["p1"],
+      [directPolicy],
+    );
+    expect(ordered.map((r) => r.id)).toEqual(["r2", "r1"]);
+
+    const networkPolicy = makePolicy("p2", {
+      destination_networks: ["net-1"],
+    });
+    const networkOrdered = orderFrameResources(
+      [resource("r2"), resource("r1")],
+      ["p2"],
+      [networkPolicy],
+      "net-1",
+    );
+    expect(networkOrdered.map((r) => r.id)).toEqual(["r2", "r1"]);
+  });
+});
+
+describe("getPolicyRegroupUpdates stays representable and preserves targets", () => {
+  const group: Group = { id: "g-new", name: "New Group" } as Group;
+  const existingGroup: Group = { id: "g-old", name: "Existing" } as Group;
+
+  it("keeps direct resource targets when another non-peer resource remains", () => {
+    const policy = makePolicy("p1", {
+      sources: [{ id: "g-src", name: "Src" } as Group],
+      destination_resources: [
+        { id: "r1", type: "host" },
+        { id: "r2", type: "domain" },
+      ],
+    });
+    const updates = getPolicyRegroupUpdates(
+      [policyNode(policy)],
+      new Set(["r2"]),
+      group,
+    );
+    // Adding the new group next to r1 is not representable; keep both direct
+    // targets so r2 does not lose coverage and no invalid union is produced.
+    expect(updates).toEqual([]);
+  });
+
+  it("does not add a destination group while destination_networks remain", () => {
+    const policy = makePolicy("p1", {
+      sources: [{ id: "g-src", name: "Src" } as Group],
+      destination_networks: ["net-1"],
+      destination_resources: [{ id: "r1", type: "host" }],
+    });
+    const updates = getPolicyRegroupUpdates(
+      [policyNode(policy)],
+      new Set(["r1"]),
+      group,
+    );
+    expect(updates).toEqual([]);
+  });
+
+  it("moves a sole non-peer destination resource onto the group", () => {
+    const policy = makePolicy("p1", {
+      sources: [{ id: "g-src", name: "Src" } as Group],
+      destination_resources: [{ id: "r1", type: "host" }],
+    });
+    const updates = getPolicyRegroupUpdates(
+      [policyNode(policy)],
+      new Set(["r1"]),
+      group,
+    );
+    expect(updates).toHaveLength(1);
+    expect(updates[0].rules[0].destinations).toEqual([group]);
+    expect(updates[0].rules[0].destination_resources).toEqual([]);
+  });
+
+  it("appends the new group to existing destination groups for a peer target", () => {
+    const policy = makePolicy("p1", {
+      sources: [{ id: "g-src", name: "Src" } as Group],
+      destinations: [existingGroup],
+      destinationResource: { id: "peer-1", type: "peer" },
+    });
+    const updates = getPolicyRegroupUpdates(
+      [policyNode(policy)],
+      new Set(["peer-1"]),
+      group,
+    );
+    expect(updates[0].rules[0].destinationResource).toBeUndefined();
+    expect(updates[0].rules[0].destinations).toEqual([existingGroup, group]);
+  });
+
+  it("moves a grouped peer from destination_resources without losing existing groups", () => {
+    const policy = makePolicy("p1", {
+      sources: [{ id: "g-src", name: "Src" } as Group],
+      destinations: [existingGroup],
+      destination_resources: [{ id: "peer-1", type: "peer" }],
+    });
+    const updates = getPolicyRegroupUpdates(
+      [policyNode(policy)],
+      new Set(["peer-1"]),
+      group,
+    );
+    expect(updates[0].rules[0].destination_resources).toEqual([]);
+    expect(updates[0].rules[0].destinations).toEqual([existingGroup, group]);
+  });
+
+  it("keeps remaining peer target alongside a newly grouped non-peer target", () => {
+    const policy = makePolicy("p1", {
+      sources: [{ id: "g-src", name: "Src" } as Group],
+      destination_resources: [
+        { id: "r1", type: "host" },
+        { id: "peer-1", type: "peer" },
+      ],
+    });
+    const updates = getPolicyRegroupUpdates(
+      [policyNode(policy)],
+      new Set(["r1"]),
+      group,
+    );
+    expect(updates[0].rules[0].destinations).toEqual([group]);
+    expect(updates[0].rules[0].destination_resources).toEqual([
+      { id: "peer-1", type: "peer" },
+    ]);
+  });
+
+  it("appends the new group to existing source groups when grouping a source peer", () => {
+    const policy = makePolicy("p1", {
+      sources: [existingGroup],
+      sourceResource: { id: "peer-src", type: "peer" },
+      destinations: [existingGroup],
+    });
+    const updates = getPolicyRegroupUpdates(
+      [policyNode(policy)],
+      new Set(["peer-src"]),
+      group,
+    );
+    expect(updates[0].rules[0].sourceResource).toBeUndefined();
+    expect(updates[0].rules[0].sources).toEqual([existingGroup, group]);
   });
 });

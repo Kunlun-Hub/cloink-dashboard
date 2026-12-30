@@ -9,6 +9,7 @@ import { Group } from "@/interfaces/Group";
 import { Network, NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
 import { Policy, PortRange } from "@/interfaces/Policy";
+import { hasNonPeerDestinationTarget } from "@/modules/access-control/policyTargets";
 import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 import type {
   AgentPolicy,
@@ -1925,7 +1926,8 @@ function destinationIsResourceOnly(
   rule: Policy["rules"][number],
   d: BridgeDeps,
 ): boolean {
-  if (rule.destinationResource) return true;
+  if (rule.destinationResource || hasNonPeerDestinationTarget(rule))
+    return true;
   const destinations = (rule.destinations ?? []) as (Group | string)[];
   if (destinations.length === 0) return false;
   return destinations.every((entry) => {

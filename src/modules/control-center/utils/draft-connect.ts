@@ -3,6 +3,10 @@ import { Group } from "@/interfaces/Group";
 import { NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
 import { Policy, PolicyRuleResource } from "@/interfaces/Policy";
+import {
+  getRuleDestinationResources,
+  hasNonPeerDestinationTarget,
+} from "@/modules/access-control/policyTargets";
 import type { AgentPolicy } from "@/modules/agent-network/data/mockData";
 import {
   getDraftResource,
@@ -296,7 +300,13 @@ export function handleDraftConnect(
     const rule = policy?.rules?.[0];
     if (!policy || !rule) return;
     if (side === "sources" && rule.sourceResource) return;
-    if (side === "destinations" && rule.destinationResource) return;
+    // CLOINK: policy-network-dest — non-peer resource/network targets replace
+    // destination groups; a legacy resource of any type stays blocked too.
+    if (
+      side === "destinations" &&
+      (rule.destinationResource || hasNonPeerDestinationTarget(rule))
+    )
+      return;
 
     const group = findGroup(groupNodeId);
     if (!group) return;
@@ -351,22 +361,43 @@ export function handleDraftConnect(
     const policy = (policyNode?.data as any)?.policy as Policy | undefined;
     const rule = policy?.rules?.[0];
     if (!policy || !rule) return;
-    if (rule.destinationResource) return;
     if (((rule.destinations as unknown[]) ?? []).length > 0) return;
     const resource = findResource(resourceId);
     if (!resource?.id) return;
+    const existingResources = getRuleDestinationResources(rule);
+    if (existingResources.some((target) => target.id === resource.id)) return;
+    const nextResource = {
+      id: resource.id,
+      type: resource.type ?? "host",
+    };
+    // Keep the legacy single-resource field for the first target (existing
+    // behaviour), and append further targets to destination_resources.
+    // CLOINK: policy-network-dest — a non-peer resource target replaces
+    // destination users just like destination groups (which are refused above).
+    const clearDestinationUsers =
+      rule.destinations_users !== undefined
+        ? { destinations_users: [] }
+        : {};
+    const nextRule =
+      existingResources.length === 0
+        ? {
+            ...rule,
+            ...clearDestinationUsers,
+            destinationResource: nextResource,
+          }
+        : {
+            ...rule,
+            ...clearDestinationUsers,
+            destination_resources: [
+              ...(rule.destination_resources ?? []).filter(
+                (target) => target.id !== resource.id,
+              ),
+              nextResource,
+            ],
+          };
     updateDraftPolicy({
       ...policy,
-      rules: [
-        {
-          ...rule,
-          destinationResource: {
-            id: resource.id,
-            type: resource.type ?? "host",
-          },
-        },
-        ...(policy.rules?.slice(1) ?? []),
-      ],
+      rules: [nextRule, ...(policy.rules?.slice(1) ?? [])],
     });
   };
 

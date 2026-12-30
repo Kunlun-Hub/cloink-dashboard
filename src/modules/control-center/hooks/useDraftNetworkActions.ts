@@ -120,16 +120,34 @@ export function useDraftNetworkActions() {
         const policy = (n.data as { policy?: Policy })?.policy;
         const rule = policy?.rules?.[0];
         if (!policy || !rule) return;
-        if (rule.destinationResource?.id !== resource.id) return;
+        const legacyHit = rule.destinationResource?.id === resource.id;
+        const listHit = rule.destination_resources?.some(
+          (target) => target.id === resource.id,
+        );
+        if (!legacyHit && !listHit) return;
         policyUpdates.push({
           ...policy,
           rules: [
             {
               ...rule,
-              destinationResource: {
-                ...rule.destinationResource,
-                type: resource.type ?? "host",
-              },
+              ...(legacyHit && rule.destinationResource
+                ? {
+                    destinationResource: {
+                      ...rule.destinationResource,
+                      type: resource.type ?? "host",
+                    },
+                  }
+                : {}),
+              ...(listHit
+                ? {
+                    destination_resources: rule.destination_resources?.map(
+                      (target) =>
+                        target.id === resource.id
+                          ? { ...target, type: resource.type ?? "host" }
+                          : target,
+                    ),
+                  }
+                : {}),
             },
             ...(policy.rules?.slice(1) ?? []),
           ],

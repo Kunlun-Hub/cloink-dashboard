@@ -2587,3 +2587,52 @@ describe("changes made by the assistant", () => {
     expect(result.current.assistantChangeIds.size).toBe(0);
   });
 });
+
+describe("trackDeleteNetwork strips destination_networks from policies", () => {
+  it("strips the network id from a pending create-policy", () => {
+    const { result } = setup();
+    const policy = makePolicy("new-1", {
+      sources: [{ id: "g1", name: "G" } as Group],
+      destination_networks: ["n1", "n2"],
+    });
+    act(() =>
+      result.current.trackCreatePolicy({ clientId: "new-1", policy }),
+    );
+    act(() =>
+      result.current.trackDeleteNetwork({ networkId: "n1", name: "Office" }),
+    );
+    const create = result.current.changes.find(
+      (c) => c.type === "create-policy",
+    ) as { policy: Policy } | undefined;
+    expect(create?.policy.rules[0].destination_networks).toEqual(["n2"]);
+    expect(
+      result.current.changes.some(
+        (c) => c.type === "delete-network" && c.networkId === "n1",
+      ),
+    ).toBe(true);
+  });
+
+  it("turns an update-policy emptied by the network deletion into a delete-policy", () => {
+    const { result } = setup();
+    act(() =>
+      result.current.trackUpdatePolicy({
+        policyId: "p1",
+        policy: makePolicy("p1", {
+          sources: [{ id: "g1", name: "G" } as Group],
+          destination_networks: ["n1"],
+        }),
+      }),
+    );
+    act(() =>
+      result.current.trackDeleteNetwork({ networkId: "n1", name: "Office" }),
+    );
+    expect(
+      result.current.changes.some(
+        (c) => c.type === "delete-policy" && c.policyId === "p1",
+      ),
+    ).toBe(true);
+    expect(result.current.changes.some((c) => c.type === "update-policy")).toBe(
+      false,
+    );
+  });
+});

@@ -3,15 +3,17 @@ import TruncatedText from "@components/ui/TruncatedText";
 import { cn } from "@utils/helpers";
 import { GlobeIcon, NetworkIcon, WorkflowIcon, XIcon } from "lucide-react";
 import * as React from "react";
-import { NetworkResource } from "@/interfaces/Network";
-import { Peer } from "@/interfaces/Peer";
+import { Network, NetworkResource } from "@/interfaces/Network";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
+import { Peer } from "@/interfaces/Peer";
 import { PeerOperatingSystemIcon } from "@/modules/peers/PeerOperatingSystemIcon";
 import { getPeerOwnerLabel } from "@/modules/peers/peerOwner";
 
 type Props = {
   resource?: NetworkResource;
   peer?: Peer;
+  // CLOINK: policy-network-dest — a whole network selected as a destination.
+  network?: Network;
   onClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
   showX?: boolean;
   children?: React.ReactNode;
@@ -21,21 +23,27 @@ export default function ResourceBadge({
   onClick,
   resource,
   peer,
+  network,
   showX = false,
   children,
   className,
 }: Readonly<Props>) {
-  if (!resource && !peer) return;
+  if (!resource && !peer && !network) return;
 
   const isPeer = !!peer;
-  const key = resource ? resource.id || resource?.name : peer?.id || peer?.name;
+  const isNetwork = !isPeer && !resource && !!network;
+  const key = isNetwork
+    ? network?.id || network?.name
+    : resource
+      ? resource.id || resource?.name
+      : peer?.id || peer?.name;
   const owner = isPeer ? getPeerOwnerLabel(peer) : "";
 
   return (
     <Badge
       key={key}
       useHover={true}
-      data-testid={"resource-badge"}
+      data-testid={isNetwork ? "network-badge" : "resource-badge"}
       variant={"gray-ghost"}
       className={cn(
         "transition-all group whitespace-nowrap",
@@ -60,6 +68,11 @@ export default function ResourceBadge({
               {owner}
             </span>
           )}
+        </>
+      ) : isNetwork ? (
+        <>
+          <NetworkIcon size={12} className={"shrink-0"} />
+          <TruncatedText text={network?.name || network?.id || ""} maxChars={20} />
         </>
       ) : (
         <>

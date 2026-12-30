@@ -1,5 +1,15 @@
+import Badge from "@components/Badge";
+import Button from "@components/Button";
+import { Callout } from "@components/Callout";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import FullTooltip from "@components/FullTooltip";
+import HelpText from "@components/HelpText";
+import { Label } from "@components/Label";
+import { Modal } from "@components/modal/Modal";
+import useFetchApi from "@utils/api";
+import { cn, countLabel } from "@utils/helpers";
+import { isNetbirdSSHProtocolSupported } from "@utils/version";
+import { orderBy } from "lodash";
 import {
   AlertCircleIcon,
   ArrowUpRightIcon,
@@ -11,27 +21,18 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { useMemo, useState } from "react";
-import { usePeer } from "@/contexts/PeerProvider";
-import { useI18n } from "@/i18n/I18nProvider";
-import { usePermissions } from "@/contexts/PermissionsProvider";
-import { PeerSSHPolicyInfo } from "@/modules/peer/PeerSSHPolicyInfo";
-import { Label } from "@components/Label";
-import HelpText from "@components/HelpText";
-import Button from "@components/Button";
-import useFetchApi from "@utils/api";
-import { Policy } from "@/interfaces/Policy";
-import { Group } from "@/interfaces/Group";
-import { orderBy } from "lodash";
 import CircleIcon from "@/assets/icons/CircleIcon";
-import Badge from "@components/Badge";
-import { cn, countLabel } from "@utils/helpers";
-import { Modal } from "@components/modal/Modal";
-import { AccessControlModalContent } from "@/modules/access-control/AccessControlModal";
-import PoliciesProvider from "@/contexts/PoliciesProvider";
-import { PeerSSHPolicyModal } from "@/modules/peer/PeerSSHPolicyModal";
-import { Callout } from "@components/Callout";
 import { useDialog } from "@/contexts/DialogProvider";
-import { isNetbirdSSHProtocolSupported } from "@utils/version";
+import { usePeer } from "@/contexts/PeerProvider";
+import { usePermissions } from "@/contexts/PermissionsProvider";
+import PoliciesProvider from "@/contexts/PoliciesProvider";
+import { useI18n } from "@/i18n/I18nProvider";
+import { Group } from "@/interfaces/Group";
+import { Policy } from "@/interfaces/Policy";
+import { AccessControlModalContent } from "@/modules/access-control/AccessControlModal";
+import { getRuleDestinationResources } from "@/modules/access-control/policyTargets";
+import { PeerSSHPolicyInfo } from "@/modules/peer/PeerSSHPolicyInfo";
+import { PeerSSHPolicyModal } from "@/modules/peer/PeerSSHPolicyModal";
 
 export const PeerSSHToggle = () => {
   const { permission } = usePermissions();
@@ -59,9 +60,11 @@ export const PeerSSHToggle = () => {
         const rule = policy?.rules?.[0];
         const isSSHProtocol = rule?.protocol === "netbird-ssh";
         if (!isSSHProtocol) return false;
-        const destinationResource = policy.rules
-          ?.map((rule) => rule?.destinationResource?.id === peer?.id)
-          .some((id) => id);
+        const destinationResource = policy.rules?.some((rule) =>
+          getRuleDestinationResources(rule).some(
+            (resource) => resource.id === peer?.id,
+          ),
+        );
         if (destinationResource) return true;
         const destinationPolicyGroups = policy.rules
           ?.map((rule) => rule?.destinations)

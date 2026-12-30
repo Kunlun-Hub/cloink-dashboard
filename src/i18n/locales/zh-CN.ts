@@ -3847,6 +3847,7 @@ const zhCN = {
   "peerGroupSelector.addOrSelectGroups": "添加或选择分组...",
   "peerGroupSelector.searchGroups": '搜索分组或按 "Enter" 添加新分组...',
   "peerGroupSelector.searchResource": "搜索资源...",
+  "peerGroupSelector.searchNetwork": "搜索网络...",
   "peerGroupSelector.searchPeer": "搜索设备...",
   "peerGroupSelector.searchUser": "搜索用户...",
   "peerGroupSelector.search": "搜索...",
@@ -3859,6 +3860,11 @@ const zhCN = {
   "peerGroupSelector.noMatchingResources":
     "没有找到匹配的资源。请尝试不同的搜索条件。",
   "peerGroupSelector.noResourcesAvailable": "暂无可用资源。",
+  "peerGroupSelector.noMatchingNetworks":
+    "没有找到匹配的网络。请尝试不同的搜索条件。",
+  "peerGroupSelector.noNetworksAvailable": "暂无可用网络。",
+  "peerGroupSelector.networkTargetHint":
+    "选择网络即访问该网络下所有已启用的资源（包括之后新增的资源）。",
   "peerGroupSelector.noMatchingPeers":
     "没有找到匹配的设备。请尝试不同的搜索条件。",
   "peerGroupSelector.noPeersAvailable": "暂无可用设备。",
@@ -5493,8 +5499,8 @@ const zhCN = {
   "controlCenter.draft.peerInstalledTitle": "设备已安装",
   "controlCenter.draft.routingPeerNotInstalledTitle": "路由设备尚未安装",
   "controlCenter.draft.routingPeerNotInstalledDescription": "该路由设备使用了一个尚未安装的设备。请先安装它再编辑这些设置，或移除此变更后重新添加路由设备。",
-  "controlCenter.draft.resourceDestinationConflict": "该策略已有一个资源目标，请先从策略中移除它。",
-  "controlCenter.draft.groupDestinationConflict": "该策略已有分组目标，资源不能与分组同时使用，请改为选择分组。",
+  "controlCenter.draft.resourceDestinationConflict": "该策略已有资源或网络目标，请先从策略中移除它。",
+  "controlCenter.draft.groupDestinationConflict": "该策略已有分组目标，资源或网络不能与分组同时使用，请改为选择分组。",
   "common.moreActions": "更多操作",
   "controlCenter.draft.networkHasNoResources": "该网络还没有任何资源。",
   "users.systemUser": "系统用户",
